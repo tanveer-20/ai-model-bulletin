@@ -207,6 +207,13 @@ a {
 .bottom-nav-item {
   gap: 6px !important;
   padding: 10px 16px !important;
+  color: var(--text-secondary) !important;
+}
+.bottom-nav-item:hover {
+  color: var(--text-primary) !important;
+}
+.bottom-nav-item.active {
+  color: var(--accent-blue) !important;
 }
 
 /* Frosted glass cards */
