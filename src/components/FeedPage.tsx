@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Search, X, RefreshCw, Sun, Moon, Plus, ChevronRight, Sparkles, Star } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
 
-type CategoryFilter = 'all' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'ultra-fast';
+type CategoryFilter = 'all' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'ultra-fast' | 'azure';
 type SortOption = 'latest' | 'elo' | 'sweBench' | 'price';
 
 interface FeedPageProps {
@@ -37,7 +37,13 @@ export const FeedPage: React.FC<FeedPageProps> = ({
   const filteredModels = useMemo(() => {
     return allModels
       .filter((model) => {
-        if (category !== 'all' && !model.categories.includes(category as any)) return false;
+        if (category === 'azure') {
+          const azureCreators = ['OpenAI', 'Meta', 'Mistral AI'];
+          if (!azureCreators.includes(model.creator)) return false;
+        } else if (category !== 'all' && !model.categories.includes(category as any)) {
+          return false;
+        }
+        
         if (searchTerm.trim()) {
           const q = searchTerm.toLowerCase();
           return (
@@ -60,6 +66,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
 
   const categories: { id: CategoryFilter; label: string }[] = [
     { id: 'all', label: 'All Models' },
+    { id: 'azure', label: 'Azure AI Foundry' },
     { id: 'frontier', label: 'Frontier' },
     { id: 'open-weight', label: 'Open Weight' },
     { id: 'reasoning', label: 'Reasoning' },
