@@ -33,12 +33,13 @@ export const FeedPage: React.FC<FeedPageProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('latest');
+  const [displayLimit, setDisplayLimit] = useState(15);
 
   const filteredModels = useMemo(() => {
     return allModels
       .filter((model) => {
         if (category === 'azure') {
-          const azureCreators = ['OpenAI', 'Meta', 'Mistral AI'];
+          const azureCreators = ['OpenAI', 'Meta', 'Mistral AI', 'Anthropic'];
           if (!azureCreators.includes(model.creator)) return false;
         } else if (category !== 'all' && !model.categories.includes(category as any)) {
           return false;
@@ -130,7 +131,10 @@ export const FeedPage: React.FC<FeedPageProps> = ({
           className="search-input"
           placeholder="Search models, creators, capabilities..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setDisplayLimit(15);
+          }}
         />
         {searchTerm && (
           <button className="feed-search-clear" onClick={() => setSearchTerm('')}>
@@ -146,7 +150,10 @@ export const FeedPage: React.FC<FeedPageProps> = ({
             <button
               key={cat.id}
               className={`pill-btn ${category === cat.id ? 'active' : ''}`}
-              onClick={() => setCategory(cat.id)}
+              onClick={() => {
+                setCategory(cat.id);
+                setDisplayLimit(15);
+              }}
               style={{ whiteSpace: 'nowrap' }}
             >
               {cat.label}
@@ -168,11 +175,11 @@ export const FeedPage: React.FC<FeedPageProps> = ({
 
       {/* Model List */}
       <div className="feed-list">
-        {filteredModels.map((model, idx) => (
+        {filteredModels.slice(0, displayLimit).map((model, idx) => (
           <div
             key={model.id}
             className="model-tile animate-fade-in"
-            style={{ animationDelay: `${idx * 40}ms` }}
+            style={{ animationDelay: `${(idx % 15) * 40}ms` }}
             onClick={() => onOpenModel(model.id)}
             role="button"
             tabIndex={0}
@@ -229,6 +236,18 @@ export const FeedPage: React.FC<FeedPageProps> = ({
             </div>
           </div>
         ))}
+
+        {displayLimit < filteredModels.length && (
+          <div style={{ textAlign: 'center', marginTop: '1rem', paddingBottom: '1rem' }}>
+            <button 
+              className="pill-btn" 
+              onClick={() => setDisplayLimit(prev => prev + 15)}
+              style={{ padding: '0.5rem 1.5rem', background: 'var(--bg-primary)' }}
+            >
+              Load More Models ({filteredModels.length - displayLimit} remaining)
+            </button>
+          </div>
+        )}
 
         {filteredModels.length === 0 && (
           <div className="empty-state">

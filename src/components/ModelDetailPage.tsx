@@ -53,6 +53,11 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
 
   // Find related models from the same creator
   const relatedModels = allModels.filter((m) => m.creator === model.creator && m.id !== model.id);
+  
+  // Find successor (if this model is a prior version)
+  const successor = allModels.find(m => 
+    m.predecessor && (m.predecessor.includes(model.name) || (model.version && m.predecessor.includes(model.version)))
+  );
 
   return (
     <div className="detail-page">
@@ -319,6 +324,54 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                 })}
               </div>
             </div>
+
+            {/* vs Successor Side-by-Side (if exists) */}
+            {successor && (
+              <div className="detail-card" style={{ borderLeft: '3px solid var(--accent-indigo)', padding: '1.25rem', marginTop: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                  <h3 className="detail-card-title" style={{ margin: 0 }}>Overtaken By Successor</h3>
+                  <span className="badge badge-frontier" style={{ fontSize: '0.65rem', background: 'var(--accent-indigo)', color: '#fff' }}>vs {successor.name}</span>
+                </div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+                  This is a prior model. It has since been replaced by <strong>{successor.name}</strong>. Here is how they compare on benchmarks:
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {benchmarkItems.map((bench, idx) => {
+                    const successorBench = successor.benchmarks[bench.label === 'SWE-bench Verified' ? 'sweBench' : bench.label === 'MATH-500' ? 'math500' : bench.label === 'GPQA Diamond' ? 'gpqaDiamond' : bench.label === 'MMLU-Pro' ? 'mmluPro' : 'humanEval' as keyof typeof successor.benchmarks];
+                    if (bench.value == null || successorBench == null) return null;
+                    
+                    return (
+                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', alignItems: 'center', padding: '0.5rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>{bench.label}</span>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{model.name}</span>
+                          <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{bench.value}%</span>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--accent-indigo)', textTransform: 'uppercase', fontWeight: 700 }}>{successor.name}</span>
+                          <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--accent-indigo)', fontWeight: 700 }}>{Number(successorBench)}%</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ marginTop: '1rem' }}>
+                  <button 
+                    className="pill-btn" 
+                    style={{ width: '100%', borderColor: 'var(--accent-indigo)', color: 'var(--accent-indigo)' }}
+                    onClick={() => {
+                       onToggleCompare(model.id);
+                       if (model.id !== successor.id) {
+                          onToggleCompare(successor.id);
+                       }
+                    }}
+                  >
+                    <GitCompare size={14} style={{ marginRight: '6px' }} />
+                    Compare {model.name} vs {successor.name}
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
 
