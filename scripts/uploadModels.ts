@@ -8,8 +8,11 @@ dotenv.config({ path: '.env.local' });
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!supabaseUrl || !supabaseServiceKey) {
-  throw new Error("Missing Supabase environment variables in .env.local (need VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)");
+if (!supabaseUrl) {
+  throw new Error("Missing VITE_SUPABASE_URL in GitHub Secrets!");
+}
+if (!supabaseServiceKey) {
+  throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY in GitHub Secrets!");
 }
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey, {
