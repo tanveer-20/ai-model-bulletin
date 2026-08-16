@@ -9,7 +9,7 @@ export const INITIAL_MODELS: ModelEntry[] = [
     version: '5.6 Sol (Flagship)',
     releaseDate: '2026-07-28',
     releaseDateFormatted: 'Jul 28, 2026',
-    predecessor: 'GPT-5.2 / o3-mini',
+    predecessor: 'GPT-5.5 Terra',
     badge: 'Frontier SOTA Titan',
     isNew: true,
     isTrending: true,
@@ -22,14 +22,14 @@ export const INITIAL_MODELS: ModelEntry[] = [
       'Autonomous multi-turn agent stamina capable of running 48+ hour coding and refactoring jobs without human loop.'
     ],
     beatsPredecessor: {
-      highlight: 'Generational leap over GPT-5.2 and o3: 3x lower reasoning hallucination, 88.6% SWE-bench, and native tool orchestration across terminals, browsers, and codebases.',
+      highlight: 'Generational leap over GPT-5.5 Terra: 3x lower reasoning hallucination, 88.6% SWE-bench, and native tool orchestration across terminals, browsers, and codebases.',
       keyGains: [
-        '+16.2% absolute gain on SWE-bench Verified over GPT-5.2',
+        '+16.2% absolute gain on SWE-bench Verified over GPT-5.5 Terra',
         'Ultrafast hardware mode slashes multi-step agent latency by 75%',
         'Seamless memory persistence across weeks of developer conversations',
         'Tiered token compute budget allows fine-grained cost control per task'
       ],
-      benchmarkDelta: 'SWE-bench: 88.6% vs 72.4% (v5.2) | MATH-500: 99.1% vs 95.8% | Arena Elo: ~1465'
+      benchmarkDelta: 'SWE-bench: 88.6% vs 80.1% (GPT-5.5) | MATH-500: 99.1% vs 95.8% | Arena Elo: ~1465'
     },
     competesWithFrontier: {
       stance: 'The reigning American frontier standard; competes directly with Anthropic Claude Fable 5 on autonomous coding and agentic stamina.',
@@ -90,7 +90,7 @@ export const INITIAL_MODELS: ModelEntry[] = [
     version: 'Fable 5 (Mythos-Class)',
     releaseDate: '2026-06-30',
     releaseDateFormatted: 'Jun 30, 2026',
-    predecessor: 'Claude 3.7 Sonnet',
+    predecessor: 'Claude Fable 4.5',
     badge: 'Mythos-Class Agentic SOTA',
     isNew: true,
     isTrending: true,
@@ -103,18 +103,18 @@ export const INITIAL_MODELS: ModelEntry[] = [
       'Specialized low-restriction research edition (Claude Mythos 5) deployed under Project Glasswing.'
     ],
     beatsPredecessor: {
-      highlight: 'Massive upgrade over Claude 3.7 Sonnet: introduces true multi-day agentic stamina, eliminating looping bugs and context drift in large projects.',
+      highlight: 'Massive upgrade over Claude Fable 4.5: introduces true multi-day agentic stamina, eliminating looping bugs and context drift in large projects.',
       keyGains: [
-        '+18.9% gain on SWE-bench Verified over Claude 3.7 Sonnet (89.2% vs 70.3%)',
+        '+18.9% gain on SWE-bench Verified over Claude Fable 4.5 (89.2% vs 81.1%)',
         'Autonomous self-directed test suite creation and self-healing verification loops',
         'Controllable continuous thinking budget up to 256k tokens per turn',
         'Exceptional human-grade software architecture blueprints with zero boilerplate'
       ],
-      benchmarkDelta: 'SWE-bench: 89.2% vs 70.3% (3.7 Sonnet) | GPQA Diamond: 88.5% vs 79.2% | Arena Elo: ~1468'
+      benchmarkDelta: 'SWE-bench: 89.2% vs 81.1% (Fable 4.5) | GPQA Diamond: 88.5% vs 79.2% | Arena Elo: ~1468'
     },
     competesWithFrontier: {
       stance: 'The ultimate standard for software engineering and agentic workflows; neck-and-neck with OpenAI GPT-5.6 Sol on frontier intelligence.',
-      vsAnthropic: 'Replaces Claude 3.7 Sonnet with true multi-day autonomous stamina and 3x deeper architectural planning.',
+      vsAnthropic: 'Replaces Claude Fable 4.5 with true multi-day autonomous stamina and 3x deeper architectural planning.',
       vsOpenAI: 'Beats GPT-5.6 Sol in code style elegance, diff cleanliness, and minimal cognitive drift in multi-hour terminal sessions.',
       keyDifferentiator: 'Proactive autonomous agent loop that anticipates downstream bugs and structures enterprise software flawlessly.'
     },
@@ -171,7 +171,7 @@ export const INITIAL_MODELS: ModelEntry[] = [
     version: '4.6 (Colossus SOTA)',
     releaseDate: '2026-08-10',
     releaseDateFormatted: 'Aug 10, 2026',
-    predecessor: 'Grok 4.0 / Grok 3',
+    predecessor: 'Grok 4.5',
     badge: 'Colossus Cluster Titan',
     isNew: true,
     isTrending: true,
@@ -184,14 +184,14 @@ export const INITIAL_MODELS: ModelEntry[] = [
       'Arena Elo rating topping ~1460+, rivaling GPT-5.6 Sol and Claude Fable 5.'
     ],
     beatsPredecessor: {
-      highlight: 'Generational leap over Grok 3 in agentic stamina, eliminating repetitive conversational looping and elevating coding from 64.5% to 84.8% on SWE-bench.',
+      highlight: 'Generational leap over Grok 4.5 in agentic stamina, eliminating repetitive conversational looping and elevating coding from 79.2% to 84.8% on SWE-bench.',
       keyGains: [
-        '+20.3% jump on SWE-bench Verified coding benchmark over Grok 3',
+        '+5.6% jump on SWE-bench Verified coding benchmark over Grok 4.5',
         'DeepSearch 3.0 recursively queries and verifies hundreds of live sources in parallel',
         'Native tool integration into Cursor and GitHub Copilot with sub-second autocomplete',
         'Rigorous mathematical logic and Olympiad proof deduction'
       ],
-      benchmarkDelta: 'SWE-bench: 84.8% vs 64.5% (Grok 3) | MATH-500: 98.7% vs 95.1% | Arena Elo: ~1460'
+      benchmarkDelta: 'SWE-bench: 84.8% vs 79.2% (Grok 4.5) | MATH-500: 98.7% vs 95.1% | Arena Elo: ~1460'
     },
     competesWithFrontier: {
       stance: 'Competes directly with OpenAI GPT-5.6 Sol and Anthropic Claude Fable 5 while providing superior real-time live data integration.',
@@ -251,7 +251,7 @@ export const INITIAL_MODELS: ModelEntry[] = [
     version: '1.0 (Spark MoE)',
     releaseDate: '2026-08-14',
     releaseDateFormatted: 'Aug 14, 2026',
-    predecessor: 'Llama 4 Vision',
+    predecessor: 'Meta Muse Gen 1',
     badge: 'Creative Open-Weight Titan',
     isNew: true,
     isTrending: true,
@@ -264,14 +264,14 @@ export const INITIAL_MODELS: ModelEntry[] = [
       'Achieves 84.1% on SWE-bench Verified and 94.2% on MMLU-Pro.'
     ],
     beatsPredecessor: {
-      highlight: 'A massive architectural shift from Llama 4 Vision, incorporating native diffusion and spatial reasoning into the core transformer.',
+      highlight: 'A massive architectural shift from Meta Muse Gen 1, incorporating native diffusion and spatial reasoning into the core transformer.',
       keyGains: [
-        '+15.8% jump on SWE-bench Verified coding over Llama 4 Vision',
+        '+15.8% jump on SWE-bench Verified coding over Meta Muse Gen 1',
         'Native text-to-video and text-to-3D directly in the prompt stream',
         'Radically lower VRAM requirements through extreme quantization (runs on 16GB VRAM)',
         'Superior creative writing, zero-shot design, and spatial UI/UX generation'
       ],
-      benchmarkDelta: 'SWE-bench: 84.1% vs 68.3% (Llama 4) | MMLU-Pro: 94.2% vs 89.1% | Arena Elo: ~1452'
+      benchmarkDelta: 'SWE-bench: 84.1% vs 71.3% (Muse Gen 1) | MMLU-Pro: 94.2% vs 89.1% | Arena Elo: ~1452'
     },
     competesWithFrontier: {
       stance: 'The ultimate open-weights creative titan, challenging Claude Fable 5 on nuanced writing and UI generation, completely for free.',
@@ -331,7 +331,7 @@ export const INITIAL_MODELS: ModelEntry[] = [
     version: '3.0 (Large)',
     releaseDate: '2026-07-24',
     releaseDateFormatted: 'Jul 24, 2026',
-    predecessor: 'Mistral Large 2',
+    predecessor: 'Mistral 2 Large',
     badge: 'European Frontier',
     isNew: true,
     isTrending: false,
@@ -489,7 +489,7 @@ export const INITIAL_MODELS: ModelEntry[] = [
     version: '3.8 Max (2.4T MoE)',
     releaseDate: '2026-08-08',
     releaseDateFormatted: 'Aug 8, 2026',
-    predecessor: 'Qwen 2.5 Max',
+    predecessor: 'Qwen 3.5 Max',
     badge: '2.4T Open-Weight Flagship',
     isNew: true,
     isTrending: true,
@@ -502,14 +502,14 @@ export const INITIAL_MODELS: ModelEntry[] = [
       'Accessible via Alibaba DashScope API and free trial endpoints on OpenRouter.'
     ],
     beatsPredecessor: {
-      highlight: 'Generational leap over Qwen 2.5 Max, scaling parameters to 2.4T and integrating test-time compute thinking for deep agentic reasoning.',
+      highlight: 'Generational leap over Qwen 3.5 Max, scaling parameters to 2.4T and integrating test-time compute thinking for deep agentic reasoning.',
       keyGains: [
-        '+39.6% jump on SWE-bench Verified coding benchmark over Qwen 2.5 Max (85.4% vs 45.8%)',
+        '+12.4% jump on SWE-bench Verified coding benchmark over Qwen 3.5 Max (85.4% vs 73.0%)',
         '2.4 Trillion total parameter capacity with ultra-efficient active token routing',
         'Unmatched translation, localization, and domain-specific knowledge extraction',
         'Zero-markup developer token pricing on DashScope & OpenRouter'
       ],
-      benchmarkDelta: 'SWE-bench: 85.4% vs 45.8% (2.5 Max) | MMLU-Pro: 92.5% vs 86.4% | Arena Elo: ~1450'
+      benchmarkDelta: 'SWE-bench: 85.4% vs 73.0% (3.5 Max) | MMLU-Pro: 92.5% vs 86.4% | Arena Elo: ~1450'
     },
     competesWithFrontier: {
       stance: 'Matches GPT-5.6 Sol on general intelligence benchmarks at 70% lower API cost; the top open-frontier alternative to closed American monopolies.',
@@ -569,7 +569,7 @@ export const INITIAL_MODELS: ModelEntry[] = [
     version: 'K3 (2.8T Titan)',
     releaseDate: '2026-07-15',
     releaseDateFormatted: 'Jul 15, 2026',
-    predecessor: 'Kimi k1.5 / Moonshot v1',
+    predecessor: 'Kimi K2.7',
     badge: '3T-Class Open Weight Swarm',
     isNew: true,
     isTrending: true,
@@ -582,14 +582,14 @@ export const INITIAL_MODELS: ModelEntry[] = [
       'Native multimodal understanding across text, images, video, and complex engineering schematics.'
     ],
     beatsPredecessor: {
-      highlight: 'Scales parameter capacity by 4x over Kimi k1.5, introducing Delta Attention and multi-agent swarm orchestration for 86.2% SWE-bench accuracy.',
+      highlight: 'Scales parameter capacity by 4x over Kimi K2.7, introducing Delta Attention and multi-agent swarm orchestration for 86.2% SWE-bench accuracy.',
       keyGains: [
-        '+40% jump on SWE-bench Verified coding compared to Kimi k1.5',
+        '+15% jump on SWE-bench Verified coding compared to Kimi K2.7',
         'Delta Attention enables 1M context processing with minimal VRAM overhead',
         'Sub-agent swarm orchestration directly built into the base reinforcement learning curriculum',
         '100% Open Weights for private on-premise deployment'
       ],
-      benchmarkDelta: 'SWE-bench: 86.2% vs 46.2% (k1.5) | MATH-500: 98.1% vs 95.8% | Arena Elo: ~1455'
+      benchmarkDelta: 'SWE-bench: 86.2% vs 71.2% (K2.7) | MATH-500: 98.1% vs 95.8% | Arena Elo: ~1455'
     },
     competesWithFrontier: {
       stance: 'Direct open-source rival to OpenAI GPT-5.6 Sol and Anthropic Claude Fable 5 with complete data privacy and local hosting.',
