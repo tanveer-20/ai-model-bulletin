@@ -1,5 +1,6 @@
 import type { ModelEntry } from '../types/model';
 import { EXTRA_MODELS } from './extraModelsData.js';
+import { PRIOR_MODELS } from './priorModelsData.js';
 
 const RAW_MODELS: ModelEntry[] = [
   {
@@ -806,4 +807,4 @@ const RAW_MODELS: ModelEntry[] = [
   }
 ];
 
-export const INITIAL_MODELS: ModelEntry[] = [...RAW_MODELS, ...EXTRA_MODELS];
+export const INITIAL_MODELS: ModelEntry[] = [...RAW_MODELS, ...EXTRA_MODELS, ...PRIOR_MODELS];
