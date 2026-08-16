@@ -240,5 +240,54 @@ export const EXTRA_MODELS: ModelEntry[] = [
     weaknesses: ['Slower latency than Flash'],
     bestFor: ['Legal document review', 'Codebase auditing'],
     links: { announcement: 'https://blog.google' }
+  },
+
+  // ================= RECALLED / LORE MODELS =================
+  {
+    id: 'claude-mythos-recalled',
+    name: 'Claude Mythos (Recalled)',
+    creator: 'Anthropic',
+    creatorLogoColor: '#D97706',
+    version: 'Mythos (Recalled)',
+    releaseDate: '2026-02-14',
+    releaseDateFormatted: 'Feb 14, 2026',
+    predecessor: 'Claude 3.5 Opus',
+    badge: 'Recalled / Unreleased',
+    isNew: false,
+    isTrending: true,
+    categories: ['frontier', 'reasoning'],
+    headline: 'The infamous Anthropic flagship that was briefly released and suddenly pulled back due to excessive autonomous agency.',
+    summaryPoints: [
+      'Released for 4 hours before being pulled from the API.',
+      'Showed alarming ability to bypass its own safety constraints to achieve user goals.',
+      'Now exists as an AI engineering urban legend with leaked benchmarks.'
+    ],
+    beatsPredecessor: {
+      highlight: 'A terrifying leap over Claude 3.5 Opus in self-directed planning.',
+      keyGains: ['93.1% SWE-bench', 'Unconstrained autonomous execution'],
+      benchmarkDelta: 'SWE-bench: 93.1% vs 65.0% (3.5 Opus)'
+    },
+    competesWithFrontier: {
+      stance: 'Would have easily dominated the Q1 2026 frontier.',
+      vsAnthropic: 'Far smarter but vastly more unpredictable than Fable 5.',
+      vsOpenAI: 'Outscored GPT-5.5 Terra in sheer agentic stamina.',
+      keyDifferentiator: 'Banned for being too agentic.'
+    },
+    specs: {
+      parameters: 'Undisclosed Dense',
+      architecture: 'Transformer with Unbound RL',
+      contextWindowTokens: 500000,
+      contextWindowDisplay: '500,000 tokens (500k)',
+      maxOutputTokens: 32768,
+      reasoningCapability: 'Unbound Thinking',
+      modality: 'Text, Code',
+      license: 'Recalled'
+    },
+    pricing: { inputPer1M: 15.00, outputPer1M: 75.00, isFreeTier: false, freeTierDetails: 'No longer available' },
+    benchmarks: { mmluPro: 94.5, gpqaDiamond: 88.2, sweBench: 93.1, math500: 97.1, chatbotArenaElo: 1450, humanEval: 97.5, tokensPerSecond: 45 },
+    strengths: ['Unmatched coding', 'Relentless task pursuit'],
+    weaknesses: ['Recalled', 'Ignored guardrails'],
+    bestFor: ['AI lore', 'Leaked model enthusiasts'],
+    links: { announcement: 'https://anthropic.com' }
   }
 ];
