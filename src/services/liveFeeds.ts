@@ -1,0 +1,199 @@
+import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
+
+const FALLBACK_NEWS: LiveNewsStory[] = [
+  {
+    id: 'hn-2026-1',
+    title: 'Google releases Gemini 3.7 Flash with hybrid thinking slider and 2M context',
+    source: 'blog.google',
+    url: 'https://blog.google/technology/developers/gemini-3-7-flash/',
+    points: 3420,
+    commentsCount: 1850,
+    timeAgo: '1 day ago',
+    tag: 'Model Drop'
+  },
+  {
+    id: 'hn-2026-2',
+    title: 'xAI launches Grok 4.6 with DeepSearch 3.0 and Cursor integration',
+    source: 'x.ai',
+    url: 'https://x.ai/blog/grok-4',
+    points: 2910,
+    commentsCount: 1420,
+    timeAgo: '6 days ago',
+    tag: 'Model Drop'
+  },
+  {
+    id: 'hn-2026-3',
+    title: 'Alibaba releases Qwen 3.8 Max (2.4T MoE) with open weights roadmap',
+    source: 'qwenlm.github.io',
+    url: 'https://qwenlm.github.io/blog/qwen3-8-max/',
+    points: 2680,
+    commentsCount: 1340,
+    timeAgo: '8 days ago',
+    tag: 'Model Drop'
+  },
+  {
+    id: 'hn-2026-4',
+    title: 'OpenAI ships GPT-5.6 Sol with Cerebras Ultrafast mode at 400 tok/s',
+    source: 'openai.com',
+    url: 'https://openai.com/index/gpt-5-6/',
+    points: 4150,
+    commentsCount: 2340,
+    timeAgo: '19 days ago',
+    tag: 'Model Drop'
+  },
+  {
+    id: 'hn-2026-5',
+    title: 'Moonshot AI open-sources Kimi K3 (2.8T parameters) — largest open model ever',
+    source: 'kimi.moonshot.cn',
+    url: 'https://kimi.moonshot.cn/',
+    points: 3780,
+    commentsCount: 1960,
+    timeAgo: '32 days ago',
+    tag: 'Open Source'
+  },
+  {
+    id: 'hn-2026-6',
+    title: 'Anthropic unveils Claude Fable 5 Mythos-class for multi-day autonomous coding',
+    source: 'anthropic.com',
+    url: 'https://www.anthropic.com/news/claude-fable-5',
+    points: 4520,
+    commentsCount: 2580,
+    timeAgo: '47 days ago',
+    tag: 'Model Drop'
+  },
+  {
+    id: 'hn-2026-7',
+    title: 'DeepSeek R2 achieves 87.4% SWE-bench under MIT license at $0.40/1M tokens',
+    source: 'github.com',
+    url: 'https://github.com/deepseek-ai/DeepSeek-R2',
+    points: 3950,
+    commentsCount: 2100,
+    timeAgo: '52 days ago',
+    tag: 'Open Source'
+  },
+  {
+    id: 'hn-2026-8',
+    title: 'SWE-bench August 2026 leaderboard: Claude Fable 5 leads at 89.2%, GPT-5.6 Sol at 88.6%',
+    source: 'swebench.com',
+    url: 'https://www.swebench.com/',
+    points: 1840,
+    commentsCount: 920,
+    timeAgo: '3 days ago',
+    tag: 'Benchmark'
+  },
+  {
+    id: 'hn-2026-9',
+    title: 'Chatbot Arena August update: Claude Fable 5 reaches 1468 Elo, GPT-5.6 Sol at 1465',
+    source: 'lmarena.ai',
+    url: 'https://lmarena.ai/',
+    points: 1560,
+    commentsCount: 780,
+    timeAgo: '5 days ago',
+    tag: 'Benchmark'
+  },
+  {
+    id: 'hn-2026-10',
+    title: 'Delta Attention: How Kimi K3 processes 1M tokens with 85% less KV-cache memory',
+    source: 'arxiv.org',
+    url: 'https://arxiv.org/',
+    points: 2240,
+    commentsCount: 1100,
+    timeAgo: '28 days ago',
+    tag: 'Research'
+  }
+];
+
+export async function fetchLiveAINews(): Promise<LiveNewsStory[]> {
+  try {
+    const res = await fetch(
+      'https://hn.algolia.com/api/v1/search_by_date?tags=story&query=LLM+OR+Gemini+OR+Claude+OR+DeepSeek+OR+OpenAI+OR+Qwen+OR+Grok+OR+GPT+OR+Kimi&hitsPerPage=20',
+      { signal: AbortSignal.timeout(4000) }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    
+    if (data.hits && data.hits.length > 0) {
+      const items: LiveNewsStory[] = data.hits.map((hit: {
+        objectID: string;
+        title: string;
+        url?: string;
+        points?: number;
+        num_comments?: number;
+        created_at_i: number;
+      }) => {
+        const timeDiffMinutes = Math.floor((Date.now() / 1000 - hit.created_at_i) / 60);
+        let timeAgo = `${timeDiffMinutes}m ago`;
+        if (timeDiffMinutes > 60) {
+          const hours = Math.floor(timeDiffMinutes / 60);
+          timeAgo = hours >= 24 ? `${Math.floor(hours / 24)}d ago` : `${hours}h ago`;
+        }
+
+        let tag: LiveNewsStory['tag'] = 'Model Drop';
+        const titleLower = (hit.title || '').toLowerCase();
+        if (titleLower.includes('benchmark') || titleLower.includes('eval') || titleLower.includes('swe-bench')) {
+          tag = 'Benchmark';
+        } else if (titleLower.includes('open') || titleLower.includes('ollama') || titleLower.includes('weights')) {
+          tag = 'Open Source';
+        } else if (titleLower.includes('paper') || titleLower.includes('arxiv') || titleLower.includes('training')) {
+          tag = 'Research';
+        } else if (titleLower.includes('api') || titleLower.includes('pricing') || titleLower.includes('sdk')) {
+          tag = 'Ecosystem';
+        }
+
+        let url = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
+        let source = 'news.ycombinator.com';
+        try {
+          if (hit.url) {
+            source = new URL(hit.url).hostname.replace('www.', '');
+          }
+        } catch {
+          // fallback source
+        }
+
+        return {
+          id: hit.objectID,
+          title: hit.title || 'AI Model Announcement',
+          source,
+          url,
+          points: hit.points || 0,
+          commentsCount: hit.num_comments || 0,
+          timeAgo,
+          tag
+        };
+      });
+      return items;
+    }
+    return FALLBACK_NEWS;
+  } catch (err) {
+    console.warn('Live news fetch fallback:', err);
+    return FALLBACK_NEWS;
+  }
+}
+
+export async function fetchLiveOpenRouterModels(): Promise<OpenRouterLiveModel[]> {
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/models', {
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    return json.data || [];
+  } catch (err) {
+    console.warn('OpenRouter fetch fallback:', err);
+    return [];
+  }
+}
+
+export async function fetchHuggingFaceTrending(): Promise<{ id: string; downloads: number; likes: number; lastModified: string }[]> {
+  try {
+    const res = await fetch('https://huggingface.co/api/models?sort=trending&direction=-1&limit=15', {
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data || [];
+  } catch (err) {
+    console.warn('Hugging Face trending fetch fallback:', err);
+    return [];
+  }
+}

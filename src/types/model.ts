@@ -1,0 +1,119 @@
+export type ModelCategory = 'frontier' | 'reasoning' | 'open-weight' | 'coding' | 'multimodal' | 'ultra-fast';
+
+export interface ModelPricing {
+  inputPer1M: number; // in USD
+  outputPer1M: number; // in USD
+  isFreeTier: boolean;
+  freeTierDetails: string;
+}
+
+export interface ModelBenchmarks {
+  mmluPro?: number; // 0-100
+  gpqaDiamond?: number; // 0-100
+  sweBench?: number; // 0-100 (Verified or Lite)
+  math500?: number; // 0-100
+  chatbotArenaElo?: number; // Elo score e.g. 1380
+  humanEval?: number; // 0-100
+  tokensPerSecond?: number; // Output speed estimate
+}
+
+export interface ModelEntry {
+  id: string;
+  name: string;
+  creator: string; // Google, Anthropic, OpenAI, DeepSeek, xAI, Alibaba, Meta, Mistral, Moonshot, Microsoft
+  creatorLogoColor: string;
+  version: string;
+  releaseDate: string; // ISO date string e.g. "2025-02-24"
+  releaseDateFormatted: string; // Human readable e.g. "Feb 2025"
+  predecessor: string; // e.g. "Gemini 2.0 Flash"
+  badge: string; // e.g. "Hybrid Reasoning", "Open SOTA", "Colossus Beast"
+  isNew?: boolean;
+  isTrending?: boolean;
+  categories: ModelCategory[];
+  
+  headline: string; // 1-line impact statement
+  summaryPoints: string[]; // 3-4 bullet executive summary
+  
+  // The core user questions:
+  beatsPredecessor: {
+    highlight: string;
+    keyGains: string[];
+    benchmarkDelta: string;
+  };
+  
+  competesWithFrontier: {
+    stance: string; // "Beats Claude 3.5 on speed & cost; matches o3-mini in coding"
+    vsAnthropic: string; // Direct breakdown vs Claude 3.7 / 3.5 Sonnet
+    vsOpenAI: string; // Direct breakdown vs GPT-4o / o1 / o3-mini
+    keyDifferentiator: string;
+  };
+  
+  specs: {
+    parameters: string; // e.g. "671B MoE (37B active)"
+    architecture: string; // e.g. "Hybrid MoE with Dynamic Thinking"
+    contextWindowTokens: number;
+    contextWindowDisplay: string; // e.g. "2,000,000 tokens (2M)"
+    maxOutputTokens: number;
+    reasoningCapability: 'Native Hybrid' | 'Pure RL Reasoning' | 'Standard' | 'Thinking Slider';
+    modality: string; // "Text, Vision, Audio, Video"
+    license: string; // "Proprietary API", "MIT", "Llama 3.3 Community", "Apache 2.0"
+  };
+  
+  pricing: ModelPricing;
+  benchmarks: ModelBenchmarks;
+  
+  strengths: string[];
+  weaknesses: string[];
+  bestFor: string[];
+  
+  links: {
+    announcement?: string;
+    paper?: string;
+    playground?: string;
+    openRouter?: string;
+    huggingFace?: string;
+    apiDocs?: string;
+  };
+  
+  isUserAdded?: boolean;
+}
+
+export interface UserPersonalData {
+  bookmarks: string[]; // model IDs
+  notes: Record<string, { note: string; rating?: number; customTags?: string[]; updatedAt: string }>;
+  customModels: ModelEntry[];
+}
+
+export interface LiveNewsStory {
+  id: string;
+  title: string;
+  source: string;
+  url: string;
+  points?: number;
+  commentsCount?: number;
+  timeAgo: string;
+  tag: 'Model Drop' | 'Benchmark' | 'Open Source' | 'Research' | 'Ecosystem';
+}
+
+export interface OpenRouterLiveModel {
+  id: string;
+  name: string;
+  created?: number;
+  context_length: number;
+  pricing: {
+    prompt: string;
+    completion: string;
+  };
+  description?: string;
+  top_provider?: {
+    is_moderated: boolean;
+  };
+  architecture?: {
+    modality: string;
+    tokenizer: string;
+    instruct_type?: string;
+  };
+}
+
+export type ViewTab = 'bulletin' | 'arena' | 'live-wire' | 'calculator' | 'watchlist';
+export type LayoutMode = 'cards' | 'bulletin-stream' | 'compact-table';
