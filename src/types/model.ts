@@ -54,7 +54,7 @@ export interface ModelEntry {
     contextWindowTokens: number;
     contextWindowDisplay: string; // e.g. "2,000,000 tokens (2M)"
     maxOutputTokens: number;
-    reasoningCapability: 'Native Hybrid' | 'Pure RL Reasoning' | 'Standard' | 'Thinking Slider';
+    reasoningCapability: 'Native Hybrid' | 'Pure RL Reasoning' | 'Standard' | 'Thinking Slider' | 'Unbound Thinking';
     modality: string; // "Text, Vision, Audio, Video"
     license: string; // "Proprietary API", "MIT", "Llama 3.3 Community", "Apache 2.0"
   };
