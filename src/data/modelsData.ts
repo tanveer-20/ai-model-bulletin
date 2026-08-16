@@ -1,6 +1,7 @@
 import type { ModelEntry } from '../types/model';
+import { EXTRA_MODELS } from './extraModelsData.js';
 
-export const INITIAL_MODELS: ModelEntry[] = [
+const RAW_MODELS: ModelEntry[] = [
   {
     id: 'gpt-5-6-sol',
     name: 'GPT-5.6 Sol',
@@ -804,3 +805,5 @@ export const INITIAL_MODELS: ModelEntry[] = [
     }
   }
 ];
+
+export const INITIAL_MODELS: ModelEntry[] = [...RAW_MODELS, ...EXTRA_MODELS];
