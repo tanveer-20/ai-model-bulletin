@@ -1,6 +1,6 @@
-import { Newspaper, GitCompare, Radio, Settings } from 'lucide-react';
+import { Newspaper, GitCompare, Radio, Settings, Cpu } from 'lucide-react';
 
-type AppPage = 'feed' | 'compare' | 'live' | 'settings';
+type AppPage = 'models' | 'feed' | 'compare' | 'live' | 'settings';
 
 interface BottomNavProps {
   activePage: AppPage;
@@ -10,6 +10,7 @@ interface BottomNavProps {
 
 export const BottomNav: React.FC<BottomNavProps> = ({ activePage, onNavigate, compareCount }) => {
   const tabs: { id: AppPage; label: string; icon: React.ReactNode }[] = [
+    { id: 'models', label: 'Models', icon: <Cpu size={20} /> },
     { id: 'feed', label: 'Feed', icon: <Newspaper size={20} /> },
     { id: 'compare', label: 'Compare', icon: <GitCompare size={20} /> },
     { id: 'live', label: 'Live', icon: <Radio size={20} /> },

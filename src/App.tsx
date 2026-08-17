@@ -4,7 +4,8 @@ import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
 import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services/dailySync';
 import { BottomNav } from './components/BottomNav';
-import { FeedPage } from './components/FeedPage';
+import { ModelsPage } from './components/ModelsPage';
+import { KnowledgeFeed } from './components/KnowledgeFeed';
 import { ModelDetailPage } from './components/ModelDetailPage';
 import { ComparePage } from './components/ComparePage';
 import { LiveWireFeed } from './components/LiveWireFeed';
@@ -13,13 +14,13 @@ import { AddCustomModelModal } from './components/AddCustomModelModal';
 import { ExportImportModal } from './components/ExportImportModal';
 import './App.css';
 
-type AppPage = 'feed' | 'compare' | 'live' | 'settings';
+type AppPage = 'models' | 'feed' | 'compare' | 'live' | 'settings';
 
 export function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     return (localStorage.getItem('frontier_radar_theme') as 'dark' | 'light') || 'dark';
   });
-  const [activePage, setActivePage] = useState<AppPage>('feed');
+  const [activePage, setActivePage] = useState<AppPage>('models');
   const [userData, setUserData] = useState<UserPersonalData>(() => loadUserData());
   const [syncedModels, setSyncedModels] = useState<ModelEntry[]>(() => loadSavedSyncedModels());
   const [dbModels, setDbModels] = useState<ModelEntry[]>([]);
@@ -169,8 +170,8 @@ export function App() {
         </div>
       ) : (
         <div className="page-transition" key={activePage}>
-          {activePage === 'feed' && (
-            <FeedPage
+          {activePage === 'models' && (
+            <ModelsPage
               allModels={allModels}
               userData={userData}
               isSyncing={isSyncing}
@@ -182,6 +183,10 @@ export function App() {
               setTheme={setTheme}
               onOpenAddModal={() => setIsAddModalOpen(true)}
             />
+          )}
+
+          {activePage === 'feed' && (
+            <KnowledgeFeed />
           )}
 
           {activePage === 'compare' && (

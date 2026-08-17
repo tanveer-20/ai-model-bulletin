@@ -5,7 +5,7 @@ import type { ModelEntry, UserPersonalData } from '../types/model';
 type CategoryFilter = 'all' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'ultra-fast' | 'azure';
 type SortOption = 'latest' | 'elo' | 'sweBench' | 'price';
 
-interface FeedPageProps {
+interface ModelsPageProps {
   allModels: ModelEntry[];
   userData: UserPersonalData;
   isSyncing: boolean;
@@ -18,7 +18,7 @@ interface FeedPageProps {
   onOpenAddModal: () => void;
 }
 
-export const FeedPage: React.FC<FeedPageProps> = ({
+export const ModelsPage: React.FC<ModelsPageProps> = ({
   allModels,
   userData,
   isSyncing,
