@@ -1837,5 +1837,1229 @@ export const feedPostsPool: FeedPost[] = [
       "RAG"
     ],
     "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-1",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "What is Supervised Learning?",
+    "summary": "An introduction to supervised learning, its mechanisms, and primary use cases.",
+    "paragraphs": [
+      "Supervised learning is a subcategory of machine learning and artificial intelligence. It is defined by its use of labeled datasets to train algorithms that to classify data or predict outcomes accurately.",
+      "As input data is fed into the model, it adjusts its weights until the model has been fitted appropriately. This occurs as part of the cross validation process to ensure that the model avoids overfitting or underfitting."
+    ],
+    "bullets": [
+      {
+        "label": "Classification",
+        "text": "Algorithms that sort test data into specific categories, such as linear classifiers and support vector machines."
+      },
+      {
+        "label": "Regression",
+        "text": "Algorithms designed to understand the relationship between dependent and independent variables, useful for projecting continuous data."
+      }
+    ],
+    "proTip": "Always stratify your train-test splits when dealing with imbalanced classification datasets to ensure representative class distributions.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-2",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What is Unsupervised Learning?",
+    "summary": "Understanding unsupervised machine learning, its techniques, and how it finds hidden patterns in data.",
+    "paragraphs": [
+      "Unsupervised learning uses machine learning algorithms to analyze and cluster unlabeled datasets. These algorithms discover hidden patterns or data groupings without the need for human intervention.",
+      "Its ability to discover similarities and differences in information make it the ideal solution for exploratory data analysis, cross-selling strategies, customer segmentation, and image recognition."
+    ],
+    "bullets": [
+      {
+        "label": "Clustering",
+        "text": "A data mining technique which groups unlabeled data based on their similarities or differences, like K-means clustering."
+      },
+      {
+        "label": "Dimensionality Reduction",
+        "text": "A technique used to reduce the number of features in a dataset while preserving its essential properties, like PCA."
+      }
+    ],
+    "proTip": "Use Principal Component Analysis (PCA) before applying clustering algorithms on high-dimensional data to improve both speed and cluster quality.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-3",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is Overfitting and Underfitting?",
+    "summary": "A deep dive into model generalization errors and how to strike the right balance in machine learning models.",
+    "paragraphs": [
+      "Overfitting occurs when a model trains for too long on sample data or when the model is too complex, learning the noise or random fluctuations in the training data. This negatively impacts the model's ability to generalize to new data.",
+      "Underfitting is the opposite scenario where a model is too simple to learn the underlying structure of the data, resulting in poor performance on both the training and test datasets. Striking a balance between the two is key to robust model performance."
+    ],
+    "bullets": [
+      {
+        "label": "High Variance",
+        "text": "A symptom of overfitting, where model performance fluctuates wildly on unseen data."
+      },
+      {
+        "label": "High Bias",
+        "text": "A symptom of underfitting, where the model makes strong, incorrect assumptions about the data."
+      }
+    ],
+    "proTip": "Implement early stopping during neural network training to automatically halt the process before overfitting begins.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-4",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "The Bias-Variance Tradeoff Explained",
+    "summary": "Understanding the core conflict in supervised learning algorithms and how it affects model predictions.",
+    "paragraphs": [
+      "The bias-variance tradeoff is a central problem in supervised learning. Ideally, one wants to choose a model that both accurately captures the regularities in its training data, but also generalizes well to unseen data.",
+      "Unfortunately, it is typically impossible to do both simultaneously. High-variance models will learn the training data closely but perform poorly on new data, while high-bias models are rigid and might miss complex data relationships."
+    ],
+    "bullets": [
+      {
+        "label": "Bias Error",
+        "text": "Error from erroneous assumptions in the learning algorithm, leading to underfitting."
+      },
+      {
+        "label": "Variance Error",
+        "text": "Error from sensitivity to small fluctuations in the training set, leading to overfitting."
+      }
+    ],
+    "proTip": "Use ensemble learning techniques like Random Forests to effectively reduce model variance without significantly increasing bias.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-5",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What are Loss Functions?",
+    "summary": "An explanation of how models measure prediction errors and guide the optimization process.",
+    "paragraphs": [
+      "A loss function is a mathematical method of evaluating how well your algorithm models your dataset. If predictions deviate too much from actual results, loss functions output a higher number. Gradually, with the help of an optimization function, loss functions learn to reduce the error in prediction.",
+      "In machine learning, loss functions are broadly categorized into regression loss functions, like Mean Squared Error (MSE), and classification loss functions, like Cross-Entropy Loss. Selecting the appropriate loss function is critical to model convergence."
+    ],
+    "bullets": [
+      {
+        "label": "Mean Squared Error",
+        "text": "The average squared difference between the estimated values and the actual value. Best for regression tasks."
+      },
+      {
+        "label": "Cross-Entropy Loss",
+        "text": "Measures the performance of a classification model where the prediction input is a probability value between 0 and 1."
+      }
+    ],
+    "proTip": "When dealing with outliers in a regression task, consider using Huber Loss instead of MSE, as it is less sensitive to extreme data points.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-6",
+    "author": "DeepLearning.AI Team",
+    "authorRole": "Source: DeepLearning.AI",
+    "avatarColor": "#0ea5e9",
+    "title": "Optimizers Explained: SGD, Adam, and Beyond",
+    "summary": "A look at how optimization algorithms update model parameters to minimize loss functions.",
+    "paragraphs": [
+      "Optimizers are algorithms or methods used to change the attributes of a neural network, such as weights and learning rate, to reduce the losses. They tie together the loss function and model parameters by updating the model in response to the output of the loss function.",
+      "Stochastic Gradient Descent (SGD) computes the derivative of the error function with respect to the weights. Modern optimizers like Adam build upon SGD by calculating individual adaptive learning rates for different parameters from estimates of first and second moments of the gradients."
+    ],
+    "bullets": [
+      {
+        "label": "Stochastic Gradient Descent",
+        "text": "Updates parameters using the gradient of the loss function with respect to the parameters for a single or small batch of training examples."
+      },
+      {
+        "label": "Adam Optimizer",
+        "text": "Combines the advantages of two other extensions of SGD, namely Adaptive Gradient Algorithm (AdaGrad) and Root Mean Square Propagation (RMSProp)."
+      }
+    ],
+    "proTip": "Adam is generally a safe default for most deep learning architectures, but well-tuned SGD with momentum can sometimes achieve better generalization performance.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-7",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "What is a Convolutional Neural Network (CNN)?",
+    "summary": "An overview of CNN architectures and their primary application in computer vision tasks.",
+    "paragraphs": [
+      "A Convolutional Neural Network (CNN) is a class of artificial neural network most commonly applied to analyze visual imagery. They are distinguished from other neural networks by their superior performance with image, speech, or audio signal inputs.",
+      "They have three main types of layers: convolutional layers, pooling layers, and fully-connected (FC) layers. When an image is passed through a CNN, these layers work together to recognize features, reduce dimensionality, and ultimately classify the input."
+    ],
+    "bullets": [
+      {
+        "label": "Convolutional Layer",
+        "text": "Applies filters to the input image to create feature maps, detecting patterns like edges or curves."
+      },
+      {
+        "label": "Pooling Layer",
+        "text": "Downsamples the feature maps to reduce the number of parameters and computation in the network."
+      }
+    ],
+    "proTip": "Use pre-trained CNN architectures like ResNet or EfficientNet instead of building from scratch to save massive amounts of training time and compute.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-8",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What are RNNs and LSTMs?",
+    "summary": "Exploring Recurrent Neural Networks and Long Short-Term Memory networks for sequential data.",
+    "paragraphs": [
+      "Recurrent Neural Networks (RNNs) are designed to process sequential data by utilizing internal state (memory) to process sequences of inputs. Unlike standard feedforward neural networks, RNNs have cyclic connections making them suitable for tasks like speech recognition and language modeling.",
+      "Long Short-Term Memory (LSTM) networks are a special kind of RNN capable of learning long-term dependencies. They were introduced to overcome the vanishing gradient problem in traditional RNNs by using a complex gating mechanism that controls the flow of information."
+    ],
+    "bullets": [
+      {
+        "label": "RNN Architecture",
+        "text": "Maintains a hidden state that is updated at each time step based on the current input and the previous hidden state."
+      },
+      {
+        "label": "LSTM Gating Mechanism",
+        "text": "Utilizes forget, input, and output gates to regulate which information is kept or discarded in the cell state."
+      }
+    ],
+    "proTip": "For modern NLP tasks, Transformer models have largely superseded LSTMs due to their ability to process sequences in parallel, dramatically improving training speed.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-9",
+    "author": "NVIDIA Deep Learning Institute",
+    "authorRole": "Source: NVIDIA",
+    "avatarColor": "#76b900",
+    "title": "What is Batch Normalization?",
+    "summary": "Understanding how batch normalization accelerates training and improves the stability of deep networks.",
+    "paragraphs": [
+      "Batch normalization is a technique for training very deep neural networks that standardizes the inputs to a layer for each mini-batch. This has the effect of stabilizing the learning process and dramatically reducing the number of training epochs required to train deep networks.",
+      "By mitigating the problem of internal covariate shift—where the distribution of each layer's inputs changes during training—batch normalization allows for higher learning rates and makes the model less sensitive to initialization."
+    ],
+    "bullets": [
+      {
+        "label": "Standardization",
+        "text": "Scales the output of the previous layer to have a mean of zero and a standard deviation of one."
+      },
+      {
+        "label": "Learnable Parameters",
+        "text": "Introduces two learnable parameters, gamma and beta, to scale and shift the normalized value."
+      }
+    ],
+    "proTip": "When using Batch Normalization, you can often eliminate Dropout, as BatchNorm itself introduces a slight regularization effect by adding noise to the batch statistics.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-10",
+    "author": "DeepLearning.AI Team",
+    "authorRole": "Source: DeepLearning.AI",
+    "avatarColor": "#0ea5e9",
+    "title": "Regularization: Dropout, L1, and L2",
+    "summary": "Techniques used to prevent machine learning models from overfitting the training data.",
+    "paragraphs": [
+      "Regularization encompasses a set of techniques aimed at discouraging complexity in machine learning models to prevent overfitting. By penalizing large weights or intentionally injecting noise, models are forced to learn robust features that generalize better to unseen data.",
+      "Common methods include L1 regularization (Lasso), which shrinks some weights to zero leading to sparse models, L2 regularization (Ridge), which heavily penalizes large weights, and Dropout, which randomly ignores a subset of neurons during training."
+    ],
+    "bullets": [
+      {
+        "label": "L2 Regularization",
+        "text": "Adds a penalty equivalent to the square of the magnitude of coefficients to the loss function."
+      },
+      {
+        "label": "Dropout",
+        "text": "Randomly sets a fraction of input units to 0 at each update during training time, preventing complex co-adaptations."
+      }
+    ],
+    "proTip": "Disable Dropout during inference/testing to utilize the full capacity of the network, but remember to scale the weights by the dropout probability to compensate.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-11",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "The Vanishing Gradient Problem",
+    "summary": "An explanation of the vanishing gradient phenomenon and how it impedes deep network training.",
+    "paragraphs": [
+      "The vanishing gradient problem occurs during the training of deep artificial neural networks with gradient-based learning methods and backpropagation. As the gradient is backpropagated to earlier layers, repeated multiplication may make the gradient infinitely small.",
+      "When the gradient vanishes, the weights of the initial layers are barely updated, meaning the network stops learning. This is particularly problematic in deep feedforward networks and recurrent neural networks with long sequences."
+    ],
+    "bullets": [
+      {
+        "label": "Activation Functions",
+        "text": "Functions like Sigmoid and Tanh squish input spaces into small regions, causing gradients to diminish rapidly."
+      },
+      {
+        "label": "Architectural Solutions",
+        "text": "Using residual connections (ResNets) or LSTM cells allows gradients to flow directly through the network unchanged."
+      }
+    ],
+    "proTip": "Switching from Sigmoid or Tanh activation functions to ReLU (Rectified Linear Unit) is one of the simplest and most effective ways to mitigate vanishing gradients.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-12",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is Transfer Learning?",
+    "summary": "How utilizing pre-trained models can dramatically reduce training time and data requirements.",
+    "paragraphs": [
+      "Transfer learning is a machine learning method where a model developed for a task is reused as the starting point for a model on a second task. It is highly popular in deep learning where pre-trained models are used as the starting point on computer vision and natural language processing tasks.",
+      "This approach relies on the intuition that a model trained on a large and diverse dataset has learned a rich set of features that can be useful for similar, target tasks. It significantly reduces the computational resources and labeled data required."
+    ],
+    "bullets": [
+      {
+        "label": "Feature Extraction",
+        "text": "Using the representations learned by a previous network to extract meaningful features from new samples."
+      },
+      {
+        "label": "Fine-Tuning",
+        "text": "Unfreezing a few of the top layers of a frozen model base and jointly training both the newly added classifier and the last layers of the base model."
+      }
+    ],
+    "proTip": "When fine-tuning a pre-trained model, use a very small learning rate to avoid destroying the useful weights that the base model has already learned.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-13",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What are Autoencoders?",
+    "summary": "Understanding neural networks designed for unsupervised learning and dimensionality reduction.",
+    "paragraphs": [
+      "An autoencoder is a type of artificial neural network used to learn efficient codings of unlabeled data. The network is trained to compress the input data into a lower-dimensional latent-space representation and then reconstruct the output from this representation.",
+      "Autoencoders consist of two main parts: an encoder that maps the input into the code, and a decoder that maps the code to a reconstruction of the input. They are widely used for anomaly detection, image denoising, and data compression."
+    ],
+    "bullets": [
+      {
+        "label": "Bottleneck",
+        "text": "The central layer with the lowest dimensionality, forcing the network to learn only the most crucial features."
+      },
+      {
+        "label": "Variational Autoencoders",
+        "text": "A generative variant (VAE) that regularizes the latent space to generate new, synthetic data."
+      }
+    ],
+    "proTip": "For anomaly detection, use an autoencoder trained on normal data; anomalies will yield a significantly higher reconstruction error compared to normal data.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-14",
+    "author": "NVIDIA Deep Learning Institute",
+    "authorRole": "Source: NVIDIA",
+    "avatarColor": "#76b900",
+    "title": "What are GANs (Generative Adversarial Networks)?",
+    "summary": "How two neural networks compete to generate highly realistic synthetic data.",
+    "paragraphs": [
+      "Generative Adversarial Networks (GANs) represent an approach to generative modeling using deep learning methods. The architecture consists of two models: a generator model that captures the data distribution, and a discriminator model that estimates the probability that a sample came from the training data rather than the generator.",
+      "The training procedure is a minimax two-player game. As training progresses, the generator becomes better at producing fake data that looks real, while the discriminator becomes better at distinguishing real from fake. Eventually, the generator produces data indistinguishable from the real dataset."
+    ],
+    "bullets": [
+      {
+        "label": "Generator",
+        "text": "Takes random noise as input and outputs synthetic data, attempting to fool the discriminator."
+      },
+      {
+        "label": "Discriminator",
+        "text": "Acts as a binary classifier, learning to distinguish real data from the fake data produced by the generator."
+      }
+    ],
+    "proTip": "Mode collapse is a common failure where the generator produces the exact same output. Mitigate this by using techniques like Wasserstein loss or unrolled GANs.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-15",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "How Diffusion Models Generate Images",
+    "summary": "The mechanics behind state-of-the-art image generation models like Stable Diffusion.",
+    "paragraphs": [
+      "Diffusion models are a class of generative models that have recently achieved state-of-the-art results in image generation. They work by gradually adding Gaussian noise to the training data over many steps until the data becomes pure noise (the forward process).",
+      "A neural network is then trained to reverse this process, learning to gradually denoise the data step-by-step. During inference, the model starts with pure noise and repeatedly applies the denoising network to synthesize a novel, high-resolution image."
+    ],
+    "bullets": [
+      {
+        "label": "Forward Diffusion",
+        "text": "A fixed Markov chain that systematically corrupts data into a standard Gaussian distribution."
+      },
+      {
+        "label": "Reverse Diffusion",
+        "text": "A parameterized neural network trained to iteratively remove noise and recover the data structure."
+      }
+    ],
+    "proTip": "Latent diffusion models compress images into a smaller latent space before diffusing, drastically reducing the computational cost of training and generation.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-16",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What is Prompt Engineering?",
+    "summary": "The practice of optimizing textual inputs to elicit highly accurate and relevant responses from LLMs.",
+    "paragraphs": [
+      "Prompt engineering is the iterative process of designing, refining, and optimizing input text (prompts) to effectively communicate with large language models (LLMs). It bridges the gap between human intent and the model's computational understanding.",
+      "By carefully structuring instructions, providing context, and utilizing specific frameworks like Few-Shot prompting or Chain-of-Thought, developers can significantly enhance the accuracy, formatting, and reliability of the model's outputs without retraining the underlying weights."
+    ],
+    "bullets": [
+      {
+        "label": "Zero-Shot Prompting",
+        "text": "Providing a task to the model without any examples, relying entirely on its pre-existing knowledge."
+      },
+      {
+        "label": "Chain-of-Thought",
+        "text": "Instructing the model to output its step-by-step reasoning process, drastically improving performance on logic and math tasks."
+      }
+    ],
+    "proTip": "When assigning a persona (e.g., \"Act as a senior database architect\"), define the constraints and output format explicitly to prevent generic responses.",
+    "tags": [
+      "ML",
+      "Agentic"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-17",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "Temperature and Sampling in LLMs",
+    "summary": "How hyperparameters control the creativity, determinism, and randomness of language model generation.",
+    "paragraphs": [
+      "Large language models generate text by predicting a probability distribution over the next possible tokens. Temperature is a hyperparameter that scales these probabilities before sampling. A higher temperature flattens the distribution, increasing randomness and creativity, while a lower temperature sharpens it, making the output more deterministic.",
+      "In addition to temperature, sampling techniques like Top-K and Top-P (nucleus sampling) restrict the pool of tokens the model can choose from. Top-K limits selection to the K most likely tokens, whereas Top-P limits it to a dynamic set of tokens whose cumulative probability exceeds a threshold P."
+    ],
+    "bullets": [
+      {
+        "label": "Temperature = 0",
+        "text": "Greedy decoding; the model will always pick the single highest-probability token, yielding highly deterministic results."
+      },
+      {
+        "label": "Top-P Sampling",
+        "text": "Truncates the long tail of low-probability tokens dynamically, ensuring grammatical coherence while allowing variety."
+      }
+    ],
+    "proTip": "For code generation or data extraction tasks, set temperature near 0. For creative writing or brainstorming, a temperature between 0.7 and 0.9 is optimal.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-18",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "What are Hallucinations in AI?",
+    "summary": "Understanding why large language models confidently generate false or nonsensical information.",
+    "paragraphs": [
+      "In the context of generative AI, a hallucination occurs when a model generates a response that sounds plausible and is presented confidently, but is factually incorrect, nonsensical, or ungrounded in the provided context.",
+      "Hallucinations stem from the fundamental nature of LLMs: they are probabilistic engines predicting the next most likely token based on their training data, not factual databases. They lack true semantic understanding and cannot inherently verify the veracity of their own outputs."
+    ],
+    "bullets": [
+      {
+        "label": "Intrinsic Hallucinations",
+        "text": "Outputs that directly contradict the source material or prompt provided by the user."
+      },
+      {
+        "label": "Extrinsic Hallucinations",
+        "text": "Outputs that include details that cannot be verified by the provided context or common knowledge."
+      }
+    ],
+    "proTip": "To mitigate hallucinations, use grounding architectures like RAG (Retrieval-Augmented Generation) and explicitly instruct the model to state \"I don't know\" if the context lacks the answer.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-19",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is Grounding in Generative AI?",
+    "summary": "Techniques used to tether LLM outputs to verifiable facts and enterprise data.",
+    "paragraphs": [
+      "Grounding in generative AI refers to the process of anchoring the model's responses to external, verifiable sources of truth, such as a company's internal databases, web search results, or specific documents provided in the prompt.",
+      "Without grounding, an LLM relies entirely on the frozen parametric knowledge acquired during its training. By injecting retrieved, up-to-date context into the prompt dynamically, grounding drastically reduces hallucinations and provides traceable citations for enterprise applications."
+    ],
+    "bullets": [
+      {
+        "label": "Enterprise Grounding",
+        "text": "Connecting the LLM to proprietary vector databases containing company manuals, API docs, or customer records."
+      },
+      {
+        "label": "Web Grounding",
+        "text": "Allowing the model to execute live internet searches to retrieve real-time news and statistics before answering."
+      }
+    ],
+    "proTip": "Always design your prompt to explicitly forbid the model from using its parametric memory if the answer cannot be found in the grounded context provided.",
+    "tags": [
+      "ML",
+      "RAG"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-20",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "What is a Foundation Model?",
+    "summary": "Exploring the massive, pre-trained models that serve as the base for a multitude of downstream AI tasks.",
+    "paragraphs": [
+      "A foundation model is a massive artificial intelligence model trained on a vast quantity of unlabeled data at scale—usually via self-supervised learning. This immense scale results in models capable of adapting to a wide range of downstream tasks with minimal fine-tuning.",
+      "Unlike specialized models trained for a single purpose (e.g., spam detection), foundation models act as a versatile platform. GPT-4, Llama 3, and Claude are examples of foundation models that can translate text, write code, summarize documents, and power chat applications all from the same base weights."
+    ],
+    "bullets": [
+      {
+        "label": "Self-Supervised Learning",
+        "text": "Training on unstructured data by predicting masked words or the next token, eliminating the need for expensive manual labeling."
+      },
+      {
+        "label": "Emergent Abilities",
+        "text": "Complex behaviors and reasoning capabilities that spontaneously arise when models reach a certain parameter scale."
+      }
+    ],
+    "proTip": "Instead of training a model from scratch, deploy a small, task-specific adapter layer (like LoRA) on top of an open-source foundation model to achieve enterprise-grade results cheaply.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-21",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is Multi-modal AI?",
+    "summary": "How modern models process and synthesize text, images, audio, and video simultaneously.",
+    "paragraphs": [
+      "Multi-modal AI refers to artificial intelligence systems capable of processing, understanding, and generating outputs across multiple modalities—such as text, images, audio, and video—within a single, unified architecture.",
+      "Historically, separate models were required for vision and text (e.g., a CNN for images, an LSTM for text). Modern multi-modal foundation models project all data types into a shared embedding space, allowing the model to answer text questions about an image or generate an image from an audio clip."
+    ],
+    "bullets": [
+      {
+        "label": "Shared Representation",
+        "text": "The ability of the neural network to understand that the word \"dog\", an image of a dog, and the sound of a bark refer to the same concept."
+      },
+      {
+        "label": "Cross-modal Attention",
+        "text": "Transformer mechanisms that allow the model to focus on specific regions of an image while generating corresponding textual descriptions."
+      }
+    ],
+    "proTip": "When building multi-modal applications, ensure your input data is tightly time-synced (e.g., audio matching video frames) to maximize the model's contextual understanding.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-22",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "What are Word Embeddings?",
+    "summary": "How Word2Vec and GloVe transform words into dense mathematical vectors for machines to understand semantics.",
+    "paragraphs": [
+      "Word embeddings are dense vector representations of words mathematically placed in a high-dimensional continuous space. The core intuition is that words with similar semantic meanings will be located closer together in this vector space.",
+      "Algorithms like Word2Vec and GloVe analyze massive text corpora to learn these spatial relationships based on word co-occurrence. This allows algebraic operations on words, such as the famous equation: \"King - Man + Woman = Queen\", demonstrating the model's capture of gender and royalty semantics."
+    ],
+    "bullets": [
+      {
+        "label": "Continuous Bag of Words (CBOW)",
+        "text": "A Word2Vec architecture that predicts a target word based on its surrounding context words."
+      },
+      {
+        "label": "Skip-Gram",
+        "text": "A Word2Vec architecture that takes a target word and predicts the surrounding context words."
+      }
+    ],
+    "proTip": "For highly specialized domains like medicine or law, pre-trained general embeddings often fail. Always train custom embeddings on domain-specific corpora to capture niche terminology.",
+    "tags": [
+      "NLP",
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-23",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What is Text Classification?",
+    "summary": "An overview of assigning predefined tags or categories to free-text documents using machine learning.",
+    "paragraphs": [
+      "Text classification is a core NLP task where machine learning models automatically analyze text and assign a set of predefined tags or categories based on its content. This transforms unstructured text into structured, actionable data.",
+      "It powers essential business applications including sentiment analysis (positive/negative), spam filtering, intent detection in chatbots, and the routing of customer support tickets to the appropriate department."
+    ],
+    "bullets": [
+      {
+        "label": "Supervised Approach",
+        "text": "Models are trained on thousands of manually labeled examples to learn the features distinguishing one class from another."
+      },
+      {
+        "label": "Multi-label Classification",
+        "text": "A scenario where a single document can be assigned to multiple categories simultaneously."
+      }
+    ],
+    "proTip": "Before feeding text into a classifier, aggressively preprocess the data by removing HTML tags, URLs, and stop words to reduce noise and improve model accuracy.",
+    "tags": [
+      "NLP",
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-24",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is Named Entity Recognition (NER)?",
+    "summary": "How NLP systems identify and categorize crucial information blocks within unstructured text.",
+    "paragraphs": [
+      "Named Entity Recognition (NER) is an information extraction technique that locates and classifies named entities mentioned in unstructured text into predefined categories such as person names, organizations, locations, medical codes, time expressions, and monetary values.",
+      "NER serves as a foundational step for building knowledge graphs, powering advanced search algorithms, and extracting structured data points from dense documents like legal contracts and medical records."
+    ],
+    "bullets": [
+      {
+        "label": "Token Classification",
+        "text": "NER is fundamentally a token-level classification task where every word in a sentence is assigned an entity tag."
+      },
+      {
+        "label": "BIO Tagging Scheme",
+        "text": "A common format (Begin, Inside, Outside) used to label multi-word entities accurately in training data."
+      }
+    ],
+    "proTip": "When building custom NER models, leverage modern Transformer architectures like BERT instead of traditional CRFs for significantly higher recall on complex, ambiguous entities.",
+    "tags": [
+      "NLP"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-25",
+    "author": "IBM AI Research",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "How Does Machine Translation Work?",
+    "summary": "The evolution of translation systems from rule-based engines to Neural Machine Translation (NMT).",
+    "paragraphs": [
+      "Machine translation is the process of using AI to automatically translate text from one natural language to another. Modern systems rely entirely on Neural Machine Translation (NMT), displacing older statistical and rule-based methods.",
+      "NMT utilizes massive sequence-to-sequence Transformer models. The encoder reads the entire source sentence to understand its context and maps it to an intermediate representation. The decoder then generates the translated sentence word by word in the target language."
+    ],
+    "bullets": [
+      {
+        "label": "Contextual Understanding",
+        "text": "Unlike older systems that translated word-by-word, NMT evaluates the entire sentence to resolve ambiguities and grammar."
+      },
+      {
+        "label": "Zero-Shot Translation",
+        "text": "Advanced multilingual models can translate between language pairs they were never explicitly trained on."
+      }
+    ],
+    "proTip": "When evaluating translation quality, use metrics like BLEU or METEOR, but supplement them with human evaluation, as automated metrics struggle with fluency and idiomatic expressions.",
+    "tags": [
+      "NLP",
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-26",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What is Automatic Text Summarization?",
+    "summary": "Techniques used to distill long documents into concise, accurate summaries.",
+    "paragraphs": [
+      "Automatic text summarization is the task of producing a concise and fluent summary while preserving key information and overall meaning. The explosion of textual data has made this a critical capability for media monitoring, legal analysis, and research.",
+      "There are two primary approaches: Extractive summarization, which identifies and pieces together the most important existing sentences from the original text, and Abstractive summarization, which generates entirely new sentences to convey the core meaning, much like a human would."
+    ],
+    "bullets": [
+      {
+        "label": "Extractive Summarization",
+        "text": "Functions like a highlighter, ranking sentences by importance and extracting verbatim quotes."
+      },
+      {
+        "label": "Abstractive Summarization",
+        "text": "Requires advanced generation models to paraphrase and compress complex ideas into novel sentences."
+      }
+    ],
+    "proTip": "For highly sensitive domains like medical or legal documentation, prefer extractive summarization to eliminate the risk of the model hallucinating fabricated facts in the summary.",
+    "tags": [
+      "NLP"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-27",
+    "author": "DeepLearning.AI Team",
+    "authorRole": "Source: DeepLearning.AI",
+    "avatarColor": "#0ea5e9",
+    "title": "The Attention Mechanism: A Deep Dive",
+    "summary": "Understanding the breakthrough mechanism that paved the way for Transformer models.",
+    "paragraphs": [
+      "The attention mechanism is a breakthrough in deep learning that addresses the bottleneck of processing long sequences. In traditional seq2seq models, the entire input sentence had to be compressed into a single, fixed-size vector, causing a loss of information for long text.",
+      "Attention solves this by allowing the decoder to \"look back\" at the hidden states of all input words at every step of generation. It computes a weighted average of these states, focusing heavily on the words most relevant to generating the next output token."
+    ],
+    "bullets": [
+      {
+        "label": "Query, Key, Value",
+        "text": "The mathematical framework where Queries search against Keys to generate weights applied to Values."
+      },
+      {
+        "label": "Self-Attention",
+        "text": "Allows a sequence to attend to itself, modeling complex relationships between words regardless of their distance in a sentence."
+      }
+    ],
+    "proTip": "Visualizing attention weights is a powerful debugging tool. It allows you to see exactly which input words the model relied upon to generate a specific output prediction.",
+    "tags": [
+      "NLP",
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-28",
+    "author": "NVIDIA Deep Learning Institute",
+    "authorRole": "Source: NVIDIA",
+    "avatarColor": "#76b900",
+    "title": "What is Distributed Training?",
+    "summary": "How to scale machine learning workloads across clusters of GPUs to slash training times.",
+    "paragraphs": [
+      "As deep learning models and datasets grow exponentially, training on a single GPU becomes impractically slow. Distributed training solves this by splitting the workload across multiple GPUs, either within a single machine or across a large cluster of interconnected nodes.",
+      "The two primary paradigms are Data Parallelism, where copies of the model exist on every GPU and the dataset is split, and Model Parallelism, where a single massive model is divided up, with different layers residing on different GPUs."
+    ],
+    "bullets": [
+      {
+        "label": "Data Parallelism",
+        "text": "The model weights are identical across GPUs; gradients are synchronized and averaged after each batch."
+      },
+      {
+        "label": "Tensor Parallelism",
+        "text": "A sub-type of model parallelism where individual matrix multiplications are split across GPUs."
+      }
+    ],
+    "proTip": "When scaling to multi-node clusters, network interconnect speed becomes the bottleneck. Utilize InfiniBand and NVIDIA NCCL to maximize cross-node bandwidth.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-29",
+    "author": "NVIDIA Deep Learning Institute",
+    "authorRole": "Source: NVIDIA",
+    "avatarColor": "#76b900",
+    "title": "Mixed Precision Training Explained",
+    "summary": "Accelerating neural network training by leveraging lower-precision data formats without losing accuracy.",
+    "paragraphs": [
+      "Mixed precision training is a technique that combines different numerical precisions (typically FP32 and FP16/BF16) during model training. It accelerates math-intensive operations while halving the memory footprint, allowing for larger batch sizes.",
+      "During the forward and backward passes, math operations utilize FP16 to speed up execution via Tensor Cores. However, a master copy of the weights is stored in FP32 to handle the tiny gradient updates that would otherwise be lost in lower precision."
+    ],
+    "bullets": [
+      {
+        "label": "Loss Scaling",
+        "text": "A technique used to multiply the loss by a constant before backpropagation to prevent gradient underflow in FP16."
+      },
+      {
+        "label": "Bfloat16 (BF16)",
+        "text": "An alternative 16-bit format that offers a wider dynamic range than FP16, eliminating the need for loss scaling."
+      }
+    ],
+    "proTip": "If your hardware supports it (Ampere architecture or newer), always default to using Bfloat16 instead of FP16, as it offers far superior training stability.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-30",
+    "author": "Hugging Face Engineering",
+    "authorRole": "Source: Hugging Face",
+    "avatarColor": "#ffd21e",
+    "title": "What is Gradient Accumulation?",
+    "summary": "A memory-saving technique to simulate large batch sizes on hardware with limited VRAM.",
+    "paragraphs": [
+      "Training large models often requires massive batch sizes for stable convergence, but GPU VRAM limitations physically restrict how many samples can be loaded at once. Gradient accumulation elegantly bypasses this hardware limitation.",
+      "Instead of updating model weights after every forward pass, the model runs multiple consecutive micro-batches, calculating and accumulating the gradients in memory. Only after a specified number of steps are the weights finally updated, perfectly simulating the mathematical effect of a large batch."
+    ],
+    "bullets": [
+      {
+        "label": "Micro-batch",
+        "text": "The actual number of samples processed by the GPU in a single forward/backward pass."
+      },
+      {
+        "label": "Effective Batch Size",
+        "text": "Calculated as: Micro-batch Size × Number of Accumulation Steps × Number of GPUs."
+      }
+    ],
+    "proTip": "When using gradient accumulation alongside Batch Normalization, note that batch statistics will be computed over the micro-batch, not the effective batch, which can alter model convergence.",
+    "tags": [
+      "Fine-Tuning",
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-31",
+    "author": "Hugging Face Engineering",
+    "authorRole": "Source: Hugging Face",
+    "avatarColor": "#ffd21e",
+    "title": "Learning Rate Schedulers: Cosine, Linear, and Warmup",
+    "summary": "How dynamically adjusting the learning rate throughout training improves model accuracy and stability.",
+    "paragraphs": [
+      "The learning rate is the most crucial hyperparameter in deep learning. A static learning rate often leads to suboptimal results: if it is too high, the model fails to converge; if too low, training takes forever. Learning rate schedulers dynamically adjust this value during training.",
+      "A common strategy involves a \"warmup\" phase where the rate linearly increases to prevent early divergence, followed by a \"decay\" phase where the rate slowly decreases, allowing the optimizer to settle smoothly into the deepest part of the loss minimum."
+    ],
+    "bullets": [
+      {
+        "label": "Linear Warmup",
+        "text": "Gradually increasing the learning rate from 0 to the maximum value over the first few thousand steps."
+      },
+      {
+        "label": "Cosine Decay",
+        "text": "A popular schedule that smoothly decays the learning rate following a cosine curve down to near zero."
+      }
+    ],
+    "proTip": "For fine-tuning LLMs, always use a warmup phase of about 5-10% of total training steps, combined with a cosine decay schedule, to prevent catastrophic forgetting.",
+    "tags": [
+      "Fine-Tuning",
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-32",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "Early Stopping: When to Stop Training",
+    "summary": "An automated regularization technique to halt training before a model begins to overfit.",
+    "paragraphs": [
+      "In deep learning, training a model for too many epochs inevitably leads to overfitting: the model stops learning generalizable patterns and begins memorizing the training data. Early stopping is an automated technique that monitors validation metrics to prevent this.",
+      "By evaluating the model on a separate validation set at the end of each epoch, early stopping algorithms track the validation loss. Once the validation loss stops improving (or begins to degrade), the training process is halted, and the weights from the best-performing epoch are restored."
+    ],
+    "bullets": [
+      {
+        "label": "Patience Parameter",
+        "text": "The number of epochs to wait for an improvement before terminating training, accounting for temporary metric fluctuations."
+      },
+      {
+        "label": "Model Checkpointing",
+        "text": "The practice of saving the model state to disk whenever a new best validation score is achieved."
+      }
+    ],
+    "proTip": "Set a high number of maximum epochs and let your early stopping callback (with a patience of 5-10) dictate the actual end of the training run.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-33",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "Data Augmentation for Machine Learning",
+    "summary": "Artificially expanding training datasets to build highly robust and generalized models.",
+    "paragraphs": [
+      "Deep learning models require massive amounts of data to generalize effectively. When collecting new data is expensive or impossible, data augmentation provides a solution by creating synthetic variations of the existing training data.",
+      "In computer vision, this involves applying random transformations like rotations, flips, color jittering, and cropping to images during the data loading pipeline. The model effectively sees a unique image in every epoch, forcing it to learn robust, invariant features."
+    ],
+    "bullets": [
+      {
+        "label": "Image Transformations",
+        "text": "Techniques like affine transformations, blurring, and random erasing applied on-the-fly."
+      },
+      {
+        "label": "Text Augmentation",
+        "text": "Techniques like back-translation, synonym replacement, or random character insertion used in NLP."
+      }
+    ],
+    "proTip": "Never apply data augmentation to your validation or test sets. Those datasets must remain pristine to accurately represent real-world inference scenarios.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-34",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "GPUs vs TPUs: Which to Choose for ML?",
+    "summary": "Comparing the dominant hardware accelerators for machine learning workloads.",
+    "paragraphs": [
+      "The exponential growth of deep learning is inextricably linked to hardware accelerators. Graphics Processing Units (GPUs) dominate the industry due to their extreme versatility and massive parallel processing cores, supported by mature software ecosystems like CUDA.",
+      "Tensor Processing Units (TPUs) are application-specific integrated circuits (ASICs) custom-designed by Google specifically for neural network machine learning. TPUs utilize a massive matrix multiply unit to execute dense tensor operations significantly faster and more power-efficiently than GPUs."
+    ],
+    "bullets": [
+      {
+        "label": "NVIDIA GPUs",
+        "text": "Highly flexible hardware excellent for complex, branching networks and non-standard architectures."
+      },
+      {
+        "label": "Google TPUs",
+        "text": "Highly specialized hardware that excels at processing massive batches of dense matrix operations (like Transformers)."
+      }
+    ],
+    "proTip": "If your model relies heavily on custom PyTorch operations or dynamic control flow, stick to GPUs. If training massive Transformers on Google Cloud, TPUs offer superior cost-to-performance.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-35",
+    "author": "NVIDIA Deep Learning Institute",
+    "authorRole": "Source: NVIDIA",
+    "avatarColor": "#76b900",
+    "title": "What is Model Distillation?",
+    "summary": "How to compress massive models into smaller, faster versions suitable for production deployment.",
+    "paragraphs": [
+      "Knowledge distillation is a model compression technique where a smaller, faster model (the student) is trained to replicate the behavior and performance of a massive, computationally expensive model (the teacher).",
+      "Instead of training the student solely on hard labels (e.g., \"Dog\"), it is trained to match the soft probability distribution output by the teacher (e.g., \"90% Dog, 8% Cat, 2% Car\"). This transfers the teacher's nuanced generalization capabilities into a model that requires a fraction of the VRAM."
+    ],
+    "bullets": [
+      {
+        "label": "Teacher Model",
+        "text": "A massive, highly accurate ensemble or foundation model that establishes the baseline outputs."
+      },
+      {
+        "label": "Soft Targets",
+        "text": "The continuous probability distributions produced by the teacher, containing rich \"dark knowledge\" about class similarities."
+      }
+    ],
+    "proTip": "Distillation is highly effective for deploying LLMs to edge devices. Use a 70B parameter model to generate synthetic training data to distill into a 8B parameter student model.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-36",
+    "author": "Microsoft Azure Docs",
+    "authorRole": "Source: Microsoft Azure",
+    "avatarColor": "#00a4ef",
+    "title": "What is ONNX Runtime?",
+    "summary": "A cross-platform accelerator that standardizes machine learning model deployment.",
+    "paragraphs": [
+      "Open Neural Network Exchange (ONNX) is an open-source format built to represent machine learning models uniformly, regardless of the framework used to train them. ONNX Runtime is the accompanying cross-platform inference engine designed to execute these models with extreme efficiency.",
+      "By converting PyTorch, TensorFlow, or Scikit-Learn models to ONNX, developers can deploy them using a single runtime that automatically optimizes the graph and leverages hardware-specific accelerators (like TensorRT or DirectML) across cloud, edge, and mobile."
+    ],
+    "bullets": [
+      {
+        "label": "Framework Interoperability",
+        "text": "Train in any framework and deploy anywhere without rewriting inference code."
+      },
+      {
+        "label": "Graph Optimization",
+        "text": "Automatically fuses nodes and removes redundant operations to maximize inference speed."
+      }
+    ],
+    "proTip": "When converting complex PyTorch models to ONNX, utilize dynamic axes to ensure your deployed model can accept variable batch sizes and sequence lengths.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-37",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "Deploying ML Models at the Edge",
+    "summary": "Bringing machine learning inference directly to IoT devices, phones, and local servers.",
+    "paragraphs": [
+      "Edge ML involves deploying machine learning models directly onto localized devices (smartphones, IoT sensors, cameras) rather than sending data back to a centralized cloud server. This paradigm shift addresses critical issues surrounding latency, bandwidth, and data privacy.",
+      "Because edge devices have severe constraints regarding memory, battery, and compute, models must be heavily optimized. Techniques like quantization (reducing weight precision to INT8) and pruning (removing redundant neurons) are mandatory to fit complex AI into tight hardware footprints."
+    ],
+    "bullets": [
+      {
+        "label": "Zero Latency",
+        "text": "Data is processed instantly on the device, essential for autonomous vehicles and industrial robotics."
+      },
+      {
+        "label": "Privacy by Design",
+        "text": "Sensitive user data never leaves the device, inherently complying with strict data residency regulations."
+      }
+    ],
+    "proTip": "Use frameworks like TensorFlow Lite or Apache TVM specifically designed to compile and run highly optimized models on ARM processors and specialized edge NPUs.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-38",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is MLOps?",
+    "summary": "The operationalization of machine learning: bridging the gap between data science and production IT.",
+    "paragraphs": [
+      "Machine Learning Operations (MLOps) is a set of practices that aims to deploy and maintain machine learning models in production reliably and efficiently. It adapts the principles of DevOps—Continuous Integration and Continuous Delivery (CI/CD)—to the unique challenges of machine learning.",
+      "Unlike traditional software, ML models degrade over time as real-world data drifts away from the training data. MLOps establishes automated pipelines for data ingestion, model retraining, validation, deployment, and continuous monitoring for statistical drift."
+    ],
+    "bullets": [
+      {
+        "label": "Continuous Training (CT)",
+        "text": "Automated pipelines that retrain models automatically when performance degrades or new data arrives."
+      },
+      {
+        "label": "Model Monitoring",
+        "text": "Tracking inference latency, data drift, and concept drift in live production environments."
+      }
+    ],
+    "proTip": "Treat your training code, model weights, and hyperparameter configurations as immutable artifacts. Version them rigorously to ensure every production model is entirely reproducible.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-39",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What is a Feature Store?",
+    "summary": "A centralized data management system tailored specifically for machine learning pipelines.",
+    "paragraphs": [
+      "A feature store is a centralized repository for organizing, storing, and serving machine learning features. In ML, a \"feature\" is an individual measurable property or characteristic of a phenomenon being observed (e.g., a user's 30-day purchase history).",
+      "Feature stores solve a major MLOps bottleneck by allowing data science teams to compute complex features once and share them across the organization. They provide an offline store for high-throughput model training, and an online store for ultra-low latency inference serving."
+    ],
+    "bullets": [
+      {
+        "label": "Feature Reusability",
+        "text": "Prevents siloed teams from rewriting redundant data engineering pipelines for the same metrics."
+      },
+      {
+        "label": "Training-Serving Skew",
+        "text": "Ensures the exact same transformation logic used during model training is applied identically during live inference."
+      }
+    ],
+    "proTip": "Implement point-in-time correctness (time-travel) in your feature store to prevent data leakage, ensuring models train only on data that was available at the time of the event.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-40",
+    "author": "Microsoft Azure Docs",
+    "authorRole": "Source: Microsoft Azure",
+    "avatarColor": "#00a4ef",
+    "title": "Model Registries and Versioning",
+    "summary": "How to manage the lifecycle, lineage, and governance of machine learning models.",
+    "paragraphs": [
+      "A model registry is a centralized tracking system that acts as a version control repository specifically designed for machine learning models. As teams run thousands of experiments, keeping track of which model weights correspond to which code and data becomes unmanageable without a registry.",
+      "The registry tracks the model's entire lineage: the exact dataset used, the hyperparameter configuration, training metrics, and the model artifact itself. It also manages the model's lifecycle stages, allowing teams to transition models safely from \"Staging\" to \"Production\" to \"Archived\"."
+    ],
+    "bullets": [
+      {
+        "label": "Model Lineage",
+        "text": "A cryptographic audit trail linking a deployed model back to its exact training code and source data."
+      },
+      {
+        "label": "Lifecycle Management",
+        "text": "Approval workflows and API endpoints that ensure production systems always pull the latest approved model version."
+      }
+    ],
+    "proTip": "Integrate tools like MLflow or Weights & Biases directly into your training scripts to automatically log every artifact to the registry without manual intervention.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-41",
+    "author": "Hugging Face Engineering",
+    "authorRole": "Source: Hugging Face",
+    "avatarColor": "#ffd21e",
+    "title": "What is DPO (Direct Preference Optimization)?",
+    "summary": "A streamlined approach to aligning LLMs with human preferences, bypassing complex reinforcement learning.",
+    "paragraphs": [
+      "Direct Preference Optimization (DPO) is a lightweight alternative to RLHF (Reinforcement Learning from Human Feedback) for aligning large language models to user preferences. While RLHF requires training a separate, complex reward model, DPO bypasses this step entirely.",
+      "DPO mathematically simplifies the alignment process by framing it as a classification problem directly on the language model itself. By providing pairs of responses (one chosen, one rejected), the model updates its weights to increase the likelihood of the preferred response, vastly reducing training instability and memory requirements."
+    ],
+    "bullets": [
+      {
+        "label": "No Reward Model",
+        "text": "Eliminates the need to train and host a secondary reward model during the alignment phase."
+      },
+      {
+        "label": "Stable Training",
+        "text": "Avoids the extreme hyperparameter sensitivity and catastrophic failure modes common in PPO (Proximal Policy Optimization)."
+      }
+    ],
+    "proTip": "When constructing your preference datasets for DPO, ensure the chosen and rejected responses are similar in length, otherwise the model may simply learn a bias toward verbosity.",
+    "tags": [
+      "Fine-Tuning"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-42",
+    "author": "Google Cloud Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is Speculative Decoding?",
+    "summary": "A revolutionary inference optimization technique to double LLM generation speeds.",
+    "paragraphs": [
+      "Speculative decoding is a novel technique to accelerate the inference speed of Large Language Models without altering their output quality or requiring model retraining. In standard autoregressive generation, a massive model calculates one token at a time, heavily bottlenecked by memory bandwidth.",
+      "Speculative decoding uses a tiny, fast \"draft\" model to guess the next several tokens simultaneously. The massive \"target\" model then verifies these guessed tokens in a single parallel forward pass. If the guesses are correct, they are accepted, generating multiple tokens in the time it usually takes to generate one."
+    ],
+    "bullets": [
+      {
+        "label": "Draft Model",
+        "text": "A highly efficient, small model that aggressively predicts the immediate continuation of the text."
+      },
+      {
+        "label": "Parallel Verification",
+        "text": "The target LLM evaluates the probability of the drafted sequence mathematically guaranteeing the output matches standard generation."
+      }
+    ],
+    "proTip": "Speculative decoding yields the highest speedups on tasks with low entropy, such as code generation or extracting structured JSON, where the draft model can easily guess the syntax.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-43",
+    "author": "NVIDIA Deep Learning Institute",
+    "authorRole": "Source: NVIDIA",
+    "avatarColor": "#76b900",
+    "title": "What is KV-Cache and Why It Matters",
+    "summary": "Understanding the crucial memory mechanism that allows LLMs to generate text efficiently.",
+    "paragraphs": [
+      "In Transformer models, generating text token-by-token requires recalculating the attention scores for all previous tokens at every single step. For long contexts, this redundant computation causes generation speed to grind to a halt.",
+      "The Key-Value (KV) Cache solves this by storing the mathematically derived Key and Value tensors of previous tokens in GPU memory. For every new token generated, the model only computes the query for that specific token and attends to the cached history, transforming an $O(N^2)$ operation into an $O(N)$ operation."
+    ],
+    "bullets": [
+      {
+        "label": "Memory Bottleneck",
+        "text": "As context length scales, the KV cache grows massive, becoming the primary constraint on maximum batch size during inference."
+      },
+      {
+        "label": "PagedAttention",
+        "text": "An advanced memory management technique (used in vLLM) that partitions the KV cache into non-contiguous blocks to eliminate memory fragmentation."
+      }
+    ],
+    "proTip": "To support massive context windows (e.g., 128k tokens) in production, utilize models trained with Grouped-Query Attention (GQA), which drastically reduces KV cache size requirements.",
+    "tags": [
+      "ML"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "curriculum-44",
+    "author": "Hugging Face Engineering",
+    "authorRole": "Source: Hugging Face",
+    "avatarColor": "#ffd21e",
+    "title": "Embedding Models: How to Choose One",
+    "summary": "Navigating the landscape of dense vector models essential for Semantic Search and RAG.",
+    "paragraphs": [
+      "Embedding models are the engine behind semantic search, transforming chunks of text into dense numerical vectors representing their conceptual meaning. Choosing the right model heavily dictates the retrieval accuracy of any RAG (Retrieval-Augmented Generation) pipeline.",
+      "Factors to consider include vector dimensionality, maximum context length, and multilingual support. While closed-source models from OpenAI are popular, open-source models (like BGE or E5) often achieve superior performance on enterprise leaderboards when fine-tuned on specific domain data."
+    ],
+    "bullets": [
+      {
+        "label": "MTEB Leaderboard",
+        "text": "The Massive Text Embedding Benchmark; the gold standard for evaluating open-source embedding models across various tasks."
+      },
+      {
+        "label": "Dimensionality",
+        "text": "Higher dimensions capture more nuance but dramatically increase the memory footprint of your vector database."
+      }
+    ],
+    "proTip": "Always implement a hybrid search architecture: combine dense semantic embeddings with sparse keyword search (BM25) to capture both conceptual intent and exact technical phrasing.",
+    "tags": [
+      "RAG",
+      "ML"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "curriculum-45",
+    "author": "AWS Documentation",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "What is Semantic Search?",
+    "summary": "Moving beyond keyword matching to search engines that understand user intent and context.",
+    "paragraphs": [
+      "Semantic search represents an evolution from traditional lexical search (keyword matching). Instead of looking for exact string overlaps, semantic search engines aim to understand the underlying meaning, intent, and context of the user's query.",
+      "By converting both the query and the documents into mathematical vectors using an embedding model, the system calculates the distance between them in vector space (using metrics like Cosine Similarity). This allows the system to return highly relevant documents even if they share zero vocabulary with the search query."
+    ],
+    "bullets": [
+      {
+        "label": "Vector Database",
+        "text": "Specialized infrastructure (like Milvus or Pinecone) built specifically to store, index, and query millions of embeddings at millisecond speeds."
+      },
+      {
+        "label": "Approximate Nearest Neighbor",
+        "text": "Algorithms (like HNSW) that trade a tiny amount of accuracy for exponential gains in search speed across massive datasets."
+      }
+    ],
+    "proTip": "To maximize semantic search accuracy in RAG systems, ensure your text chunking strategy respects logical boundaries (like paragraphs or markdown headers) rather than relying on naive character counts.",
+    "tags": [
+      "RAG"
+    ],
+    "readTime": "3 min read"
   }
 ];
