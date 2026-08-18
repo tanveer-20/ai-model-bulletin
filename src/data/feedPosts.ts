@@ -14,6 +14,257 @@ export interface FeedPost {
 }
 
 export const feedPostsPool: FeedPost[] = [
+{
+  "id": "foundation-1",
+  "author": "AWS Cloud Education",
+  "authorRole": "Enterprise AI Architecture",
+  "avatarColor": "#f97316",
+  "title": "What is Machine Learning?",
+  "summary": "Machine learning (ML) is a subset of artificial intelligence that focuses on building systems that learn—or improve performance—based on the data they consume.",
+  "paragraphs": [
+    "At its core, machine learning is the process of using mathematical models of data to help a computer learn without direct instruction. Instead of writing explicit rules (like \"if A, then B\"), developers feed data to algorithms, allowing the system to recognize patterns and make decisions autonomously.",
+    "There are three primary categories of machine learning: Supervised Learning, Unsupervised Learning, and Reinforcement Learning.",
+    "Supervised learning trains models on labeled data (e.g., predicting house prices based on historical sales). Unsupervised learning finds hidden patterns in unlabelled data (e.g., customer segmentation). Reinforcement learning trains agents to make sequences of decisions by rewarding desired behaviors."
+  ],
+  "bullets": [
+    {
+      "label": "Supervised Learning",
+      "text": "Uses labeled datasets to train algorithms to classify data or predict outcomes accurately."
+    },
+    {
+      "label": "Unsupervised Learning",
+      "text": "Analyzes unlabelled datasets to discover hidden patterns or data groupings."
+    },
+    {
+      "label": "Reinforcement Learning",
+      "text": "A reward-based system where an agent learns by interacting with its environment."
+    }
+  ],
+  "tags": [
+    "ML"
+  ],
+  "readTime": "3 min read"
+},
+{
+  "id": "foundation-2",
+  "author": "Google Cloud Guides",
+  "authorRole": "Cloud AI Platform",
+  "avatarColor": "#3b82f6",
+  "title": "What is Deep Learning?",
+  "summary": "Deep learning is a specialized subset of machine learning based on artificial neural networks with multiple layers (hence \"deep\").",
+  "paragraphs": [
+    "While traditional machine learning algorithms often plateau in performance as more data is added, deep learning models continue to improve as the volume of training data grows. They attempt to mimic the human brain through a combination of data inputs, weights, and biases.",
+    "These models consist of an input layer, several hidden layers, and an output layer. The \"deep\" in deep learning refers to the number of hidden layers through which the data is processed.",
+    "Deep learning powers many of the most advanced AI applications we use today, including computer vision for self-driving cars, voice recognition for digital assistants, and large language models."
+  ],
+  "bullets": [
+    {
+      "label": "Neural Networks",
+      "text": "The foundational architecture of deep learning, composed of interconnected nodes (neurons)."
+    },
+    {
+      "label": "Feature Extraction",
+      "text": "Unlike traditional ML, deep learning models automatically discover the features needed for classification."
+    }
+  ],
+  "tags": [
+    "ML"
+  ],
+  "readTime": "4 min read"
+},
+{
+  "id": "foundation-3",
+  "author": "IBM AI Research",
+  "authorRole": "AI Foundations",
+  "avatarColor": "#3b82f6",
+  "title": "What is a Neural Network?",
+  "summary": "Artificial Neural Networks (ANNs) are computing systems inspired by the biological neural networks that constitute animal brains.",
+  "paragraphs": [
+    "A neural network is composed of layers of artificial neurons, or nodes. Information flows from the input layer, through one or more hidden layers, to the output layer. Each connection between nodes has a weight that represents its relative importance.",
+    "When data passes through a node, the node multiplies the input by its weight, adds a bias, and passes the result through an \"activation function\" to determine if the signal should proceed to the next layer.",
+    "During training, a process called \"backpropagation\" is used. The network compares its output to the desired output, calculates the error, and adjusts the weights backward through the network to minimize this error in future predictions."
+  ],
+  "bullets": [
+    {
+      "label": "Weights & Biases",
+      "text": "The learnable parameters that the network adjusts during training."
+    },
+    {
+      "label": "Activation Function",
+      "text": "Introduces non-linearity into the network, allowing it to learn complex patterns (e.g., ReLU, Sigmoid)."
+    },
+    {
+      "label": "Backpropagation",
+      "text": "The mathematical algorithm used to compute gradients and update weights."
+    }
+  ],
+  "tags": [
+    "ML"
+  ],
+  "readTime": "4 min read"
+},
+{
+  "id": "foundation-4",
+  "author": "Enterprise AI Hub",
+  "authorRole": "GenAI Strategy",
+  "avatarColor": "#10b981",
+  "title": "What is Generative AI?",
+  "summary": "Generative AI refers to deep-learning models that can generate high-quality text, images, and other content based on the data they were trained on.",
+  "paragraphs": [
+    "Unlike classical AI, which is primarily focused on classification or prediction (e.g., \"Is this an image of a cat?\"), Generative AI creates entirely new data artifacts (e.g., \"Draw a new picture of a cat on Mars\").",
+    "These models learn the underlying probability distribution of their training data. When prompted, they sample from this distribution to construct outputs that are statistically similar to the training data but entirely unique.",
+    "Prominent architectures driving Generative AI include Large Language Models (LLMs) for text, Diffusion models for images, and Generative Adversarial Networks (GANs)."
+  ],
+  "tags": [
+    "ML",
+    "Agentic"
+  ],
+  "readTime": "3 min read"
+},
+{
+  "id": "foundation-5",
+  "author": "AWS AI Guides",
+  "authorRole": "Foundation Models",
+  "avatarColor": "#f97316",
+  "title": "What is Model Fine-Tuning?",
+  "summary": "Fine-tuning is the process of taking a pre-trained foundation model and training it further on a smaller, domain-specific dataset to adapt it to a specific task.",
+  "paragraphs": [
+    "Training a massive language model from scratch requires millions of dollars, thousands of GPUs, and petabytes of data. This is known as \"pre-training.\" Most developers never do this.",
+    "Instead, they use \"fine-tuning.\" By starting with a pre-trained model (which already understands language and general facts), you can update its weights using a much smaller dataset of specialized examples (like legal documents or medical records).",
+    "This transfer learning approach is highly efficient. The model retains its general knowledge while adopting the specific tone, format, or niche expertise required by your business application."
+  ],
+  "bullets": [
+    {
+      "label": "Pre-training",
+      "text": "The expensive initial phase where a model learns general patterns from massive data."
+    },
+    {
+      "label": "Supervised Fine-Tuning (SFT)",
+      "text": "Training the model on high-quality prompt-response pairs to teach it how to behave."
+    }
+  ],
+  "tags": [
+    "Fine-Tuning"
+  ],
+  "readTime": "3 min read"
+},
+{
+  "id": "foundation-6",
+  "author": "Cloud ML Architect",
+  "authorRole": "AI Deployment",
+  "avatarColor": "#8b5cf6",
+  "title": "What is QLoRA? (Quantized Low-Rank Adaptation)",
+  "summary": "QLoRA is an highly efficient fine-tuning technique that allows you to train massive LLMs on consumer-grade hardware by heavily compressing the model.",
+  "paragraphs": [
+    "Standard fine-tuning requires holding the entire model, its gradients, and optimizer states in GPU memory (VRAM). For a 70-billion parameter model, this requires multiple massive data center GPUs.",
+    "LoRA (Low-Rank Adaptation) solves part of this by freezing the main model weights and only training small \"adapter\" matrices that are attached to the model layers.",
+    "QLoRA takes this a step further by quantizing (compressing) the frozen baseline model down to 4-bit precision. This drastically reduces the memory footprint. During training, gradients are passed through the 4-bit model to update the 16-bit LoRA adapters. This makes it possible to fine-tune a 65B parameter model on a single 48GB GPU."
+  ],
+  "bullets": [
+    {
+      "label": "Quantization",
+      "text": "Reducing the precision of numbers (e.g., 16-bit to 4-bit) to save memory."
+    },
+    {
+      "label": "Adapters",
+      "text": "Small modules added to the network that learn the new task while the main network remains frozen."
+    }
+  ],
+  "tags": [
+    "Fine-Tuning"
+  ],
+  "readTime": "4 min read"
+},
+{
+  "id": "foundation-7",
+  "author": "Google Cloud Guides",
+  "authorRole": "Search & AI",
+  "avatarColor": "#3b82f6",
+  "title": "What is RAG (Retrieval-Augmented Generation)?",
+  "summary": "RAG is an architectural pattern that improves LLM outputs by retrieving factual, up-to-date information from an external knowledge base before generating a response.",
+  "paragraphs": [
+    "Large Language Models have two major limitations: their knowledge is frozen in time at the end of their training, and they tend to \"hallucinate\" facts when they don't know the answer.",
+    "Retrieval-Augmented Generation (RAG) solves this by separating the knowledge from the model. When a user asks a question, the system first searches a database (usually a Vector DB) for relevant documents. It then injects those documents into the LLM's prompt.",
+    "The LLM then acts purely as a reasoning engine, synthesizing an answer strictly based on the retrieved context. This allows enterprises to use LLMs with their private data securely, without needing to fine-tune the model."
+  ],
+  "tags": [
+    "RAG"
+  ],
+  "readTime": "3 min read"
+},
+{
+  "id": "foundation-8",
+  "author": "Data Engineering DB",
+  "authorRole": "Database Architect",
+  "avatarColor": "#06b6d4",
+  "title": "What is a Vector Database?",
+  "summary": "A vector database is a specialized storage system designed to store, index, and query high-dimensional vector embeddings rapidly.",
+  "paragraphs": [
+    "Traditional databases query data using exact matches (e.g., SELECT * WHERE name = \"John\"). In the age of AI, we need to query by meaning or semantic similarity.",
+    "AI models convert text, images, or audio into arrays of numbers called \"vector embeddings.\" Words with similar meanings are placed closer together in this mathematical space.",
+    "A vector database uses specialized indexing algorithms (like HNSW - Hierarchical Navigable Small World) to perform Approximate Nearest Neighbor (ANN) searches. When you query the database, it converts your query to a vector and rapidly finds the closest matching vectors in milliseconds."
+  ],
+  "bullets": [
+    {
+      "label": "Embeddings",
+      "text": "Mathematical representations of data that capture semantic meaning."
+    },
+    {
+      "label": "Semantic Search",
+      "text": "Searching by concept rather than keyword (e.g., \"fast red car\" will match \"speedy crimson automobile\")."
+    }
+  ],
+  "tags": [
+    "RAG",
+    "ML"
+  ],
+  "readTime": "4 min read"
+},
+{
+  "id": "foundation-9",
+  "author": "AI Alignment Institute",
+  "authorRole": "Safety Researcher",
+  "avatarColor": "#ef4444",
+  "title": "What is RLHF (Reinforcement Learning from Human Feedback)?",
+  "summary": "RLHF is a training technique used to align AI models with human values, ensuring they are helpful, honest, and harmless.",
+  "paragraphs": [
+    "When an LLM finishes its initial pre-training, it acts merely as a document autocomplete engine. It will happily finish a sentence, but it doesn't know how to act like a helpful assistant.",
+    "RLHF bridges this gap. First, humans rank different model responses to the same prompt from best to worst. This data is used to train a secondary \"Reward Model\" that learns what humans prefer.",
+    "Finally, a reinforcement learning algorithm (like PPO) is used to optimize the main LLM. The LLM generates responses, the Reward Model scores them, and the LLM updates its internal weights to maximize those scores. This is what transformed GPT-3 into ChatGPT."
+  ],
+  "tags": [
+    "ML",
+    "Fine-Tuning"
+  ],
+  "readTime": "4 min read"
+},
+{
+  "id": "foundation-10",
+  "author": "DeepLearning.AI",
+  "authorRole": "Architecture Review",
+  "avatarColor": "#84cc16",
+  "title": "What is a Transformer Model?",
+  "summary": "The Transformer is a neural network architecture introduced by Google in 2017 that revolutionized natural language processing by using \"attention\" mechanisms.",
+  "paragraphs": [
+    "Before Transformers, processing text required Recurrent Neural Networks (RNNs) which read words sequentially, one by one. This was slow and caused the network to \"forget\" earlier parts of a long sentence.",
+    "The Transformer architecture solved this by processing all words in a sequence simultaneously in parallel. It uses a mechanism called \"Self-Attention\" to evaluate how strongly every word in a sentence relates to every other word, regardless of distance.",
+    "This ability to parallelize training and maintain long-range context allowed models to scale to billions of parameters, leading to the modern era of Generative AI."
+  ],
+  "bullets": [
+    {
+      "label": "Attention Mechanism",
+      "text": "Allows the model to focus on the most relevant parts of the input sequence."
+    },
+    {
+      "label": "Parallelization",
+      "text": "Unlike RNNs, Transformers process entire sequences at once, making GPU training vastly more efficient."
+    }
+  ],
+  "tags": [
+    "ML"
+  ],
+  "readTime": "3 min read"
+},
   {
     id: 'post-1',
     author: 'Elena Rodriguez',
