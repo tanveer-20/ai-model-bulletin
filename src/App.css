@@ -26,21 +26,28 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 8px 12px;
+  padding: 8px 16px;
   margin-bottom: 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   transition: all var(--transition-fast);
+  position: sticky;
+  top: 16px;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
 }
 
 .detail-back-btn:hover {
   background: var(--bg-secondary);
-  color: var(--text-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
 }
 
 .app-shell {
@@ -258,24 +265,6 @@ body {
 .detail-page {
   width: 100%;
   padding-top: 16px;
-}
-
-.detail-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  color: var(--text-secondary);
-  background: none;
-  border: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.detail-back-btn:hover {
-  color: var(--text-primary);
 }
 
 .detail-hero {
