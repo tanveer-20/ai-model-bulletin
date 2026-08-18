@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { BookOpen, ThumbsUp, MessageSquare, Share2, ChevronUp, Loader, Bookmark, Plus } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { Tweet } from 'react-tweet';
+import { feedPostsPool } from '../data/feedPosts';
 
 export interface FeedPost {
   id: string;
@@ -32,11 +33,11 @@ function shuffle<T>(arr: T[]): T[] {
 const BATCH_SIZE = 5;
 
 export const KnowledgeFeed: React.FC = () => {
-  const [dbPosts, setDbPosts] = useState<FeedPost[]>([]);
-  const [shuffled, setShuffled] = useState<FeedPost[]>([]);
+  const [dbPosts, setDbPosts] = useState<FeedPost[]>(() => feedPostsPool);
+  const [shuffled, setShuffled] = useState<FeedPost[]>(() => shuffle(feedPostsPool));
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [isLoading, setIsLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(false);
   const [newTweetUrl, setNewTweetUrl] = useState('');
   const [isAddingTweet, setIsAddingTweet] = useState(false);
   const [likedPosts, setLikedPosts] = useState<Set<string>>(() => {
@@ -56,32 +57,40 @@ export const KnowledgeFeed: React.FC = () => {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Fetch from Supabase on mount
+  // Fetch from Supabase and merge with full curriculum pool
   const fetchPosts = useCallback(async () => {
-    const { data, error } = await supabase.from('knowledge_posts').select('*').order('created_at', { ascending: false });
-    if (error) {
-      console.error('Error fetching knowledge posts:', error.message);
-    } else if (data) {
-      // Map db snake_case back to camelCase FeedPost interface
-      const mapped: FeedPost[] = data.map((row: any) => ({
-        id: row.id,
-        author: row.author,
-        authorRole: row.author_role,
-        avatarColor: row.avatar_color,
-        title: row.title,
-        summary: row.summary,
-        paragraphs: row.paragraphs,
-        bullets: row.bullets,
-        proTip: row.pro_tip,
-        codeSnippet: row.code_snippet,
-        tags: row.tags,
-        readTime: row.read_time,
-        tweetId: row.tweet_id
-      }));
-      setDbPosts(mapped);
-      setShuffled(shuffle(mapped));
+    const postMap = new Map<string, FeedPost>();
+    feedPostsPool.forEach(p => postMap.set(p.title, p));
+
+    try {
+      const { data, error } = await supabase.from('knowledge_posts').select('*').order('created_at', { ascending: false });
+      if (data && !error) {
+        data.forEach((row: any) => {
+          const post: FeedPost = {
+            id: row.id,
+            author: row.author,
+            authorRole: row.author_role,
+            avatarColor: row.avatar_color,
+            title: row.title,
+            summary: row.summary,
+            paragraphs: row.paragraphs || [],
+            bullets: row.bullets,
+            proTip: row.pro_tip,
+            codeSnippet: row.code_snippet,
+            tags: row.tags || [],
+            readTime: row.read_time || '3 min read',
+            tweetId: row.tweet_id
+          };
+          postMap.set(post.title || post.id, post);
+        });
+      }
+    } catch (err) {
+      console.error('Error fetching Supabase knowledge posts:', err);
     }
-    setIsInitialLoad(false);
+
+    const merged = Array.from(postMap.values());
+    setDbPosts(merged);
+    setShuffled(shuffle(merged));
   }, []);
 
   useEffect(() => {
