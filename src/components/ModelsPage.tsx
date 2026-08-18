@@ -32,7 +32,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('oldest');
+  const [sortBy, setSortBy] = useState<SortOption>('latest');
   const [displayLimit, setDisplayLimit] = useState(15);
 
   const filteredModels = useMemo(() => {
