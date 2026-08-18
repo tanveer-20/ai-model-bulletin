@@ -97,7 +97,7 @@ export const KnowledgeFeed: React.FC = () => {
   }, [savedPosts]);
 
   // Hardcoded filter categories
-  const filterCategories = ['X', 'ML', 'Agentic', 'RAG', 'FastAPI', 'MCP', 'Fine-Tuning'];
+  const filterCategories = ['X', 'ML', 'NLP', 'Agentic', 'RAG', 'FastAPI', 'MCP', 'Fine-Tuning'];
 
   // Filter by category if active
   const filtered = activeTag
