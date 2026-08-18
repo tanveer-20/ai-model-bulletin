@@ -37,7 +37,6 @@ export const KnowledgeFeed: React.FC = () => {
   const [shuffled, setShuffled] = useState<FeedPost[]>(() => shuffle(feedPostsPool));
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [isLoading, setIsLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(false);
   const [newTweetUrl, setNewTweetUrl] = useState('');
   const [isAddingTweet, setIsAddingTweet] = useState(false);
   const [likedPosts, setLikedPosts] = useState<Set<string>>(() => {
@@ -230,14 +229,6 @@ export const KnowledgeFeed: React.FC = () => {
   };
 
   const visible = allPosts.slice(0, visibleCount);
-
-  if (isInitialLoad) {
-    return (
-      <div className="feed-page" style={{ display: 'flex', justifyContent: 'center', paddingTop: '4rem' }}>
-        <Loader size={32} className="spin-animation" style={{ color: 'var(--accent-blue)' }} />
-      </div>
-    );
-  }
 
   return (
     <div className="feed-page" ref={scrollContainerRef} style={{ paddingBottom: '100px' }}>
