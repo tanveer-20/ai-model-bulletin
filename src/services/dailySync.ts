@@ -1,5 +1,6 @@
 import type { ModelEntry, OpenRouterLiveModel } from '../types/model';
 import { fetchLiveOpenRouterModels, fetchHuggingFaceTrending } from './liveFeeds';
+import { supabase } from '../supabaseClient';
 
 const SYNCED_MODELS_STORAGE_KEY = 'frontier_radar_synced_models_v3';
 const LAST_SYNC_TIME_KEY = 'frontier_radar_last_sync_timestamp_v3';
@@ -44,7 +45,7 @@ function detectCreatorInfo(modelId: string, modelName: string): { creator: strin
 }
 
 // Convert OpenRouter live item into full ModelEntry format
-function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel): ModelEntry {
+function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel, extBench?: any): ModelEntry {
   const { creator, color } = detectCreatorInfo(orm.id, orm.name);
   const promptCost = parseFloat(orm.pricing.prompt || '0') * 1000000;
   const compCost = parseFloat(orm.pricing.completion || '0') * 1000000;
@@ -110,8 +111,13 @@ function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel): ModelEntry {
       freeTierDetails: isFree ? '100% Free endpoint on OpenRouter' : 'Pay per token via OpenRouter API'
     },
     benchmarks: {
-      chatbotArenaElo: isReasoning ? 1360 : 1330,
-      tokensPerSecond: 85
+      chatbotArenaElo: extBench?.chatbotArenaElo || (isReasoning ? 1360 : 1330),
+      tokensPerSecond: extBench?.tokensPerSecond || 85,
+      sweBench: extBench?.sweBench,
+      math500: extBench?.math500,
+      gpqaDiamond: extBench?.gpqaDiamond,
+      mmluPro: extBench?.mmluPro,
+      humanEval: extBench?.humanEval
     },
     strengths: [
       `High-availability OpenRouter endpoint with automatic provider failover`,
@@ -150,10 +156,16 @@ export function getLastSyncTime(): string {
 
 export async function runDailySync(existingIds: Set<string>): Promise<{ newCount: number; models: ModelEntry[] }> {
   try {
-    const [openRouterModels] = await Promise.all([
+    const [openRouterModels, _hfTrending, { data: extBenchmarks }] = await Promise.all([
       fetchLiveOpenRouterModels(),
-      fetchHuggingFaceTrending()
+      fetchHuggingFaceTrending(),
+      supabase.from('external_benchmarks').select('*')
     ]);
+
+    const benchMap = new Map<string, any>();
+    if (extBenchmarks) {
+      extBenchmarks.forEach(b => benchMap.set(b.model_id, b));
+    }
 
     const newEntries: ModelEntry[] = [];
     
@@ -175,13 +187,37 @@ export async function runDailySync(existingIds: Set<string>): Promise<{ newCount
           orm.id.includes('phi');
 
         if (isNoteworthy && newEntries.length < 15) {
-          const entry = convertOpenRouterToModelEntry(orm);
+          const entry = convertOpenRouterToModelEntry(orm, benchMap.get(orm.id));
           newEntries.push(entry);
         }
       }
     }
 
-    const previousSynced = loadSavedSyncedModels();
+    const previousSynced = loadSavedSyncedModels().map(p => {
+      // Re-apply external benchmarks to already synced models just in case they were updated
+      const originalId = p.id.replace('synced-', '').replace(/-/g, '/'); // crude reverse mapping
+      // Actually we can just find it by id if we strip the synced- prefix, but OpenRouter slashes were replaced by dashes.
+      // Better to find by matching name or searching the keys, but for now we'll do our best.
+      const bench = benchMap.get(originalId) || Array.from(benchMap.values()).find(b => p.id.includes(b.model_id.split('/').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '')));
+      
+      if (bench) {
+        return {
+          ...p,
+          benchmarks: {
+            ...p.benchmarks,
+            sweBench: bench.sweBench,
+            math500: bench.math500,
+            gpqaDiamond: bench.gpqaDiamond,
+            mmluPro: bench.mmluPro,
+            humanEval: bench.humanEval,
+            chatbotArenaElo: bench.chatbotArenaElo || p.benchmarks.chatbotArenaElo,
+            tokensPerSecond: bench.tokensPerSecond || p.benchmarks.tokensPerSecond
+          }
+        };
+      }
+      return p;
+    });
+
     const combined = [...newEntries, ...previousSynced.filter(p => !newEntries.some(n => n.id === p.id))];
 
     localStorage.setItem(SYNCED_MODELS_STORAGE_KEY, JSON.stringify(combined));
