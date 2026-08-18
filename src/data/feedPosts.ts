@@ -3061,5 +3061,393 @@ export const feedPostsPool: FeedPost[] = [
       "RAG"
     ],
     "readTime": "3 min read"
+  },
+  {
+    "id": "api-oauth-1",
+    "author": "Auth0 Security Architecture",
+    "authorRole": "Source: Auth0 / Okta",
+    "avatarColor": "#ec4899",
+    "title": "What is OAuth 2.0 and How Does It Work?",
+    "summary": "OAuth 2.0 is the industry-standard protocol for authorization, allowing third-party applications to grant scoped access to user resources without exposing credentials.",
+    "paragraphs": [
+      "OAuth 2.0 is strictly an authorization framework, not an authentication protocol. It solves the dangerous anti-pattern where users would give their master password to a third-party app to perform actions on their behalf.",
+      "In an OAuth 2.0 flow, the client redirects the user to an Authorization Server. After the user logs in and consents to specific \"scopes\" (permissions), the authorization server issues an Access Token to the client. The client presents this token in the Authorization header to the Resource Server (API) to access data.",
+      "The most widely adopted flow for web and mobile apps is the Authorization Code Flow with PKCE (Proof Key for Code Exchange), which prevents authorization code interception attacks on public clients."
+    ],
+    "bullets": [
+      {
+        "label": "Access Token",
+        "text": "A short-lived string (often a JWT) representing authorized permissions granted by the user."
+      },
+      {
+        "label": "Refresh Token",
+        "text": "A long-lived credential used securely in the backend to obtain new access tokens without re-prompting the user."
+      },
+      {
+        "label": "Scopes",
+        "text": "Fine-grained permission strings (e.g. \"read:profile\", \"write:messages\") limiting what the client can access."
+      }
+    ],
+    "proTip": "Never store access tokens in localStorage for single-page applications if you can avoid it—use HttpOnly, SameSite=Lax/Strict cookies to protect against XSS token theft.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "api-jwt-2",
+    "author": "Cloudflare Security Team",
+    "authorRole": "Source: Cloudflare Learning",
+    "avatarColor": "#f97316",
+    "title": "What is a JSON Web Token (JWT) and How is It Verified?",
+    "summary": "A JWT is a compact, URL-safe means of securely representing claims to be transferred between two parties, commonly used for stateless API authentication.",
+    "paragraphs": [
+      "A JWT consists of three parts separated by dots: Header, Payload, and Signature (e.g., xxxxx.yyyyy.zzzzz). The Header defines the token type and cryptographic algorithm (e.g., HS256 or RS256). The Payload contains the claims (e.g., user ID, roles, expiration timestamp).",
+      "The critical component is the Signature. It is computed by taking the Base64URL-encoded header and payload, hashing them with a secret key or private key. This ensures the payload cannot be modified or tampered with in transit.",
+      "Because the server verifies the token cryptographically without querying a database on every request, JWTs enable completely stateless authentication. However, this makes immediate token revocation difficult before the \"exp\" claim expires."
+    ],
+    "bullets": [
+      {
+        "label": "Header",
+        "text": "Specifies the signing algorithm (e.g. HMAC SHA256 or RSA) and token format."
+      },
+      {
+        "label": "Payload",
+        "text": "Contains user claims such as sub (subject), exp (expiration time), and custom application roles."
+      },
+      {
+        "label": "Signature",
+        "text": "Calculated using a private key/secret to guarantee message integrity and prevent spoofing."
+      }
+    ],
+    "proTip": "Always use asymmetric signing (RS256/EdDSA) in microservice architectures so only the auth service needs the private key, while API services verify with the public key.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "api-rest-principles-3",
+    "author": "IBM Cloud Learn Hub",
+    "authorRole": "Source: IBM",
+    "avatarColor": "#0f62fe",
+    "title": "What is a REST API? The Six Architectural Constraints",
+    "summary": "A REST (Representational State Transfer) API is an architectural style for building scalable web services based on stateless communication and standardized HTTP methods.",
+    "paragraphs": [
+      "To be truly RESTful, an API must adhere to architectural constraints defined by Roy Fielding: Client-Server separation, Statelessness, Cacheability, Layered System, Code-on-Demand (optional), and a Uniform Interface.",
+      "Statelessness is the cornerstone: every HTTP request from client to server must contain all of the information necessary to understand and complete the request. The server never stores client session state between calls, allowing seamless horizontal scaling behind load balancers.",
+      "The Uniform Interface requires standardized resource URIs (nouns, not verbs like /users/123 instead of /getUser?id=123) and standard HTTP methods (GET for retrieve, POST for create, PUT for replace, PATCH for partial update, DELETE for remove)."
+    ],
+    "bullets": [
+      {
+        "label": "Stateless",
+        "text": "No client context is stored on the server between requests; every request is completely self-contained."
+      },
+      {
+        "label": "Resource-Oriented",
+        "text": "Endpoints represent nouns and collections (e.g. /v1/models, /v1/organizations/{id}/members)."
+      },
+      {
+        "label": "Cacheable",
+        "text": "Responses must explicitly declare whether they can be cached by clients or CDNs via Cache-Control headers."
+      }
+    ],
+    "proTip": "Use plural nouns for resource collections (/api/v1/articles, /api/v1/users) and HTTP verbs to denote the action, avoiding verbs in URL paths.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "api-rate-limiting-4",
+    "author": "AWS Architecture Center",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "API Rate Limiting Algorithms: Token Bucket vs Leaky Bucket",
+    "summary": "Rate limiting protects APIs from abuse, cascading service failures, and denial-of-service by throttling excessive incoming traffic per client.",
+    "paragraphs": [
+      "When managing high-throughput APIs, especially those invoking costly AI inference endpoints, rate limiting is essential to control infrastructure costs and enforce fair usage policies.",
+      "The Token Bucket algorithm maintains a bucket of fixed capacity that accumulates tokens at a constant rate. Each incoming request consumes a token. If the bucket is empty, the request is rejected with HTTP 429 Too Many Requests. This accommodates bursts while bounding the long-term request rate.",
+      "The Leaky Bucket algorithm processes requests at a fixed, constant output rate regardless of incoming burst volume, smoothing out traffic spikes to downstream backend databases."
+    ],
+    "bullets": [
+      {
+        "label": "Token Bucket",
+        "text": "Allows temporary bursts of requests up to the bucket capacity while maintaining an average refill rate."
+      },
+      {
+        "label": "Sliding Window Counter",
+        "text": "Calculates request counts over rolling time windows, eliminating boundary burst anomalies."
+      },
+      {
+        "label": "HTTP 429",
+        "text": "The standard status code returned with Retry-After and X-RateLimit-Reset headers."
+      }
+    ],
+    "proTip": "Always return standard rate limit response headers (RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset) so client SDKs can implement automated exponential backoff.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "api-cors-5",
+    "author": "Mozilla Web Docs Team",
+    "authorRole": "Source: MDN / Google",
+    "avatarColor": "#ea4335",
+    "title": "Understanding CORS (Cross-Origin Resource Sharing) in REST APIs",
+    "summary": "CORS is a browser security mechanism that uses HTTP headers to tell browsers whether a web application running at one origin can request resources from a different origin.",
+    "paragraphs": [
+      "By default, web browsers enforce the Same-Origin Policy (SOP), preventing scripts on one website (e.g. my-frontend.com) from making unauthorized XMLHttpRequests or fetch calls to an API on another domain (api.backend.com).",
+      "CORS allows servers to declare which origins are permitted. When a browser initiates a cross-origin request that modifies data (e.g. POST with JSON body or custom Authorization headers), it first issues a preflight OPTIONS request.",
+      "The server responds to the OPTIONS preflight with Access-Control-Allow-Origin, Access-Control-Allow-Methods, and Access-Control-Allow-Headers. If the preflight succeeds, the browser sends the actual request."
+    ],
+    "bullets": [
+      {
+        "label": "Preflight Request",
+        "text": "An automated HTTP OPTIONS call made by the browser before sending the real cross-origin request."
+      },
+      {
+        "label": "Access-Control-Allow-Origin",
+        "text": "Specifies which domains are permitted (e.g. https://app.example.com or * for open APIs)."
+      },
+      {
+        "label": "Access-Control-Allow-Credentials",
+        "text": "Required to allow cookies and Authorization headers across origins when set to true."
+      }
+    ],
+    "proTip": "Never set Access-Control-Allow-Origin to \"*\" in production if your API accepts cookies or Authorization tokens; whitelist explicit origin domains.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "api-webhooks-6",
+    "author": "Stripe Engineering Guides",
+    "authorRole": "Source: Stripe / AWS",
+    "avatarColor": "#3b82f6",
+    "title": "Webhooks vs REST API Polling: Architecture and Security",
+    "summary": "Webhooks provide real-time, event-driven communication by sending HTTP POST payloads to subscribing servers when specific state changes occur.",
+    "paragraphs": [
+      "In traditional polling, a client repeatedly calls a REST API every few seconds (GET /orders/123/status) to check if an asynchronous job finished. 98% of these requests return unchanged data, wasting bandwidth, compute, and rate limit quotas.",
+      "Webhooks invert this model (Push instead of Pull). When the event happens (e.g. \"model.training.completed\" or \"payment.succeeded\"), the server immediately issues an HTTP POST request to the client’s designated webhook URL containing the event data.",
+      "Because webhook endpoints are public URLs, security is paramount. Senders sign each payload using an HMAC-SHA256 hash with a shared webhook secret and include the signature in a header (e.g. Stripe-Signature or X-Hub-Signature)."
+    ],
+    "bullets": [
+      {
+        "label": "Event-Driven",
+        "text": "Eliminates wasted polling overhead by delivering instant notifications upon state changes."
+      },
+      {
+        "label": "HMAC Verification",
+        "text": "Receivers hash the raw request body with the shared secret to verify authenticity and prevent spoofing."
+      },
+      {
+        "label": "Idempotency",
+        "text": "Receivers must handle duplicate webhook deliveries gracefully using unique event IDs."
+      }
+    ],
+    "proTip": "Always verify HMAC signatures against the raw unparsed request body before running JSON parsers to prevent timing and tampering attacks.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "api-idempotency-7",
+    "author": "Microsoft Azure Architecture",
+    "authorRole": "Source: Microsoft Azure",
+    "avatarColor": "#00a4ef",
+    "title": "What is Idempotency in REST APIs and Why Does It Matter?",
+    "summary": "An idempotent API operation can be executed multiple times without changing the result beyond the initial application.",
+    "paragraphs": [
+      "In distributed network environments, network timeouts and retries are inevitable. If a client sends a payment request and the connection drops before receiving the response, the client cannot know if the server processed the transaction.",
+      "In HTTP, GET, PUT, and DELETE methods are naturally idempotent by specification. Querying a resource 10 times or deleting resource #42 multiple times produces the identical server state.",
+      "POST requests are inherently non-idempotent. To make POST operations safe against duplicate executions, servers implement the Idempotency-Key pattern. The client sends a unique UUID in the Idempotency-Key header, and the server caches the result for that key, returning the cached response upon retry."
+    ],
+    "bullets": [
+      {
+        "label": "Naturally Idempotent",
+        "text": "GET, PUT, and DELETE operations produce the same server state regardless of execution count."
+      },
+      {
+        "label": "Idempotency Key",
+        "text": "A unique client-generated UUID sent in headers to prevent duplicate order or charge creation."
+      },
+      {
+        "label": "Distributed Locks",
+        "text": "Used by backends (via Redis) to guarantee that concurrent retries do not execute in parallel."
+      }
+    ],
+    "proTip": "Store idempotency keys in Redis with an atomic SETNX and short TTL (e.g. 24 hours) containing the cached HTTP status code and response payload.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "api-gateway-8",
+    "author": "Google Cloud Platform Guides",
+    "authorRole": "Source: Google Cloud",
+    "avatarColor": "#4285f4",
+    "title": "What is an API Gateway and What Problem Does It Solve?",
+    "summary": "An API Gateway is a reverse proxy server that sits between external clients and internal microservices, managing routing, security, and observability.",
+    "paragraphs": [
+      "In a microservices architecture, exposing dozens of individual microservice endpoints directly to web and mobile clients creates severe security, CORS, and network coupling issues.",
+      "An API Gateway provides a single, unified entry point (e.g. api.company.com). It receives all client requests, terminates SSL/TLS, authenticates JWT tokens, validates rate limits, and routes requests to the appropriate internal backend service.",
+      "By centralizing cross-cutting concerns like logging, distributed tracing, request transformation, and load balancing in the gateway, individual backend service teams can focus entirely on business domain logic."
+    ],
+    "bullets": [
+      {
+        "label": "Reverse Proxy",
+        "text": "Shields internal microservices from direct public internet exposure."
+      },
+      {
+        "label": "Auth Offloading",
+        "text": "Validates JWTs and API keys at the edge so backend microservices receive pre-verified identity context."
+      },
+      {
+        "label": "Traffic Shaping",
+        "text": "Enforces rate limits, circuit breakers, and canary request routing across service versions."
+      }
+    ],
+    "proTip": "Use an API Gateway (like Kong, Envoy, or AWS API Gateway) to strip sensitive internal service headers before returning responses to public clients.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "api-http-status-9",
+    "author": "MDN Web Docs & IETF Standards",
+    "authorRole": "Source: MDN / IETF",
+    "avatarColor": "#10b981",
+    "title": "HTTP Status Codes and Error Response Standards in REST APIs",
+    "summary": "Standardized HTTP status codes communicate the exact outcome of an API request to client applications consistently.",
+    "paragraphs": [
+      "A common anti-pattern in amateur APIs is returning \"HTTP 200 OK\" with an error payload like `{\"error\": \"User not found\"}`. This breaks HTTP caching, monitoring alerts, and standard client retry libraries.",
+      "REST APIs leverage standard 3-digit HTTP status code families: 2xx (Success), 3xx (Redirection), 4xx (Client Error), and 5xx (Server Error).",
+      "For error bodies, modern APIs adopt RFC 7807 (Problem Details for HTTP APIs), providing structured JSON objects with type, title, status, detail, and instance fields to aid automated client debugging."
+    ],
+    "bullets": [
+      {
+        "label": "201 Created",
+        "text": "Returned upon successful POST creation with a Location header pointing to the new resource."
+      },
+      {
+        "label": "400 Bad Request",
+        "text": "Client payload failed schema or business validation rules."
+      },
+      {
+        "label": "401 vs 403",
+        "text": "401 Unauthorized means unauthenticated (who are you?); 403 Forbidden means authenticated but insufficient permissions."
+      },
+      {
+        "label": "422 Unprocessable Entity",
+        "text": "Request is well-formed syntax, but contains semantic validation errors (commonly used by FastAPI/Pydantic)."
+      }
+    ],
+    "proTip": "Adopt RFC 7807 Problem Details format for error payloads so frontend error handlers can parse validation field errors consistently.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "api-versioning-10",
+    "author": "AWS Well-Architected Framework",
+    "authorRole": "Source: AWS",
+    "avatarColor": "#ff9900",
+    "title": "REST API Versioning Strategies: Path vs Header vs Query",
+    "summary": "API versioning allows developers to evolve and deploy breaking API changes without disrupting existing client integrations.",
+    "paragraphs": [
+      "As business requirements change, breaking API modifications (such as removing fields, altering data types, or restructuring payloads) become necessary. Versioning contracts protect clients from unexpected failures.",
+      "The most popular and clear strategy is URI Path Versioning (e.g. /v1/models vs /v2/models). It is immediately visible, easy to route at the API gateway layer, and simple to test via curl and browser tools.",
+      "Alternative strategies include Header Versioning (Accept: application/vnd.company.v2+json), which keeps URIs clean and truly RESTful according to content negotiation purists, but is harder to cache across intermediate proxy layers."
+    ],
+    "bullets": [
+      {
+        "label": "URI Path Versioning",
+        "text": "Explicit, transparent, and effortlessly routed by CDN and API gateway layers (/api/v1/...)."
+      },
+      {
+        "label": "Header Versioning",
+        "text": "Uses custom Accept or API-Version headers, keeping resource URIs identical."
+      },
+      {
+        "label": "Deprecation Headers",
+        "text": "Standards like Sunset and Deprecation HTTP headers signal sunset timelines to legacy consumers."
+      }
+    ],
+    "proTip": "Always support at least N-1 major API versions concurrently with clear deprecation warning headers before turning off old endpoints.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "4 min read"
+  },
+  {
+    "id": "api-openapi-11",
+    "author": "FastAPI & Swagger Ecosystem",
+    "authorRole": "Source: OpenAPI / Linux Foundation",
+    "avatarColor": "#8b5cf6",
+    "title": "What is OpenAPI (Swagger) and API-First Design?",
+    "summary": "The OpenAPI Specification (OAS) is a standard, language-agnostic interface description for REST APIs that enables automated docs, SDK generation, and mock servers.",
+    "paragraphs": [
+      "Instead of manually writing static markdown documentation that quickly becomes outdated, OpenAPI provides a machine-readable JSON or YAML schema defining every path, request body, query parameter, header, and response schema in the API.",
+      "FastAPI natively generates OpenAPI 3.1 specifications automatically from Python type hints and Pydantic models. This powers interactive Swagger UI (/docs) and ReDoc interfaces out of the box with zero manual documentation effort.",
+      "In API-First development, engineering teams write the OpenAPI spec collaboratively before writing backend code. Client teams generate TypeScript/Swift SDKs from the spec immediately, while backend engineers build to match the contract."
+    ],
+    "bullets": [
+      {
+        "label": "Interactive Docs",
+        "text": "Powers tools like Swagger UI and Scalar, allowing developers to execute test API calls in the browser."
+      },
+      {
+        "label": "SDK Generation",
+        "text": "Tools like openapi-typescript and openapi-generator produce typed client SDKs automatically."
+      },
+      {
+        "label": "Contract Testing",
+        "text": "Automated test suites validate that actual backend HTTP responses match the schema definitions."
+      }
+    ],
+    "proTip": "Leverage Pydantic Field descriptions and examples in FastAPI to automatically produce richly detailed Swagger documentation for your endpoints.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "3 min read"
+  },
+  {
+    "id": "api-graphql-vs-rest-12",
+    "author": "Apollo GraphQL & Meta Research",
+    "authorRole": "Source: GraphQL Foundation",
+    "avatarColor": "#06b6d4",
+    "title": "GraphQL vs REST API: Architecture Tradeoffs Explained",
+    "summary": "Comparing resource-oriented REST architectures with query-based GraphQL schemas for modern web and mobile applications.",
+    "paragraphs": [
+      "REST APIs expose multiple endpoints returning fixed data structures. In complex web apps, this often leads to over-fetching (downloading fields the UI does not need) or under-fetching (requiring 5 separate round-trip HTTP requests to populate a single dashboard screen).",
+      "GraphQL solves this by exposing a single endpoint (/graphql) where the client sends a query specifying exactly which fields and nested relationships it requires. The server resolves all requested data in a single round trip.",
+      "However, REST holds strong advantages for public APIs and AI pipelines: native HTTP caching (via CDNs and browsers), simpler rate limiting, standardized HTTP status codes, and easier file upload streaming."
+    ],
+    "bullets": [
+      {
+        "label": "Over-fetching",
+        "text": "REST returns the full model; GraphQL allows the client to request strictly needed fields."
+      },
+      {
+        "label": "Caching Advantage",
+        "text": "REST effortlessly caches GET requests at edge CDNs; GraphQL POST queries require complex normalized client caches."
+      },
+      {
+        "label": "File & Stream Support",
+        "text": "REST handles binary streams and Server-Sent Events natively with standard HTTP mechanisms."
+      }
+    ],
+    "proTip": "Use REST for public developer APIs and microservice communication where HTTP caching and streaming are critical, and consider GraphQL for complex nested client dashboards.",
+    "tags": [
+      "FastAPI"
+    ],
+    "readTime": "4 min read"
   }
 ];
