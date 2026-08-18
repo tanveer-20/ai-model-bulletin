@@ -194,11 +194,9 @@ export async function runDailySync(existingIds: Set<string>): Promise<{ newCount
     }
 
     const previousSynced = loadSavedSyncedModels().map(p => {
-      // Re-apply external benchmarks to already synced models just in case they were updated
-      const originalId = p.id.replace('synced-', '').replace(/-/g, '/'); // crude reverse mapping
-      // Actually we can just find it by id if we strip the synced- prefix, but OpenRouter slashes were replaced by dashes.
-      // Better to find by matching name or searching the keys, but for now we'll do our best.
-      const bench = benchMap.get(originalId) || Array.from(benchMap.values()).find(b => p.id.includes(b.model_id.split('/').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '')));
+      // Find the original ORM model to get the exact ID for benchmark lookup
+      const orm = openRouterModels.find(o => `synced-${o.id.replace(/[^a-zA-Z0-9_-]/g, '-')}` === p.id);
+      const bench = orm ? benchMap.get(orm.id) : null;
       
       if (bench) {
         return {
