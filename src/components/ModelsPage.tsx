@@ -3,7 +3,7 @@ import { Search, X, RefreshCw, Sun, Moon, Plus, ChevronRight, Sparkles, Star } f
 import type { ModelEntry, UserPersonalData } from '../types/model';
 
 type CategoryFilter = 'all' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'ultra-fast' | 'azure';
-type SortOption = 'latest' | 'elo' | 'sweBench' | 'price';
+type SortOption = 'latest' | 'oldest' | 'elo' | 'sweBench' | 'price';
 
 interface ModelsPageProps {
   allModels: ModelEntry[];
@@ -32,7 +32,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('latest');
+  const [sortBy, setSortBy] = useState<SortOption>('oldest');
   const [displayLimit, setDisplayLimit] = useState(15);
 
   const filteredModels = useMemo(() => {
@@ -58,6 +58,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       })
       .sort((a, b) => {
         if (sortBy === 'latest') return new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime();
+        if (sortBy === 'oldest') return new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime();
         if (sortBy === 'elo') return (b.benchmarks.chatbotArenaElo || 0) - (a.benchmarks.chatbotArenaElo || 0);
         if (sortBy === 'sweBench') return (b.benchmarks.sweBench || 0) - (a.benchmarks.sweBench || 0);
         if (sortBy === 'price') return a.pricing.inputPer1M - b.pricing.inputPer1M;
@@ -166,7 +167,8 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
           onChange={(e) => setSortBy(e.target.value as SortOption)}
           aria-label="Sort models"
         >
-          <option value="latest">Latest First</option>
+          <option value="oldest">Launch Date (Oldest)</option>
+          <option value="latest">Launch Date (Newest)</option>
           <option value="elo">Arena Elo</option>
           <option value="sweBench">SWE-bench</option>
           <option value="price">Lowest Cost</option>

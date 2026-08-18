@@ -44,11 +44,11 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
   ];
 
   const benchmarkItems = [
-    { label: 'SWE-bench Verified', value: model.benchmarks.sweBench, color: 'var(--accent-emerald)' },
-    { label: 'MATH-500', value: model.benchmarks.math500, color: 'var(--accent-indigo)' },
-    { label: 'GPQA Diamond', value: model.benchmarks.gpqaDiamond, color: 'var(--accent-blue)' },
-    { label: 'MMLU-Pro', value: model.benchmarks.mmluPro, color: 'var(--accent-amber)' },
-    { label: 'HumanEval', value: model.benchmarks.humanEval, color: 'var(--accent-rose)' },
+    { label: 'SWE-bench Verified', desc: 'Measures autonomous software engineering and bug fixing capability.', value: model.benchmarks.sweBench, color: 'var(--accent-emerald)' },
+    { label: 'MATH-500', desc: 'Evaluates advanced mathematical reasoning and problem-solving.', value: model.benchmarks.math500, color: 'var(--accent-indigo)' },
+    { label: 'GPQA Diamond', desc: 'Tests PhD-level expertise in physics, biology, and chemistry.', value: model.benchmarks.gpqaDiamond, color: 'var(--accent-blue)' },
+    { label: 'MMLU-Pro', desc: 'Assesses broad knowledge across 14 diverse academic disciplines.', value: model.benchmarks.mmluPro, color: 'var(--accent-amber)' },
+    { label: 'HumanEval', desc: 'Measures basic python coding and algorithm generation.', value: model.benchmarks.humanEval, color: 'var(--accent-rose)' },
   ];
 
   // Find related models from the same creator
@@ -255,15 +255,18 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
               <div className="benchmark-section">
                 {benchmarkItems.map((bench) =>
                   bench.value != null ? (
-                    <div key={bench.label} className="benchmark-row">
-                      <div className="benchmark-label">{bench.label}</div>
-                      <div className="benchmark-bar-track">
+                    <div key={bench.label} className="benchmark-row" style={{ alignItems: 'flex-start' }}>
+                      <div className="benchmark-label" style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span>{bench.label}</span>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.1rem', fontWeight: 400, whiteSpace: 'normal', lineHeight: 1.2 }}>{bench.desc}</span>
+                      </div>
+                      <div className="benchmark-bar-track" style={{ marginTop: '0.2rem' }}>
                         <div
                           className="benchmark-bar-fill"
                           style={{ width: `${bench.value}%`, background: bench.color }}
                         />
                       </div>
-                      <span className="benchmark-value mono">{bench.value}%</span>
+                      <span className="benchmark-value mono" style={{ marginTop: '0.1rem' }}>{bench.value}%</span>
                     </div>
                   ) : null
                 )}

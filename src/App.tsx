@@ -37,10 +37,16 @@ export function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
-  // Theme
+  // Theme and Scroll Restoration
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('frontier_radar_theme', theme);
+    
+    // Prevent browser from jumping to bottom on refresh due to async model loading
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
   }, [theme]);
 
   // Persist
