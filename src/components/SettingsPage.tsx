@@ -1,4 +1,4 @@
-import { Sun, Moon, Download, Plus, Star, ChevronRight, Bookmark } from 'lucide-react';
+import { Sun, Moon, Download, Plus, Star, ChevronRight, Bookmark, Shield, LogOut } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
 
 interface SettingsPageProps {
@@ -11,6 +11,8 @@ interface SettingsPageProps {
   onToggleBookmark: (id: string) => void;
   onOpenModel: (id: string) => void;
   onSaveNote: (id: string, note: string, rating: number, tags: string[]) => void;
+  isAdmin?: boolean;
+  onLogout?: () => void;
 }
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
@@ -22,6 +24,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onOpenAddModal,
   onToggleBookmark,
   onOpenModel,
+  isAdmin,
+  onLogout,
 }) => {
   const bookmarkedModels = allModels.filter((m) => userData.bookmarks.includes(m.id));
 
@@ -33,6 +37,81 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
             Preferences, bookmarks & data
           </p>
+        </div>
+      </div>
+
+      {/* Account & Role */}
+      <div style={{ marginBottom: '1.5rem' }}>
+        <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+          Account & Access
+        </h3>
+        <div style={{
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '1rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '10px',
+              background: isAdmin ? 'rgba(245, 158, 11, 0.15)' : 'var(--bg-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: isAdmin ? 'var(--accent-amber)' : 'var(--text-muted)'
+            }}>
+              <Shield size={18} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                {isAdmin ? 'Admin Mode' : 'Guest Mode'}
+                {isAdmin && (
+                  <span className="badge" style={{ fontSize: '0.65rem', background: 'var(--accent-amber)', color: '#000', padding: '1px 6px', fontWeight: 700 }}>
+                    VERIFIED
+                  </span>
+                )}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {isAdmin ? 'Full administrative access enabled' : 'Browsing in public guest mode'}
+              </div>
+            </div>
+          </div>
+
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.5rem 0.85rem',
+                borderRadius: '8px',
+                background: 'var(--bg-primary)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-secondary)',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.borderColor = 'var(--accent-rose)';
+                e.currentTarget.style.color = 'var(--accent-rose)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.borderColor = 'var(--border-subtle)';
+                e.currentTarget.style.color = 'var(--text-secondary)';
+              }}
+            >
+              <LogOut size={14} />
+              {isAdmin ? 'Sign Out' : 'Switch to Login'}
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from './supabaseClient';
+import type { Session } from '@supabase/supabase-js';
 import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
 import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services/dailySync';
@@ -12,6 +13,7 @@ import { LiveWireFeed } from './components/LiveWireFeed';
 import { SettingsPage } from './components/SettingsPage';
 import { AddCustomModelModal } from './components/AddCustomModelModal';
 import { ExportImportModal } from './components/ExportImportModal';
+import { LoginPage } from './components/LoginPage';
 import './App.css';
 
 type AppPage = 'models' | 'feed' | 'compare' | 'live' | 'settings';
@@ -26,6 +28,32 @@ export function App() {
   const [dbModels, setDbModels] = useState<ModelEntry[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(() => getLastSyncTime());
+
+  // Auth state
+  const [session, setSession] = useState<Session | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [hasEnteredApp, setHasEnteredApp] = useState(() => {
+    return localStorage.getItem('aimb_entered') === 'true';
+  });
+
+  // Listen for Supabase auth state changes
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      if (session) {
+        setIsAdmin(true);
+        setHasEnteredApp(true);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setIsAdmin(!!session);
+      if (session) setHasEnteredApp(true);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Detail page state
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
@@ -150,6 +178,23 @@ export function App() {
     setActivePage(page);
   };
 
+  // Show login page if user hasn't entered the app yet
+  if (!hasEnteredApp) {
+    return (
+      <LoginPage
+        onSkip={() => {
+          setHasEnteredApp(true);
+          localStorage.setItem('aimb_entered', 'true');
+        }}
+        onAdminLogin={() => {
+          setIsAdmin(true);
+          setHasEnteredApp(true);
+          localStorage.setItem('aimb_entered', 'true');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       {/* If a model is selected, show its detail page */}
@@ -228,6 +273,15 @@ export function App() {
               onToggleBookmark={handleToggleBookmark}
               onOpenModel={handleOpenModel}
               onSaveNote={handleSaveNote}
+              isAdmin={isAdmin}
+              onLogout={async () => {
+                if (session) {
+                  await supabase.auth.signOut();
+                }
+                setIsAdmin(false);
+                setHasEnteredApp(false);
+                localStorage.removeItem('aimb_entered');
+              }}
             />
           )}
         </div>
