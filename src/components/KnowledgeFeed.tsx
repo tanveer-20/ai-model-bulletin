@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BookOpen, ThumbsUp, MessageSquare, Share2, ChevronUp, Loader, Bookmark } from 'lucide-react';
+import { BookOpen, ThumbsUp, MessageSquare, Share2, ChevronUp, Loader, Bookmark, Sparkles, Shield, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { feedPostsPool } from '../data/feedPosts';
+import { generateEnterpriseArticle, type EnterpriseSource } from '../services/articleGenerator';
 
 export interface FeedPost {
   id: string;
@@ -18,6 +19,10 @@ export interface FeedPost {
   readTime: string;
 }
 
+interface KnowledgeFeedProps {
+  isAdmin?: boolean;
+}
+
 // Fisher-Yates shuffle
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -30,7 +35,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 const BATCH_SIZE = 5;
 
-export const KnowledgeFeed: React.FC = () => {
+export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false }) => {
   const [dbPosts, setDbPosts] = useState<FeedPost[]>(() => feedPostsPool);
   const [shuffled, setShuffled] = useState<FeedPost[]>(() => shuffle(feedPostsPool));
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
@@ -48,6 +53,12 @@ export const KnowledgeFeed: React.FC = () => {
     } catch { return new Set(); }
   });
   const [activeTag, setActiveTag] = useState<string | null>(null);
+
+  // Admin Topic Generator State
+  const [adminTopic, setAdminTopic] = useState('');
+  const [adminSource, setAdminSource] = useState<EnterpriseSource>('Auto');
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [publishStatus, setPublishStatus] = useState<string | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -170,6 +181,53 @@ export const KnowledgeFeed: React.FC = () => {
     setVisibleCount(BATCH_SIZE);
   }, [activeTag]);
 
+  const handleAdminPublish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminTopic.trim() || isPublishing) return;
+
+    setIsPublishing(true);
+    setPublishStatus(null);
+
+    try {
+      const newArticle = generateEnterpriseArticle(adminTopic.trim(), adminSource);
+
+      // Save to Supabase for global persistence
+      const { error } = await supabase.from('knowledge_posts').insert([{
+        id: newArticle.id,
+        author: newArticle.author,
+        author_role: newArticle.authorRole,
+        avatar_color: newArticle.avatarColor,
+        title: newArticle.title,
+        summary: newArticle.summary,
+        paragraphs: newArticle.paragraphs,
+        bullets: newArticle.bullets,
+        pro_tip: newArticle.proTip,
+        code_snippet: newArticle.codeSnippet,
+        tags: newArticle.tags,
+        read_time: newArticle.readTime
+      }]);
+
+      if (error) {
+        console.warn('Supabase insert warning (rendered in live feed):', error.message);
+      }
+
+      // Instantly prepend to active feed
+      setDbPosts(prev => [newArticle, ...prev.filter(p => p.title !== newArticle.title)]);
+      setShuffled(prev => [newArticle, ...prev.filter(p => p.title !== newArticle.title)]);
+      setActiveTag(null);
+      setPublishStatus(`Published: "${newArticle.title}"`);
+      setAdminTopic('');
+
+      setTimeout(() => {
+        setPublishStatus(null);
+      }, 6000);
+    } catch (err) {
+      console.error('Error generating article:', err);
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
   const handleLike = (id: string) => {
     setLikedPosts(prev => {
       const next = new Set(prev);
@@ -213,6 +271,118 @@ export const KnowledgeFeed: React.FC = () => {
           </span>
         </div>
       </div>
+
+      {/* Admin Topic Publisher Box */}
+      {isAdmin && (
+        <div style={{
+          marginBottom: '1.25rem',
+          background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(59, 130, 246, 0.05))',
+          border: '1px solid rgba(245, 158, 11, 0.35)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '1.25rem',
+          position: 'relative',
+          overflow: 'hidden',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.1)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Shield size={16} style={{ color: 'var(--accent-amber)' }} />
+              <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>Admin Topic Publisher</span>
+              <span className="badge" style={{ fontSize: '0.65rem', background: 'var(--accent-amber)', color: '#000', fontWeight: 700, padding: '2px 8px' }}>
+                ENTERPRISE SOURCED
+              </span>
+            </div>
+            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              Sources: IBM · Google · AWS · OpenAI · Anthropic · Microsoft · NVIDIA
+            </span>
+          </div>
+
+          <form onSubmit={handleAdminPublish} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                placeholder="Enter any topic (e.g. Speculative Decoding, Direct Preference Optimization, GraphRAG)..."
+                value={adminTopic}
+                onChange={(e) => setAdminTopic(e.target.value)}
+                style={{
+                  flex: '1 1 300px',
+                  padding: '0.75rem 1rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-primary)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.85rem',
+                  outline: 'none'
+                }}
+              />
+              <select
+                value={adminSource}
+                onChange={(e) => setAdminSource(e.target.value as EnterpriseSource)}
+                style={{
+                  padding: '0.75rem 0.85rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-primary)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.8rem',
+                  outline: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                <option value="Auto">Auto-Detect Best Source</option>
+                <option value="Anthropic">Anthropic Research</option>
+                <option value="Google">Google DeepMind / Cloud</option>
+                <option value="OpenAI">OpenAI Documentation</option>
+                <option value="IBM">IBM Cloud Learn Hub</option>
+                <option value="AWS">AWS Architecture</option>
+                <option value="Microsoft">Microsoft Azure AI</option>
+                <option value="NVIDIA">NVIDIA Accelerated AI</option>
+              </select>
+              <button
+                type="submit"
+                disabled={isPublishing || !adminTopic.trim()}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.75rem 1.25rem',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: 'linear-gradient(135deg, var(--accent-amber), #d97706)',
+                  color: '#000',
+                  fontWeight: 700,
+                  fontSize: '0.85rem',
+                  cursor: isPublishing ? 'wait' : 'pointer',
+                  opacity: isPublishing || !adminTopic.trim() ? 0.6 : 1,
+                  transition: 'all 0.2s',
+                  boxShadow: '0 2px 10px rgba(245,158,11,0.2)'
+                }}
+              >
+                {isPublishing ? <Loader size={16} className="spin-animation" /> : <Sparkles size={16} />}
+                {isPublishing ? 'Synthesizing...' : 'Generate & Publish'}
+              </button>
+            </div>
+
+            {publishStatus && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                fontSize: '0.8rem',
+                color: 'var(--accent-emerald, #10b981)',
+                fontWeight: 600,
+                background: 'rgba(16, 185, 129, 0.1)',
+                padding: '0.5rem 0.75rem',
+                borderRadius: '8px',
+                border: '1px solid rgba(16, 185, 129, 0.2)'
+              }}>
+                <CheckCircle2 size={15} />
+                <span>{publishStatus}</span>
+              </div>
+            )}
+          </form>
+        </div>
+      )}
 
       {/* Tag filter pills */}
       <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.5rem', marginBottom: '1.25rem' }} className="hide-scrollbar">

@@ -237,7 +237,7 @@ export function App() {
           )}
 
           {activePage === 'feed' && (
-            <KnowledgeFeed />
+            <KnowledgeFeed isAdmin={isAdmin} />
           )}
 
           {activePage === 'compare' && (
