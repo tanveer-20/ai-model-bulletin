@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Search, X, RefreshCw, Sun, Moon, Plus, ChevronRight, Sparkles, Star } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
 
-type CategoryFilter = 'all' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'ultra-fast' | 'azure';
+type CategoryFilter = 'all' | 'saved' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'ultra-fast' | 'azure';
 type SortOption = 'latest' | 'oldest' | 'elo' | 'sweBench' | 'price';
 
 interface ModelsPageProps {
@@ -38,7 +38,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   const filteredModels = useMemo(() => {
     return allModels
       .filter((model) => {
-        if (category === 'azure') {
+        if (category === 'saved') {
+          if (!userData.bookmarks.includes(model.id)) return false;
+        } else if (category === 'azure') {
           const azureCreators = ['OpenAI', 'Meta', 'Mistral AI', 'Anthropic'];
           if (!azureCreators.includes(model.creator)) return false;
         } else if (category !== 'all' && !model.categories.includes(category as any)) {
@@ -64,10 +66,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         if (sortBy === 'price') return a.pricing.inputPer1M - b.pricing.inputPer1M;
         return 0;
       });
-  }, [allModels, searchTerm, category, sortBy]);
+  }, [allModels, searchTerm, category, sortBy, userData.bookmarks]);
 
   const categories: { id: CategoryFilter; label: string }[] = [
     { id: 'all', label: 'All Models' },
+    { id: 'saved', label: `★ Saved (${userData.bookmarks.length})` },
     { id: 'azure', label: 'Azure AI Foundry' },
     { id: 'frontier', label: 'Frontier' },
     { id: 'open-weight', label: 'Open Weight' },
@@ -252,9 +255,21 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         )}
 
         {filteredModels.length === 0 && (
-          <div className="empty-state">
-            <Search size={32} style={{ color: 'var(--text-muted)' }} />
-            <p>No models match your search.</p>
+          <div className="empty-state" style={{ padding: '3rem 1.5rem', textAlign: 'center' }}>
+            {category === 'saved' ? (
+              <>
+                <Star size={32} style={{ color: 'var(--accent-amber)', margin: '0 auto 0.75rem', fill: 'var(--accent-amber)' }} />
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.35rem' }}>No bookmarked models</h3>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '320px', margin: '0 auto' }}>
+                  Tap the star icon on any model card to save it to your bookmarks for quick reference.
+                </p>
+              </>
+            ) : (
+              <>
+                <Search size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 0.75rem' }} />
+                <p>No models match your search or filter criteria.</p>
+              </>
+            )}
           </div>
         )}
       </div>

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BookOpen, ThumbsUp, MessageSquare, Share2, ChevronUp, Loader, Bookmark, Plus } from 'lucide-react';
+import { BookOpen, ThumbsUp, MessageSquare, Share2, ChevronUp, Loader, Bookmark } from 'lucide-react';
 import { supabase } from '../supabaseClient';
-import { Tweet } from 'react-tweet';
 import { feedPostsPool } from '../data/feedPosts';
 
 export interface FeedPost {
@@ -17,7 +16,6 @@ export interface FeedPost {
   codeSnippet?: string;
   tags: string[];
   readTime: string;
-  tweetId?: string;
 }
 
 // Fisher-Yates shuffle
@@ -37,8 +35,6 @@ export const KnowledgeFeed: React.FC = () => {
   const [shuffled, setShuffled] = useState<FeedPost[]>(() => shuffle(feedPostsPool));
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [isLoading, setIsLoading] = useState(false);
-  const [newTweetUrl, setNewTweetUrl] = useState('');
-  const [isAddingTweet, setIsAddingTweet] = useState(false);
   const [likedPosts, setLikedPosts] = useState<Set<string>>(() => {
     try {
       const saved = localStorage.getItem('kf_liked');
@@ -65,22 +61,23 @@ export const KnowledgeFeed: React.FC = () => {
       const { data, error } = await supabase.from('knowledge_posts').select('*').order('created_at', { ascending: false });
       if (data && !error) {
         data.forEach((row: any) => {
-          const post: FeedPost = {
-            id: row.id,
-            author: row.author,
-            authorRole: row.author_role,
-            avatarColor: row.avatar_color,
-            title: row.title,
-            summary: row.summary,
-            paragraphs: row.paragraphs || [],
-            bullets: row.bullets,
-            proTip: row.pro_tip,
-            codeSnippet: row.code_snippet,
-            tags: row.tags || [],
-            readTime: row.read_time || '3 min read',
-            tweetId: row.tweet_id
-          };
-          postMap.set(post.title || post.id, post);
+          if (row.title && row.title !== 'Shared X.com Post') {
+            const post: FeedPost = {
+              id: row.id,
+              author: row.author,
+              authorRole: row.author_role,
+              avatarColor: row.avatar_color,
+              title: row.title,
+              summary: row.summary,
+              paragraphs: row.paragraphs || [],
+              bullets: row.bullets,
+              proTip: row.pro_tip,
+              codeSnippet: row.code_snippet,
+              tags: (row.tags || []).filter((t: string) => t !== 'X'),
+              readTime: row.read_time || '3 min read',
+            };
+            postMap.set(post.title || post.id, post);
+          }
         });
       }
     } catch (err) {
@@ -104,18 +101,22 @@ export const KnowledgeFeed: React.FC = () => {
     localStorage.setItem('kf_saved', JSON.stringify([...savedPosts]));
   }, [savedPosts]);
 
-  // Hardcoded filter categories
-  const filterCategories = ['X', 'ML', 'NLP', 'Agentic', 'RAG', 'FastAPI', 'MCP', 'Fine-Tuning'];
+  // Hardcoded filter categories (clean, no X)
+  const filterCategories = ['ML', 'NLP', 'Agentic', 'RAG', 'FastAPI', 'MCP', 'Fine-Tuning'];
 
-  // Filter by category if active
-  const filtered = activeTag
+  // Filter by category or saved
+  const filtered = activeTag === 'saved'
+    ? shuffled.filter(p => savedPosts.has(p.id))
+    : activeTag
     ? shuffled.filter(p => p.tags.includes(activeTag))
     : shuffled;
 
   // When we run out of the current shuffled set, reshuffle and append more
   // This gives truly infinite content
   const [extraPosts, setExtraPosts] = useState<FeedPost[]>([]);
-  const allPosts = [...filtered, ...extraPosts.filter(p => !activeTag || p.tags.includes(activeTag))];
+  const allPosts = activeTag === 'saved'
+    ? filtered
+    : [...filtered, ...extraPosts.filter(p => !activeTag || p.tags.includes(activeTag))];
 
   const loadMore = useCallback(() => {
     if (isLoading || dbPosts.length === 0) return;
@@ -185,45 +186,6 @@ export const KnowledgeFeed: React.FC = () => {
     });
   };
 
-  const handleSubmitTweet = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTweetUrl) return;
-    
-    // Extract tweet ID from URL
-    const match = newTweetUrl.match(/(?:x\.com|twitter\.com)\/(?:[a-zA-Z0-9_]+)\/status\/([0-9]+)/);
-    if (!match || !match[1]) {
-      alert("Invalid X/Twitter URL. Please paste a full link like https://x.com/username/status/12345");
-      return;
-    }
-    
-    const tweetId = match[1];
-    setIsAddingTweet(true);
-    
-    const newPost = {
-      id: `tweet-${tweetId}-${Date.now()}`,
-      author: 'X User',
-      author_role: 'Community',
-      avatar_color: '#000000',
-      title: 'Shared X.com Post',
-      summary: 'A custom post imported from X.',
-      paragraphs: [],
-      tags: ['X'],
-      read_time: '1 min read',
-      tweet_id: tweetId
-    };
-    
-    const { error } = await supabase.from('knowledge_posts').insert([newPost]);
-    setIsAddingTweet(false);
-    setNewTweetUrl('');
-    
-    if (error) {
-      console.error('Error adding tweet:', error.message);
-      alert('Failed to add post. Please ensure you ran the SQL update script.');
-    } else {
-      fetchPosts();
-    }
-  };
-
   const scrollToTop = () => {
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -253,13 +215,27 @@ export const KnowledgeFeed: React.FC = () => {
       </div>
 
       {/* Tag filter pills */}
-      <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.5rem', marginBottom: '1rem' }} className="hide-scrollbar">
+      <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.5rem', marginBottom: '1.25rem' }} className="hide-scrollbar">
         <button
           className={`pill-btn ${!activeTag ? 'active' : ''}`}
           onClick={() => setActiveTag(null)}
           style={{ whiteSpace: 'nowrap', fontSize: '0.8rem' }}
         >
           All Topics
+        </button>
+        <button
+          className={`pill-btn ${activeTag === 'saved' ? 'active' : ''}`}
+          onClick={() => setActiveTag(activeTag === 'saved' ? null : 'saved')}
+          style={{
+            whiteSpace: 'nowrap',
+            fontSize: '0.8rem',
+            borderColor: activeTag === 'saved' ? 'var(--accent-amber)' : undefined,
+            color: activeTag === 'saved' ? '#000' : 'var(--accent-amber)',
+            background: activeTag === 'saved' ? 'var(--accent-amber)' : undefined,
+            fontWeight: 700
+          }}
+        >
+          ★ Saved ({savedPosts.size})
         </button>
         {filterCategories.map(tag => (
           <button
@@ -273,31 +249,6 @@ export const KnowledgeFeed: React.FC = () => {
         ))}
       </div>
 
-      {/* Add X.com link form */}
-      <div style={{ marginBottom: '1.5rem', background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
-        <form onSubmit={handleSubmitTweet} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', background: '#000', color: '#fff', borderRadius: '50%' }}>
-            X
-          </div>
-          <input 
-            type="text" 
-            placeholder="Paste X.com post link..." 
-            value={newTweetUrl}
-            onChange={(e) => setNewTweetUrl(e.target.value)}
-            style={{ flex: 1, padding: '0.5rem 1rem', borderRadius: '6px', border: '1px solid var(--border-light)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
-          />
-          <button 
-            type="submit" 
-            disabled={isAddingTweet || !newTweetUrl}
-            className="pill-btn active"
-            style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}
-          >
-            {isAddingTweet ? <Loader size={14} className="spin-animation" /> : <Plus size={14} />}
-            Add
-          </button>
-        </form>
-      </div>
-
       {/* Posts */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         {visible.map((post, idx) => (
@@ -306,93 +257,85 @@ export const KnowledgeFeed: React.FC = () => {
             className="model-tile animate-fade-in"
             style={{ display: 'block', padding: '1.25rem 1.5rem', cursor: 'default', animationDelay: `${(idx % BATCH_SIZE) * 60}ms` }}
           >
-            {post.tweetId ? (
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <Tweet id={post.tweetId} />
+            {/* Author row */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+              <div style={{
+                backgroundColor: post.avatarColor,
+                width: 36, height: 36, borderRadius: '50%',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: '#fff', fontWeight: 700, fontSize: '0.85rem', flexShrink: 0,
+              }}>
+                {post.author.split(' ').map(n => n[0]).join('')}
               </div>
-            ) : (
-              <>
-                {/* Author row */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-                  <div style={{
-                    backgroundColor: post.avatarColor,
-                    width: 36, height: 36, borderRadius: '50%',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: '#fff', fontWeight: 700, fontSize: '0.85rem', flexShrink: 0,
-                  }}>
-                    {post.author.split(' ').map(n => n[0]).join('')}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{post.author}</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{post.authorRole}</div>
-                  </div>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                    {post.readTime}
-                  </span>
-                </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{post.author}</div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{post.authorRole}</div>
+              </div>
+              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                {post.readTime}
+              </span>
+            </div>
 
-                {/* Title */}
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--text-primary)', lineHeight: 1.3 }}>
-                  {post.title}
-                </h2>
+            {/* Title */}
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--text-primary)', lineHeight: 1.3 }}>
+              {post.title}
+            </h2>
 
-                {/* Summary hook */}
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '0.75rem', fontStyle: 'italic', lineHeight: 1.5 }}>
-                  {post.summary}
-                </p>
+            {/* Summary hook */}
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '0.75rem', fontStyle: 'italic', lineHeight: 1.5 }}>
+              {post.summary}
+            </p>
 
-                {/* Paragraphs */}
-                {post.paragraphs.map((para, i) => (
-                  <p key={i} style={{ fontSize: '0.88rem', lineHeight: 1.65, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-                    {para}
-                  </p>
+            {/* Paragraphs */}
+            {post.paragraphs.map((para, i) => (
+              <p key={i} style={{ fontSize: '0.88rem', lineHeight: 1.65, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+                {para}
+              </p>
+            ))}
+
+            {/* Bullets */}
+            {post.bullets && post.bullets.length > 0 && (
+              <ul style={{ listStyleType: 'disc', paddingLeft: '1.25rem', marginBottom: '0.75rem' }}>
+                {post.bullets.map((b, i) => (
+                  <li key={i} style={{ fontSize: '0.85rem', lineHeight: 1.6, color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
+                    <strong style={{ color: 'var(--text-primary)' }}>{b.label}:</strong> {b.text}
+                  </li>
                 ))}
+              </ul>
+            )}
 
-                {/* Bullets */}
-                {post.bullets && post.bullets.length > 0 && (
-                  <ul style={{ listStyleType: 'disc', paddingLeft: '1.25rem', marginBottom: '0.75rem' }}>
-                    {post.bullets.map((b, i) => (
-                      <li key={i} style={{ fontSize: '0.85rem', lineHeight: 1.6, color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
-                        <strong style={{ color: 'var(--text-primary)' }}>{b.label}:</strong> {b.text}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+            {/* Code snippet */}
+            {post.codeSnippet && (
+              <pre style={{
+                background: 'var(--bg-tertiary, var(--bg-secondary))',
+                borderRadius: '8px',
+                padding: '1rem',
+                fontSize: '0.78rem',
+                lineHeight: 1.5,
+                overflowX: 'auto',
+                marginBottom: '0.75rem',
+                border: '1px solid var(--border-light)',
+                fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                color: 'var(--text-primary)',
+              }}>
+                <code>{post.codeSnippet}</code>
+              </pre>
+            )}
 
-                {/* Code snippet */}
-                {post.codeSnippet && (
-                  <pre style={{
-                    background: 'var(--bg-tertiary, var(--bg-secondary))',
-                    borderRadius: '8px',
-                    padding: '1rem',
-                    fontSize: '0.78rem',
-                    lineHeight: 1.5,
-                    overflowX: 'auto',
-                    marginBottom: '0.75rem',
-                    border: '1px solid var(--border-light)',
-                    fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-                    color: 'var(--text-primary)',
-                  }}>
-                    <code>{post.codeSnippet}</code>
-                  </pre>
-                )}
-
-                {/* Pro tip */}
-                {post.proTip && (
-                  <div style={{
-                    background: 'var(--bg-secondary)',
-                    borderLeft: '3px solid var(--accent-blue)',
-                    borderRadius: '0 8px 8px 0',
-                    padding: '0.75rem 1rem',
-                    fontSize: '0.82rem',
-                    lineHeight: 1.5,
-                    color: 'var(--text-secondary)',
-                    marginBottom: '0.75rem',
-                  }}>
-                    <strong style={{ color: 'var(--accent-blue)' }}>💡 Pro Tip:</strong> {post.proTip}
-                  </div>
-                )}
-              </>
+            {/* Pro tip */}
+            {post.proTip && (
+              <div style={{
+                background: 'var(--bg-secondary)',
+                borderLeft: '3px solid var(--accent-blue)',
+                borderRadius: '0 8px 8px 0',
+                padding: '0.75rem 1rem',
+                fontSize: '0.82rem',
+                lineHeight: 1.5,
+                color: 'var(--text-secondary)',
+                marginBottom: '0.75rem',
+              }}>
+                <strong style={{ color: 'var(--accent-blue)' }}>💡 Pro Tip:</strong> {post.proTip}
+              </div>
             )}
 
             {/* Tags */}
@@ -453,7 +396,7 @@ export const KnowledgeFeed: React.FC = () => {
                 }}
               >
                 <Bookmark size={15} fill={savedPosts.has(post.id) ? 'currentColor' : 'none'} />
-                Save
+                {savedPosts.has(post.id) ? 'Saved' : 'Save'}
               </button>
               <button style={{
                 display: 'flex', alignItems: 'center', gap: '0.35rem',
@@ -467,8 +410,18 @@ export const KnowledgeFeed: React.FC = () => {
           </article>
         ))}
 
+        {allPosts.length === 0 && (
+          <div className="empty-state" style={{ padding: '3rem 1.5rem', textAlign: 'center' }}>
+            <Bookmark size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 0.75rem' }} />
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.35rem' }}>No saved articles</h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '300px', margin: '0 auto' }}>
+              Tap the "Save" bookmark button at the bottom of any post to easily access it here.
+            </p>
+          </div>
+        )}
+
         {/* Infinite scroll sentinel */}
-        <div ref={sentinelRef} style={{ height: '1px' }} />
+        {allPosts.length > 0 && <div ref={sentinelRef} style={{ height: '1px' }} />}
 
         {/* Loading indicator */}
         {isLoading && (
