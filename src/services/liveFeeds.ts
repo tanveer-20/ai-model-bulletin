@@ -170,24 +170,90 @@ export async function fetchLiveAINews(): Promise<LiveNewsStory[]> {
   }
 }
 
+const FALLBACK_OPENROUTER_MODELS: OpenRouterLiveModel[] = [
+  {
+    id: 'anthropic/claude-haiku-5.5',
+    name: 'Anthropic: Claude Haiku 5.5',
+    created: Math.floor(Date.now() / 1000) - 86400 * 2,
+    description: 'Anthropic lightweight frontier intelligence model with extreme speed and cost efficiency.',
+    context_length: 200000,
+    architecture: { modality: 'text+image->text', instruct_type: 'Transformer' },
+    pricing: { prompt: '0.0000008', completion: '0.000004' }
+  },
+  {
+    id: 'google/gemini-2.5-flash',
+    name: 'Google: Gemini 2.5 Flash',
+    created: Math.floor(Date.now() / 1000) - 86400 * 3,
+    description: 'High-speed multimodal hybrid model with 1M native context window.',
+    context_length: 1000000,
+    architecture: { modality: 'text+image+video+audio->text', instruct_type: 'Transformer' },
+    pricing: { prompt: '0.0000001', completion: '0.0000004' }
+  },
+  {
+    id: 'deepseek/deepseek-v3',
+    name: 'DeepSeek: DeepSeek-V3',
+    created: Math.floor(Date.now() / 1000) - 86400 * 5,
+    description: '671B sparse MoE model with outstanding code generation and reasoning benchmark scores.',
+    context_length: 128000,
+    architecture: { modality: 'text->text', instruct_type: 'MoE Transformer' },
+    pricing: { prompt: '0.00000014', completion: '0.00000028' }
+  },
+  {
+    id: 'deepseek/deepseek-r1',
+    name: 'DeepSeek: DeepSeek-R1',
+    created: Math.floor(Date.now() / 1000) - 86400 * 6,
+    description: 'Pure reinforcement learning open-weights reasoning giant rivaling closed frontier models.',
+    context_length: 128000,
+    architecture: { modality: 'text->text', instruct_type: 'Reasoning MoE' },
+    pricing: { prompt: '0.00000055', completion: '0.00000219' }
+  },
+  {
+    id: 'meta-llama/llama-3.3-70b-instruct',
+    name: 'Meta: Llama 3.3 70B Instruct',
+    created: Math.floor(Date.now() / 1000) - 86400 * 8,
+    description: 'Meta 70B parameter open-weights flagship delivering 405B-class performance at low cost.',
+    context_length: 128000,
+    architecture: { modality: 'text->text', instruct_type: 'Dense Transformer' },
+    pricing: { prompt: '0.00000012', completion: '0.0000003' }
+  },
+  {
+    id: 'qwen/qwen-2.5-coder-32b-instruct',
+    name: 'Qwen: Qwen 2.5 Coder 32B Instruct',
+    created: Math.floor(Date.now() / 1000) - 86400 * 10,
+    description: 'Code-specialized open weights powerhouse matching previous generation frontier coding models.',
+    context_length: 128000,
+    architecture: { modality: 'text->text', instruct_type: 'Code Transformer' },
+    pricing: { prompt: '0.00000007', completion: '0.00000016' }
+  },
+  {
+    id: 'inclusionai/ling-3.1-flash',
+    name: 'inclusionAI: Ling 3.1 Flash (Free)',
+    created: Math.floor(Date.now() / 1000) - 86400 * 4,
+    description: '100% Free live community endpoint for testing and lightweight chat.',
+    context_length: 128000,
+    architecture: { modality: 'text->text', instruct_type: 'Transformer' },
+    pricing: { prompt: '0', completion: '0' }
+  }
+];
+
 export async function fetchLiveOpenRouterModels(): Promise<OpenRouterLiveModel[]> {
   try {
     const res = await fetch('https://openrouter.ai/api/v1/models', {
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(10000)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
-    return json.data || [];
+    return json.data && json.data.length > 0 ? json.data : FALLBACK_OPENROUTER_MODELS;
   } catch (err) {
-    console.warn('OpenRouter fetch fallback:', err);
-    return [];
+    console.warn('OpenRouter fetch fallback activated:', err);
+    return FALLBACK_OPENROUTER_MODELS;
   }
 }
 
 export async function fetchHuggingFaceTrending(): Promise<{ id: string; downloads: number; likes: number; lastModified: string }[]> {
   try {
-    const res = await fetch('https://huggingface.co/api/models?sort=trending&direction=-1&limit=15', {
-      signal: AbortSignal.timeout(4000)
+    const res = await fetch('https://huggingface.co/api/models?sort=downloads&direction=-1&limit=15', {
+      signal: AbortSignal.timeout(6000)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();

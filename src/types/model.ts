@@ -110,7 +110,7 @@ export interface OpenRouterLiveModel {
   };
   architecture?: {
     modality: string;
-    tokenizer: string;
+    tokenizer?: string;
     instruct_type?: string;
   };
 }

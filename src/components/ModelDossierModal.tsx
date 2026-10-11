@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   X, 
   TrendingUp, 
@@ -30,9 +30,8 @@ export const ModelDossierModal: React.FC<ModelDossierModalProps> = ({
   onSaveNote,
   onToggleBookmark
 }) => {
-  if (!model) return null;
-
-  const existingNoteData = userData.notes[model.id] || {
+  const modelId = model?.id || '';
+  const existingNoteData = (model ? userData.notes[modelId] : null) || {
     note: '',
     rating: 0,
     customTags: []
@@ -42,6 +41,17 @@ export const ModelDossierModal: React.FC<ModelDossierModalProps> = ({
   const [rating, setRating] = useState(existingNoteData.rating || 0);
   const [tagsInput, setTagsInput] = useState((existingNoteData.customTags || []).join(', '));
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  useEffect(() => {
+    if (model) {
+      const data = userData.notes[model.id] || { note: '', rating: 0, customTags: [] };
+      setNoteText(data.note || '');
+      setRating(data.rating || 0);
+      setTagsInput((data.customTags || []).join(', '));
+    }
+  }, [model, userData.notes]);
+
+  if (!model) return null;
 
   const isBookmarked = userData.bookmarks.includes(model.id);
 

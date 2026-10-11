@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
 import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services/dailySync';
+import { INITIAL_MODELS } from './data/modelsData';
 import { BottomNav } from './components/BottomNav';
 import { ModelsPage } from './components/ModelsPage';
 import { KnowledgeFeed } from './components/KnowledgeFeed';
@@ -14,6 +15,7 @@ import { SettingsPage } from './components/SettingsPage';
 import { AddCustomModelModal } from './components/AddCustomModelModal';
 import { ExportImportModal } from './components/ExportImportModal';
 import { LoginPage } from './components/LoginPage';
+import { Sparkles } from 'lucide-react';
 import './App.css';
 
 type AppPage = 'models' | 'feed' | 'compare' | 'live' | 'settings';
@@ -101,28 +103,77 @@ export function App() {
     const map = new Map<string, ModelEntry>();
     custom.forEach((m) => map.set(m.id, m));
     dbModels.forEach((m) => map.set(m.id, m));
+    if (dbModels.length === 0) {
+      INITIAL_MODELS.forEach((m) => {
+        if (!map.has(m.id)) map.set(m.id, m);
+      });
+    }
     syncedModels.forEach((m) => {
       if (!map.has(m.id)) map.set(m.id, m);
     });
     return Array.from(map.values());
   }, [userData.customModels, dbModels, syncedModels]);
 
-  // Sync
-  const triggerDailySync = useCallback(async () => {
+  // Auto-Sync Preferences
+  const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(() => {
+    return localStorage.getItem('frontier_radar_auto_sync') !== 'false';
+  });
+  const [autoSyncInterval, setAutoSyncInterval] = useState<number>(() => {
+    return parseInt(localStorage.getItem('frontier_radar_auto_sync_interval') || '15', 10);
+  });
+  const [syncToast, setSyncToast] = useState<string | null>(null);
+
+  // Sync with optional user toast
+  const triggerDailySync = useCallback(async (isSilent = false) => {
     setIsSyncing(true);
     try {
-      const existingIds = new Set(allModels.map((m) => m.id));
+      const existingIds = new Set(allModels.filter((m) => !m.id.startsWith('synced-')).map((m) => m.id));
       const res = await runDailySync(existingIds);
       setSyncedModels(res.models);
-      setLastSyncTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      setLastSyncTime(timeStr);
+
+      if (res.newCount > 0) {
+        setSyncToast(`⚡ ${res.newCount} new model drops auto-indexed!`);
+        setTimeout(() => setSyncToast(null), 4000);
+      } else if (!isSilent) {
+        setSyncToast(`✓ Catalog verified (${res.models.length} live models active)`);
+        setTimeout(() => setSyncToast(null), 3000);
+      }
     } finally {
       setIsSyncing(false);
     }
   }, [allModels]);
 
+  // Initial Sync
   useEffect(() => {
-    triggerDailySync();
+    triggerDailySync(true);
   }, []);
+
+  // Background Auto-Sync Timer & Visibility Change Auto-Check
+  useEffect(() => {
+    localStorage.setItem('frontier_radar_auto_sync', String(autoSyncEnabled));
+    localStorage.setItem('frontier_radar_auto_sync_interval', String(autoSyncInterval));
+
+    if (!autoSyncEnabled || autoSyncInterval <= 0) return;
+
+    const intervalMs = autoSyncInterval * 60 * 1000;
+    const intervalTimer = setInterval(() => {
+      triggerDailySync(true);
+    }, intervalMs);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        triggerDailySync(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      clearInterval(intervalTimer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [autoSyncEnabled, autoSyncInterval, triggerDailySync]);
 
   // Selected model for detail page
   const selectedModel = selectedModelId
@@ -197,6 +248,14 @@ export function App() {
 
   return (
     <div className="app-shell">
+      {/* Auto-Sync Toast Notification */}
+      {syncToast && (
+        <div className="sync-toast-banner">
+          <Sparkles size={14} style={{ color: 'var(--accent-blue)' }} />
+          <span>{syncToast}</span>
+        </div>
+      )}
+
       {/* If a model is selected, show its detail page */}
       {selectedModel ? (
         <div className="page-transition" key={selectedModel.id}>
@@ -233,6 +292,9 @@ export function App() {
               theme={theme}
               setTheme={setTheme}
               onOpenAddModal={() => setIsAddModalOpen(true)}
+              comparingIds={comparingIds}
+              onToggleCompare={handleToggleCompare}
+              onNavigateToCompare={() => handleNavigate('compare')}
             />
           )}
 
@@ -274,6 +336,13 @@ export function App() {
               onOpenModel={handleOpenModel}
               onSaveNote={handleSaveNote}
               isAdmin={isAdmin}
+              autoSyncEnabled={autoSyncEnabled}
+              setAutoSyncEnabled={setAutoSyncEnabled}
+              autoSyncInterval={autoSyncInterval}
+              setAutoSyncInterval={setAutoSyncInterval}
+              lastSyncTime={lastSyncTime}
+              isSyncing={isSyncing}
+              onRunSync={() => triggerDailySync(false)}
               onLogout={async () => {
                 if (session) {
                   await supabase.auth.signOut();

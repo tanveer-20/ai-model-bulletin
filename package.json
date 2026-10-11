@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync": "node scripts/localAutoSync.mjs",
+    "sync:watch": "node scripts/localAutoSync.mjs --watch --interval 15"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",

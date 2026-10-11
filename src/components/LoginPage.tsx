@@ -83,28 +83,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onAdminLogin }) =>
         animation: 'slideInUp 0.5s ease-out'
       }}>
         <div style={{
-          width: '72px',
-          height: '72px',
-          borderRadius: '20px',
-          background: 'linear-gradient(135deg, var(--accent-blue), var(--accent-indigo))',
+          width: '56px',
+          height: '56px',
+          borderRadius: 'var(--radius-lg)',
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-strong)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: '1.25rem',
-          boxShadow: '0 8px 32px rgba(59,130,246,0.3)'
+          boxShadow: 'var(--shadow-md)',
+          color: 'var(--accent-blue)'
         }}>
-          <Sparkles size={32} color="#fff" />
+          <Sparkles size={28} />
         </div>
         <h1 style={{
-          fontSize: '2rem',
-          fontWeight: 800,
-          letterSpacing: '-0.04em',
-          background: 'linear-gradient(135deg, var(--text-primary) 0%, var(--accent-blue) 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
+          fontSize: '1.875rem',
+          fontWeight: 700,
+          letterSpacing: '-0.03em',
+          color: 'var(--text-primary)',
           marginBottom: '0.5rem'
         }}>
-          AI Model Bulletin
+          FrontierRadar
         </h1>
         <p style={{
           fontSize: '0.9rem',
@@ -134,19 +134,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onAdminLogin }) =>
             alignItems: 'center',
             justifyContent: 'space-between',
             width: '100%',
-            padding: '1rem 1.25rem',
-            background: 'linear-gradient(135deg, var(--accent-blue), var(--accent-indigo))',
-            border: 'none',
-            borderRadius: '14px',
-            color: '#fff',
-            fontSize: '1rem',
-            fontWeight: 700,
+            padding: '0.875rem 1.25rem',
+            background: 'var(--text-primary)',
+            border: '1px solid transparent',
+            borderRadius: 'var(--radius-lg)',
+            color: 'var(--bg-primary)',
+            fontSize: '0.95rem',
+            fontWeight: 600,
             cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 4px 20px rgba(59,130,246,0.3)'
+            transition: 'all var(--transition-fast)',
+            boxShadow: 'var(--shadow-sm)'
           }}
-          onMouseOver={e => (e.currentTarget.style.transform = 'translateY(-2px)')}
-          onMouseOut={e => (e.currentTarget.style.transform = 'translateY(0)')}
+          onMouseOver={e => (e.currentTarget.style.opacity = '0.92')}
+          onMouseOut={e => (e.currentTarget.style.opacity = '1')}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <ArrowRight size={20} />

@@ -1,4 +1,4 @@
-import { Sun, Moon, Download, Plus, Star, ChevronRight, Bookmark, Shield, LogOut } from 'lucide-react';
+import { Sun, Moon, Download, Plus, Star, ChevronRight, Bookmark, Shield, LogOut, RefreshCw } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
 
 interface SettingsPageProps {
@@ -13,6 +13,13 @@ interface SettingsPageProps {
   onSaveNote: (id: string, note: string, rating: number, tags: string[]) => void;
   isAdmin?: boolean;
   onLogout?: () => void;
+  autoSyncEnabled?: boolean;
+  setAutoSyncEnabled?: (enabled: boolean) => void;
+  autoSyncInterval?: number;
+  setAutoSyncInterval?: (mins: number) => void;
+  lastSyncTime?: string;
+  isSyncing?: boolean;
+  onRunSync?: () => void;
 }
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
@@ -26,6 +33,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onOpenModel,
   isAdmin,
   onLogout,
+  autoSyncEnabled = true,
+  setAutoSyncEnabled,
+  autoSyncInterval = 15,
+  setAutoSyncInterval,
+  lastSyncTime,
+  isSyncing = false,
+  onRunSync,
 }) => {
   const bookmarkedModels = allModels.filter((m) => userData.bookmarks.includes(m.id));
 
@@ -136,6 +150,72 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
       </div>
 
+      {/* Automated Telemetry Sync */}
+      <div style={{ marginBottom: '1.5rem' }}>
+        <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+          Automated Telemetry Sync
+        </h3>
+        <div className="settings-section">
+          {/* Toggle Row */}
+          <div className="settings-row">
+            <div className="settings-row-label">
+              <span>Background Auto-Sync</span>
+              <span>Continuously polls OpenRouter & Hugging Face for newly published models</span>
+            </div>
+            {setAutoSyncEnabled && (
+              <label className="settings-toggle-switch">
+                <input
+                  type="checkbox"
+                  checked={autoSyncEnabled}
+                  onChange={(e) => setAutoSyncEnabled(e.target.checked)}
+                />
+                <span className="toggle-slider" />
+              </label>
+            )}
+          </div>
+
+          {/* Cadence Row */}
+          {autoSyncEnabled && setAutoSyncInterval && (
+            <div className="settings-row">
+              <div className="settings-row-label">
+                <span>Sync Cadence</span>
+                <span>Interval between background telemetry checks</span>
+              </div>
+              <select
+                className="select-control"
+                value={autoSyncInterval}
+                onChange={(e) => setAutoSyncInterval(Number(e.target.value))}
+                style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+              >
+                <option value={5}>Every 5 minutes (Real-time)</option>
+                <option value={15}>Every 15 minutes (Standard)</option>
+                <option value={30}>Every 30 minutes</option>
+                <option value={60}>Every 1 hour</option>
+              </select>
+            </div>
+          )}
+
+          {/* Trigger Manual Sync */}
+          {onRunSync && (
+            <div className="settings-row">
+              <div className="settings-row-label">
+                <span>Manual Verification</span>
+                <span>Last verified {lastSyncTime || 'Just now'} · {allModels.length} models tracked</span>
+              </div>
+              <button
+                className="btn-secondary"
+                onClick={onRunSync}
+                disabled={isSyncing}
+                style={{ fontSize: '0.78rem', padding: '6px 12px', gap: '6px' }}
+              >
+                <RefreshCw size={14} className={isSyncing ? 'spin-animation' : ''} />
+                <span>{isSyncing ? 'Syncing...' : 'Sync Now'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Data Management */}
       <div style={{ marginBottom: '1.5rem' }}>
         <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
@@ -168,10 +248,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         {bookmarkedModels.length > 0 ? (
           <div className="feed-list">
             {bookmarkedModels.map((model) => (
-              <button
+              <div
                 key={model.id}
                 className="model-tile"
+                role="button"
+                tabIndex={0}
                 onClick={() => onOpenModel(model.id)}
+                onKeyDown={(e) => e.key === 'Enter' && onOpenModel(model.id)}
               >
                 <div className="model-tile-avatar" style={{ backgroundColor: model.creatorLogoColor, width: 36, height: 36, fontSize: '0.85rem' }}>
                   {model.creator.charAt(0)}
@@ -189,12 +272,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       e.stopPropagation();
                       onToggleBookmark(model.id);
                     }}
+                    title="Remove bookmark"
                   >
                     <Star size={14} style={{ fill: 'var(--accent-amber)', color: 'var(--accent-amber)' }} />
                   </button>
                   <ChevronRight size={16} className="model-tile-arrow" />
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         ) : (

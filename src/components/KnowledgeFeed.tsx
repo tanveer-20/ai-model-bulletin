@@ -231,7 +231,11 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
   const handleLike = (id: string) => {
     setLikedPosts(prev => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
       return next;
     });
   };
@@ -239,7 +243,11 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
   const handleSave = (id: string) => {
     setSavedPosts(prev => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
       return next;
     });
   };
@@ -276,13 +284,12 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
       {isAdmin && (
         <div style={{
           marginBottom: '1.25rem',
-          background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(59, 130, 246, 0.05))',
-          border: '1px solid rgba(245, 158, 11, 0.35)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-strong)',
           borderRadius: 'var(--radius-lg)',
           padding: '1.25rem',
           position: 'relative',
-          overflow: 'hidden',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.1)'
+          boxShadow: 'var(--shadow-sm)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -348,14 +355,14 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                   padding: '0.75rem 1.25rem',
                   borderRadius: '10px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, var(--accent-amber), #d97706)',
+                  background: 'var(--accent-amber)',
                   color: '#000',
                   fontWeight: 700,
                   fontSize: '0.85rem',
                   cursor: isPublishing ? 'wait' : 'pointer',
                   opacity: isPublishing || !adminTopic.trim() ? 0.6 : 1,
                   transition: 'all 0.2s',
-                  boxShadow: '0 2px 10px rgba(245,158,11,0.2)'
+                  boxShadow: 'var(--shadow-sm)'
                 }}
               >
                 {isPublishing ? <Loader size={16} className="spin-animation" /> : <Sparkles size={16} />}
@@ -495,10 +502,10 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
             {/* Pro tip */}
             {post.proTip && (
               <div style={{
-                background: 'var(--bg-secondary)',
-                borderLeft: '3px solid var(--accent-blue)',
-                borderRadius: '0 8px 8px 0',
-                padding: '0.75rem 1rem',
+                background: 'var(--accent-blue-subtle)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-md)',
+                padding: '0.85rem 1rem',
                 fontSize: '0.82rem',
                 lineHeight: 1.5,
                 color: 'var(--text-secondary)',

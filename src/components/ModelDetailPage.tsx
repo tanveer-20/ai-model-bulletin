@@ -145,7 +145,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             </div>
 
             {/* Evolution from Predecessor */}
-            <div className="detail-card" style={{ borderLeft: '3px solid var(--accent-blue)' }}>
+            <div className="detail-card">
               <h3 className="detail-card-title">
                 <Zap size={16} style={{ color: 'var(--accent-blue)' }} />
                 Why it beats {model.predecessor}
@@ -295,7 +295,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             </div>
 
             {/* vs Predecessor Side-by-Side */}
-            <div className="detail-card" style={{ borderLeft: '3px solid var(--accent-emerald)', padding: '1.25rem' }}>
+            <div className="detail-card" style={{ padding: '1.25rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <h3 className="detail-card-title" style={{ margin: 0 }}>Generational Leap</h3>
                 <span className="badge badge-frontier" style={{ fontSize: '0.65rem' }}>vs {model.predecessor}</span>
@@ -330,7 +330,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
 
             {/* vs Successor Side-by-Side (if exists) */}
             {successor && (
-              <div className="detail-card" style={{ borderLeft: '3px solid var(--accent-indigo)', padding: '1.25rem', marginTop: '1rem' }}>
+              <div className="detail-card" style={{ padding: '1.25rem', marginTop: '1rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                   <h3 className="detail-card-title" style={{ margin: 0 }}>Overtaken By Successor</h3>
                   <span className="badge badge-frontier" style={{ fontSize: '0.65rem', background: 'var(--accent-indigo)', color: '#fff' }}>vs {successor.name}</span>

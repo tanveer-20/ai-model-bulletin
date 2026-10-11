@@ -1,98 +1,112 @@
-/* index.css - Apple/iOS Meta Design */
+/* ==========================================================================
+   FrontierRadar Design System • Impeccable Craft Standard
+   Atmospheric Dark/Light Theming, Precision Typography, Spatial Rhythm
+   ========================================================================== */
 
 :root {
-  /* The Apple System Font Stack */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* High-craft typography stack */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
-  /* Theme Tokens: iOS Dark Mode */
-  --bg-primary: #000000;
-  --bg-secondary: #1c1c1e;
-  --bg-tertiary: #2c2c2e;
+  /* Theme Tokens: Atmospheric Dark (Tier-1 Pro Developer Palette) */
+  --bg-primary: #0a0c10;
+  --bg-secondary: #12151e;
+  --bg-tertiary: #181d2a;
   
-  --bg-card: rgba(28, 28, 30, 0.6);
-  --bg-card-hover: rgba(44, 44, 46, 0.8);
+  --bg-card: rgba(18, 21, 30, 0.72);
+  --bg-card-hover: rgba(24, 29, 42, 0.88);
   
-  --bg-glass: rgba(28, 28, 30, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.12);
+  --bg-glass: rgba(12, 15, 22, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.08);
 
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --border-highlight: rgba(255, 255, 255, 0.25);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-highlight: rgba(255, 255, 255, 0.24);
 
-  --text-primary: #ffffff;
-  --text-secondary: rgba(235, 235, 245, 0.6);
-  --text-muted: rgba(235, 235, 245, 0.3);
-  --text-inverse: #000000;
+  --text-primary: #f8fafc;
+  --text-secondary: rgba(226, 232, 240, 0.72);
+  --text-muted: rgba(148, 163, 184, 0.6);
+  --text-inverse: #0a0c10;
 
-  /* iOS System Colors */
-  --accent-blue: #0a84ff;
-  --accent-blue-subtle: rgba(10, 132, 255, 0.15);
+  /* Accent Tokens (Refined Luminescence) */
+  --accent-blue: #38bdf8;
+  --accent-blue-subtle: rgba(56, 189, 248, 0.12);
   
-  --accent-emerald: #30d158;
-  --accent-emerald-subtle: rgba(48, 209, 88, 0.15);
+  --accent-emerald: #10b981;
+  --accent-emerald-subtle: rgba(16, 185, 129, 0.12);
   
-  --accent-amber: #ff9f0a;
-  --accent-amber-subtle: rgba(255, 159, 10, 0.15);
+  --accent-amber: #f59e0b;
+  --accent-amber-subtle: rgba(245, 158, 11, 0.12);
   
-  --accent-rose: #ff453a;
-  --accent-rose-subtle: rgba(255, 69, 58, 0.15);
+  --accent-rose: #f43f5e;
+  --accent-rose-subtle: rgba(244, 63, 94, 0.12);
   
-  --accent-indigo: #5e5ce6; 
-  --accent-indigo-subtle: rgba(94, 92, 230, 0.15);
+  --accent-indigo: #6366f1; 
+  --accent-indigo-subtle: rgba(99, 102, 241, 0.12);
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.3);
-  --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.4);
+  --accent-purple: #a855f7;
+  --accent-purple-subtle: rgba(168, 85, 247, 0.12);
 
-  /* Generous, smooth Apple radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Shadows with ambient depth and top-edge luminance */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* Precise radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
-  --transition-fast: 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
-  --transition-smooth: 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+  /* Natural motion curve */
+  --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-spring: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme='light'] {
-  --bg-primary: #f2f2f7;
+  --bg-primary: #f8fafc;
   --bg-secondary: #ffffff;
-  --bg-tertiary: #e5e5ea;
+  --bg-tertiary: #f1f5f9;
   
-  --bg-card: rgba(255, 255, 255, 0.7);
-  --bg-card-hover: rgba(255, 255, 255, 1);
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: #ffffff;
   
-  --bg-glass: rgba(255, 255, 255, 0.65);
-  --glass-border: rgba(0, 0, 0, 0.08);
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(15, 23, 42, 0.08);
 
-  --border-subtle: rgba(0, 0, 0, 0.05);
-  --border-strong: rgba(0, 0, 0, 0.1);
-  --border-highlight: rgba(0, 0, 0, 0.2);
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --border-strong: rgba(15, 23, 42, 0.12);
+  --border-highlight: rgba(15, 23, 42, 0.2);
 
-  --text-primary: #000000;
-  --text-secondary: rgba(60, 60, 67, 0.6);
-  --text-muted: rgba(60, 60, 67, 0.3);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
   --text-inverse: #ffffff;
 
-  --accent-blue: #007aff;
-  --accent-blue-subtle: rgba(0, 122, 255, 0.15);
-  --accent-emerald: #34c759;
-  --accent-emerald-subtle: rgba(52, 199, 89, 0.15);
-  --accent-amber: #ff9500;
-  --accent-amber-subtle: rgba(255, 149, 0, 0.15);
-  --accent-rose: #ff3b30;
-  --accent-rose-subtle: rgba(255, 59, 48, 0.15);
-  --accent-indigo: #5856d6;
-  --accent-indigo-subtle: rgba(88, 86, 214, 0.15);
+  --accent-blue: #0284c7;
+  --accent-blue-subtle: rgba(2, 132, 199, 0.1);
+  --accent-emerald: #059669;
+  --accent-emerald-subtle: rgba(5, 150, 105, 0.1);
+  --accent-amber: #d97706;
+  --accent-amber-subtle: rgba(217, 119, 6, 0.1);
+  --accent-rose: #e11d48;
+  --accent-rose-subtle: rgba(225, 29, 72, 0.1);
+  --accent-indigo: #4f46e5;
+  --accent-indigo-subtle: rgba(79, 70, 229, 0.1);
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.12);
-  --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.16);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.08);
+  --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.12);
 }
+
+/* ==========================================================================
+   CSS Reset & Browser Surfaces
+   ========================================================================== */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -104,28 +118,24 @@ html, body {
   font-family: var(--font-sans);
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   min-height: 100vh;
+  caret-color: var(--accent-blue);
 }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-  color: inherit;
+/* Browser Selection Polish */
+::selection {
+  background-color: var(--accent-blue-subtle);
+  color: var(--text-primary);
 }
 
-input, select, textarea {
-  font-family: inherit;
-  color: inherit;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
+/* Accessible Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
 }
 
 /* Custom Scrollbars */
@@ -137,16 +147,45 @@ a {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--text-muted);
+  background: rgba(148, 163, 184, 0.25);
   border-radius: var(--radius-full);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-secondary);
+  background: rgba(148, 163, 184, 0.45);
 }
 
-/* Base Utility Classes */
-.mono {
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Typography & Micro-Formatting
+   ========================================================================== */
+
+.mono, [data-mono="true"] {
   font-family: var(--font-mono);
+  font-feature-settings: "tnum" 1, "zero" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .truncate {
@@ -155,119 +194,53 @@ a {
   white-space: nowrap;
 }
 
-/* Animations */
+/* Subtle, purposeful entrance animation */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulseGlow {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.1); }
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes slideInUp {
-  from { opacity: 0; transform: translateY(20px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.3s ease-out forwards;
+  animation: fadeIn 0.25s var(--transition-smooth) forwards;
 }
 
 .animate-slide-up {
-  animation: slideInUp 0.4s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  animation: slideInUp 0.3s var(--transition-smooth) forwards;
 }
 
 .pulsing-dot {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background-color: var(--accent-blue);
-  box-shadow: 0 0 8px var(--accent-blue);
-  animation: pulseGlow 2s infinite ease-in-out;
-}
-
-/* ========================================================
-   iOS / macOS Meta Design Overrides (Liquid Glass)
-   ======================================================== */
-
-/* Generous bottom bar blur and hairline top border */
-.bottom-nav {
-  background-color: var(--bg-glass) !important;
-  backdrop-filter: blur(32px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border-top: 0.5px solid var(--glass-border) !important;
-  padding-bottom: env(safe-area-inset-bottom, 16px) !important;
-  height: auto !important;
-  min-height: 72px !important;
-}
-
-.bottom-nav-item {
-  gap: 6px !important;
-  padding: 10px 16px !important;
-  color: var(--text-secondary) !important;
-}
-.bottom-nav-item:hover {
-  color: var(--text-primary) !important;
-}
-.bottom-nav-item.active {
-  color: var(--accent-blue) !important;
-}
-
-/* Frosted glass cards */
-.model-tile, .detail-card, .showdown-card, .spec-item, .modal-content, .settings-section {
-  background-color: var(--bg-card) !important;
-  backdrop-filter: blur(24px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
-  border: 0.5px solid var(--glass-border) !important;
-  box-shadow: var(--shadow-sm) !important;
-}
-
-/* Increased spacing for pills */
-.feed-filter-row {
-  gap: 12px !important;
-  padding: 0 4px 16px 4px !important;
-}
-
-/* pill shaped buttons with smooth scale effects */
-.pill-btn {
-  padding: 10px 20px !important;
-  border-radius: 9999px !important;
-  background-color: rgba(120, 120, 128, 0.12) !important;
-  border: none !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.01em !important;
-}
-
-.pill-btn.active {
-  background-color: var(--text-primary) !important;
-  color: var(--bg-primary) !important;
-}
-
-.btn-primary, .btn-secondary, .pill-btn, .link-btn, .model-tile {
-  transform: scale(1);
-  transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), background-color 0.2s, box-shadow 0.2s !important;
-}
-
-.btn-primary:active, .btn-secondary:active, .pill-btn:active, .link-btn:active, .model-tile:active {
-  transform: scale(0.96) !important;
-}
-
-/* iOS Search Bar style */
-.feed-search input, .search-input {
-  background-color: rgba(120, 120, 128, 0.16) !important;
-  border: none !important;
-  padding: 14px 20px 14px 44px !important;
-  font-weight: 500 !important;
-}
-.feed-search input:focus, .search-input:focus {
-  background-color: rgba(120, 120, 128, 0.24) !important;
-  box-shadow: none !important;
-}
-
-/* Text refinements for Apple feel */
-.feed-header h1, .detail-hero-title {
-  letter-spacing: -0.04em !important;
+  background-color: var(--accent-emerald);
+  animation: pulseGlow 2.5s infinite ease-in-out;
 }
