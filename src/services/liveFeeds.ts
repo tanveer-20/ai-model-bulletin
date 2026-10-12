@@ -2,6 +2,16 @@ import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
 
 const FALLBACK_NEWS: LiveNewsStory[] = [
   {
+    id: 'hn-2026-meta-muse-wonder',
+    title: 'Meta drops Muse Wonder: 1M context multimodal reasoning model rivaling Claude 3.7 & GPT-5',
+    source: 'ai.meta.com',
+    url: 'https://ai.meta.com/blog/meta-muse-wonder/',
+    points: 4890,
+    commentsCount: 2750,
+    timeAgo: '1 hour ago',
+    tag: 'Model Drop'
+  },
+  {
     id: 'hn-2026-1',
     title: 'Google releases Gemini 3.7 Flash with hybrid thinking slider and 2M context',
     source: 'blog.google',
@@ -171,6 +181,16 @@ export async function fetchLiveAINews(): Promise<LiveNewsStory[]> {
 }
 
 const FALLBACK_OPENROUTER_MODELS: OpenRouterLiveModel[] = [
+  {
+    id: 'meta/muse-wonder',
+    name: 'Meta: Muse Wonder',
+    created: 1791807945,
+    description: 'Meta flagship frontier reasoning model designed for complex agentic workflows, native 1M context, and omni-modal understanding across text, images, video, audio, and documents.',
+    context_length: 1048576,
+    architecture: { modality: 'text+image+video+audio+file->text', instruct_type: 'Reasoning Transformer' },
+    pricing: { prompt: '0.000004', completion: '0.00002' },
+    reasoning: { mandatory: true }
+  },
   {
     id: 'anthropic/claude-haiku-5.5',
     name: 'Anthropic: Claude Haiku 5.5',

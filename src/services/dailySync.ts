@@ -54,9 +54,10 @@ function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel, extBench?: any)
   const isFree = promptCost === 0 && compCost === 0;
 
   const idLower = orm.id.toLowerCase();
-  const isReasoning = idLower.includes('r1') || idLower.includes('o1') || idLower.includes('o3') || idLower.includes('thinking') || idLower.includes('reason');
+  const isReasoning = Boolean(orm.reasoning) || idLower.includes('r1') || idLower.includes('o1') || idLower.includes('o3') || idLower.includes('thinking') || idLower.includes('reason') || idLower.includes('wonder');
   const isCoding = idLower.includes('code') || idLower.includes('coder') || idLower.includes('dev');
-  const isMultimodal = orm.architecture?.modality?.includes('image') || orm.architecture?.modality?.includes('video') || idLower.includes('vision') || idLower.includes('vl');
+  const hasMultimodalInput = Boolean(orm.architecture?.input_modalities?.some((m: string) => ['image', 'video', 'audio', 'file'].includes(m)));
+  const isMultimodal = hasMultimodalInput || Boolean(orm.architecture?.modality?.includes('image')) || Boolean(orm.architecture?.modality?.includes('video')) || Boolean(orm.architecture?.modality?.includes('audio')) || idLower.includes('vision') || idLower.includes('vl');
 
   const categories: ('frontier' | 'reasoning' | 'open-weight' | 'coding' | 'multimodal' | 'ultra-fast')[] = [];
   if (['OpenAI', 'Anthropic', 'Google', 'Meta AI', 'DeepSeek', 'xAI'].includes(creator) || idLower.includes('claude') || idLower.includes('gemini') || idLower.includes('gpt')) {
@@ -241,24 +242,26 @@ export async function runDailySync(existingIds: Set<string>): Promise<{ newCount
         const isFree = promptCost === 0 && compCost === 0;
 
         const idLower = orm.id.toLowerCase();
-        const isNoteworthy = isFree || 
-          idLower.includes('gemini') || 
-          idLower.includes('claude') || 
-          idLower.includes('haiku') ||
-          idLower.includes('sonnet') ||
-          idLower.includes('deepseek') || 
-          idLower.includes('qwen') || 
-          idLower.includes('grok') || 
-          idLower.includes('kimi') || 
-          idLower.includes('llama') ||
-          idLower.includes('mistral') ||
-          idLower.includes('phi') ||
-          idLower.includes('gpt') ||
-          idLower.includes('o1') ||
-          idLower.includes('o3') ||
-          idLower.includes('step');
+        const nameLower = (orm.name || '').toLowerCase();
+        const majorLabPrefixes = [
+          'meta/', 'meta-llama/', 'openai/', 'anthropic/', 'google/', 'deepseek/',
+          'x-ai/', 'xai/', 'mistralai/', 'mistral/', 'qwen/', 'alibaba/', 'microsoft/',
+          'cohere/', 'moonshot/', 'stepfun/', 'minimax/', 'nvidia/', 'bytedance/'
+        ];
+        const keywords = [
+          'gemini', 'claude', 'haiku', 'sonnet', 'opus', 'deepseek', 'qwen', 'grok',
+          'kimi', 'llama', 'mistral', 'phi', 'gpt', 'o1', 'o3', 'step', 'muse',
+          'wonder', 'spark', 'command', 'flux', 'nemotron', 'nova', 'glm', 'yi', 'r1', 'v3'
+        ];
 
-        if (isNoteworthy && newEntries.length < 20) {
+        const isMajorLab = majorLabPrefixes.some(p => idLower.startsWith(p) || nameLower.startsWith(p.replace('/', ':')));
+        const hasKeyword = keywords.some(k => idLower.includes(k) || nameLower.includes(k));
+        const isRecentDrop = Boolean(orm.created && (Date.now() / 1000 - orm.created) < 86400 * 30);
+        const hasHighContextOrReasoning = (orm.context_length && orm.context_length >= 128000) || Boolean(orm.reasoning);
+
+        const isNoteworthy = isFree || isMajorLab || hasKeyword || (isRecentDrop && hasHighContextOrReasoning);
+
+        if (isNoteworthy && newEntries.length < 30) {
           const entry = convertOpenRouterToModelEntry(orm, benchMap.get(orm.id));
           newEntries.push(entry);
         }

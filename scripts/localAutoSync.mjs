@@ -26,16 +26,18 @@ function detectCreatorInfo(modelId, modelName) {
   const idLower = (modelId + ' ' + (modelName || '')).toLowerCase();
   if (idLower.includes('google') || idLower.includes('gemini') || idLower.includes('gemma')) return { creator: 'Google', color: '#4285F4' };
   if (idLower.includes('anthropic') || idLower.includes('claude')) return { creator: 'Anthropic', color: '#D97706' };
-  if (idLower.includes('openai') || idLower.includes('gpt') || idLower.includes('o1') || idLower.includes('o3')) return { creator: 'OpenAI', color: '#10A37F' };
+  if (idLower.includes('openai') || idLower.includes('gpt') || idLower.includes('o1') || idLower.includes('o3') || idLower.includes('chatgpt')) return { creator: 'OpenAI', color: '#10A37F' };
   if (idLower.includes('deepseek')) return { creator: 'DeepSeek', color: '#0EA5E9' };
-  if (idLower.includes('xai') || idLower.includes('grok')) return { creator: 'xAI', color: '#000000' };
+  if (idLower.includes('xai') || idLower.includes('x-ai') || idLower.includes('grok')) return { creator: 'xAI', color: '#000000' };
   if (idLower.includes('qwen') || idLower.includes('alibaba')) return { creator: 'Alibaba Cloud', color: '#FF6A00' };
-  if (idLower.includes('meta') || idLower.includes('llama')) return { creator: 'Meta AI', color: '#0668E1' };
+  if (idLower.includes('meta') || idLower.includes('llama') || idLower.includes('muse')) return { creator: 'Meta AI', color: '#0668E1' };
   if (idLower.includes('mistral') || idLower.includes('codestral') || idLower.includes('pixtral')) return { creator: 'Mistral AI', color: '#FF7000' };
   if (idLower.includes('moonshot') || idLower.includes('kimi')) return { creator: 'Moonshot AI', color: '#8B5CF6' };
   if (idLower.includes('microsoft') || idLower.includes('phi')) return { creator: 'Microsoft', color: '#00A4EF' };
   if (idLower.includes('minimax')) return { creator: 'MiniMax', color: '#EC4899' };
   if (idLower.includes('stepfun') || idLower.includes('step')) return { creator: 'StepFun', color: '#3B82F6' };
+  if (idLower.includes('cohere') || idLower.includes('command')) return { creator: 'Cohere', color: '#39594C' };
+  if (idLower.includes('bytedance') || idLower.includes('doubao')) return { creator: 'ByteDance', color: '#3C4043' };
   return { creator: 'Open Community', color: '#6366F1' };
 }
 
@@ -58,9 +60,10 @@ function convertModel(orm) {
   const isFree = promptCost === 0 && compCost === 0;
 
   const idLower = orm.id.toLowerCase();
-  const isReasoning = idLower.includes('r1') || idLower.includes('o1') || idLower.includes('o3') || idLower.includes('thinking') || idLower.includes('reason');
+  const isReasoning = Boolean(orm.reasoning) || idLower.includes('r1') || idLower.includes('o1') || idLower.includes('o3') || idLower.includes('thinking') || idLower.includes('reason') || idLower.includes('wonder');
   const isCoding = idLower.includes('code') || idLower.includes('coder') || idLower.includes('dev');
-  const isMultimodal = orm.architecture?.modality?.includes('image') || orm.architecture?.modality?.includes('video') || idLower.includes('vision') || idLower.includes('vl');
+  const hasMultimodalInput = Boolean(orm.architecture?.input_modalities?.some((m) => ['image', 'video', 'audio', 'file'].includes(m)));
+  const isMultimodal = hasMultimodalInput || Boolean(orm.architecture?.modality?.includes('image')) || Boolean(orm.architecture?.modality?.includes('video')) || Boolean(orm.architecture?.modality?.includes('audio')) || idLower.includes('vision') || idLower.includes('vl');
 
   const categories = [];
   if (['OpenAI', 'Anthropic', 'Google', 'Meta AI', 'DeepSeek', 'xAI'].includes(creator) || idLower.includes('claude') || idLower.includes('gemini') || idLower.includes('gpt')) {
@@ -89,8 +92,10 @@ function convertModel(orm) {
     releaseDateFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
-  const baselineElo = isReasoning ? 1410 : creator === 'Anthropic' ? 1425 : creator === 'OpenAI' ? 1420 : creator === 'Google' ? 1405 : creator === 'DeepSeek' ? 1395 : 1360;
-  const baselineSwe = isCoding ? 78.4 : isReasoning ? 74.5 : creator === 'Anthropic' ? 82.0 : 62.5;
+  const baselineElo = isReasoning
+    ? (creator === 'Meta AI' ? 1442 : creator === 'Anthropic' ? 1445 : creator === 'OpenAI' ? 1440 : 1410)
+    : creator === 'Anthropic' ? 1425 : creator === 'OpenAI' ? 1420 : creator === 'Meta AI' ? 1415 : creator === 'Google' ? 1405 : creator === 'DeepSeek' ? 1395 : 1360;
+  const baselineSwe = isCoding ? 78.4 : isReasoning ? (creator === 'Meta AI' ? 83.4 : 76.5) : creator === 'Anthropic' ? 82.0 : 62.5;
 
   return {
     id: `synced-${orm.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`,
@@ -187,6 +192,18 @@ async function performSync() {
     // Sort newest-first
     const sorted = [...models].sort((a, b) => (b.created || 0) - (a.created || 0));
 
+        const majorLabPrefixes = [
+      'meta/', 'meta-llama/', 'openai/', 'anthropic/', 'google/', 'deepseek/',
+      'x-ai/', 'xai/', 'mistralai/', 'mistral/', 'qwen/', 'alibaba/', 'microsoft/',
+      'cohere/', 'moonshot/', 'stepfun/', 'minimax/', 'nvidia/', 'bytedance/'
+    ];
+
+    const keywords = [
+      'gemini', 'claude', 'haiku', 'sonnet', 'opus', 'deepseek', 'qwen', 'grok',
+      'kimi', 'llama', 'mistral', 'phi', 'gpt', 'o1', 'o3', 'step', 'muse',
+      'wonder', 'spark', 'command', 'flux', 'nemotron', 'nova', 'glm', 'yi', 'r1', 'v3'
+    ];
+
     const noteworthyModels = [];
     for (const m of sorted) {
       const promptCost = parseFloat(m.pricing?.prompt || '0');
@@ -194,24 +211,16 @@ async function performSync() {
       const isFree = promptCost === 0 && compCost === 0;
 
       const idLower = m.id.toLowerCase();
-      const isNoteworthy = isFree || 
-        idLower.includes('gemini') || 
-        idLower.includes('claude') || 
-        idLower.includes('haiku') ||
-        idLower.includes('sonnet') ||
-        idLower.includes('deepseek') || 
-        idLower.includes('qwen') || 
-        idLower.includes('grok') || 
-        idLower.includes('kimi') || 
-        idLower.includes('llama') ||
-        idLower.includes('mistral') ||
-        idLower.includes('phi') ||
-        idLower.includes('gpt') ||
-        idLower.includes('o1') ||
-        idLower.includes('o3') ||
-        idLower.includes('step');
+      const nameLower = (m.name || '').toLowerCase();
 
-      if (isNoteworthy && noteworthyModels.length < 25) {
+      const isMajorLab = majorLabPrefixes.some(p => idLower.startsWith(p) || nameLower.startsWith(p.replace('/', ':')));
+      const hasKeyword = keywords.some(k => idLower.includes(k) || nameLower.includes(k));
+      const isRecentDrop = Boolean(m.created && (Date.now() / 1000 - m.created) < 86400 * 30);
+      const hasHighContextOrReasoning = (m.context_length && m.context_length >= 128000) || Boolean(m.reasoning);
+
+      const isNoteworthy = isFree || isMajorLab || hasKeyword || (isRecentDrop && hasHighContextOrReasoning);
+
+      if (isNoteworthy && noteworthyModels.length < 30) {
         noteworthyModels.push(convertModel(m));
       }
     }

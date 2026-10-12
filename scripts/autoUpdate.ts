@@ -19,7 +19,7 @@ function detectCreatorInfo(modelId: string, modelName: string): { creator: strin
   if (idLower.includes('deepseek')) return { creator: 'DeepSeek', color: '#0EA5E9' };
   if (idLower.includes('xai') || idLower.includes('grok')) return { creator: 'xAI', color: '#000000' };
   if (idLower.includes('qwen') || idLower.includes('alibaba')) return { creator: 'Alibaba Cloud', color: '#FF6A00' };
-  if (idLower.includes('meta') || idLower.includes('llama')) return { creator: 'Meta AI', color: '#0668E1' };
+  if (idLower.includes('meta') || idLower.includes('llama') || idLower.includes('muse')) return { creator: 'Meta AI', color: '#0668E1' };
   if (idLower.includes('mistral') || idLower.includes('codestral') || idLower.includes('pixtral')) return { creator: 'Mistral AI', color: '#FF7000' };
   if (idLower.includes('moonshot') || idLower.includes('kimi')) return { creator: 'Moonshot AI', color: '#8B5CF6' };
   if (idLower.includes('microsoft') || idLower.includes('phi')) return { creator: 'Microsoft', color: '#00A4EF' };
@@ -149,21 +149,30 @@ async function runAutoUpdate() {
     
     // Ignore if already in Supabase database
     if (!existingIds.has(convertedId) && !existingIds.has(orm.id)) {
-      const isFree = orm.pricing.prompt === '0' && orm.pricing.completion === '0';
+      const isFree = orm.pricing?.prompt === '0' && orm.pricing?.completion === '0';
+      const idLower = orm.id.toLowerCase();
+      const nameLower = (orm.name || '').toLowerCase();
       
-      // Filter for noteworthy models to avoid spamming the database
-      const isNoteworthy = isFree || 
-        orm.id.includes('gemini') || 
-        orm.id.includes('claude') || 
-        orm.id.includes('deepseek') || 
-        orm.id.includes('qwen') || 
-        orm.id.includes('grok') || 
-        orm.id.includes('kimi') || 
-        orm.id.includes('llama') ||
-        orm.id.includes('mistral') ||
-        orm.id.includes('phi');
+      const majorLabPrefixes = [
+        'meta/', 'meta-llama/', 'openai/', 'anthropic/', 'google/', 'deepseek/',
+        'x-ai/', 'xai/', 'mistralai/', 'mistral/', 'qwen/', 'alibaba/', 'microsoft/',
+        'cohere/', 'moonshot/', 'stepfun/', 'minimax/', 'nvidia/', 'bytedance/'
+      ];
 
-      if (isNoteworthy && newEntries.length < 5) {
+      const keywords = [
+        'gemini', 'claude', 'haiku', 'sonnet', 'opus', 'deepseek', 'qwen', 'grok',
+        'kimi', 'llama', 'mistral', 'phi', 'gpt', 'o1', 'o3', 'step', 'muse',
+        'wonder', 'spark', 'command', 'flux', 'nemotron', 'nova', 'glm', 'yi', 'r1', 'v3'
+      ];
+
+      const isMajorLab = majorLabPrefixes.some(p => idLower.startsWith(p) || nameLower.startsWith(p.replace('/', ':')));
+      const hasKeyword = keywords.some(k => idLower.includes(k) || nameLower.includes(k));
+      const isRecentDrop = Boolean(orm.created && (Date.now() / 1000 - orm.created) < 86400 * 30);
+      const hasHighContextOrReasoning = (orm.context_length && orm.context_length >= 128000) || Boolean(orm.reasoning);
+
+      const isNoteworthy = isFree || isMajorLab || hasKeyword || (isRecentDrop && hasHighContextOrReasoning);
+
+      if (isNoteworthy && newEntries.length < 10) {
         const entry = convertOpenRouterToModelEntry(orm);
         newEntries.push(entry);
       }

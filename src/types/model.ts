@@ -108,10 +108,13 @@ export interface OpenRouterLiveModel {
   top_provider?: {
     is_moderated: boolean;
   };
+  reasoning?: any;
   architecture?: {
-    modality: string;
+    modality?: string;
+    input_modalities?: string[];
+    output_modalities?: string[];
     tokenizer?: string;
-    instruct_type?: string;
+    instruct_type?: string | null;
   };
 }
 
