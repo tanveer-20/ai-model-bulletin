@@ -124,7 +124,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.09999999999999999,
+      "inputPer1M": 0.1,
       "outputPer1M": 0.5,
       "isFreeTier": false,
       "freeTierDetails": "Pay per token via OpenRouter API"
@@ -203,7 +203,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.049999999999999996,
+      "inputPer1M": 0.05,
       "outputPer1M": 0.25,
       "isFreeTier": false,
       "freeTierDetails": "Pay per token via OpenRouter API"
@@ -360,7 +360,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.6799999999999999,
+      "inputPer1M": 0.68,
       "outputPer1M": 2.09,
       "isFreeTier": false,
       "freeTierDetails": "Pay per token via OpenRouter API"
@@ -1140,7 +1140,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.09999999999999999,
+      "inputPer1M": 0.1,
       "outputPer1M": 0.5,
       "isFreeTier": false,
       "freeTierDetails": "Pay per token via OpenRouter API"
@@ -1218,7 +1218,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.049999999999999996,
+      "inputPer1M": 0.05,
       "outputPer1M": 0.25,
       "isFreeTier": false,
       "freeTierDetails": "Pay per token via OpenRouter API"
@@ -1296,7 +1296,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.09999999999999999,
+      "inputPer1M": 0.1,
       "outputPer1M": 0.5,
       "isFreeTier": false,
       "freeTierDetails": "Pay per token via OpenRouter API"
@@ -1374,7 +1374,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.049999999999999996,
+      "inputPer1M": 0.05,
       "outputPer1M": 0.25,
       "isFreeTier": false,
       "freeTierDetails": "Pay per token via OpenRouter API"

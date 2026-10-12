@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Sparkles, DollarSign, CheckCircle2, Info } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
+import { formatPricingPair } from '../utils/formatters';
 
 interface CostCalculatorProps {
   models: ModelEntry[];
@@ -131,7 +132,7 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({ models }) => {
                       </div>
                     </td>
                     <td className="mono">
-                      ${model.pricing.inputPer1M.toFixed(2)} / ${model.pricing.outputPer1M.toFixed(2)}
+                      {formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}
                     </td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

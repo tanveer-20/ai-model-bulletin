@@ -2,6 +2,7 @@ import type { ModelEntry, OpenRouterLiveModel } from '../types/model';
 import { fetchLiveOpenRouterModels, fetchHuggingFaceTrending } from './liveFeeds';
 import { supabase } from '../supabaseClient';
 import liveCatalogData from '../data/liveSyncedCatalog.json';
+import { normalizeTokenPrice, cleanPriceNumber, formatTokenPrice } from '../utils/formatters';
 
 const SYNCED_MODELS_STORAGE_KEY = 'frontier_radar_synced_models_v3';
 const LAST_SYNC_TIME_KEY = 'frontier_radar_last_sync_timestamp_v3';
@@ -48,8 +49,8 @@ function detectCreatorInfo(modelId: string, modelName: string): { creator: strin
 // Convert OpenRouter live item into full ModelEntry format
 function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel, extBench?: any): ModelEntry {
   const { creator, color } = detectCreatorInfo(orm.id, orm.name);
-  const promptCost = parseFloat(orm.pricing?.prompt || '0') * 1000000;
-  const compCost = parseFloat(orm.pricing?.completion || '0') * 1000000;
+  const promptCost = normalizeTokenPrice(orm.pricing?.prompt);
+  const compCost = normalizeTokenPrice(orm.pricing?.completion);
   const isFree = promptCost === 0 && compCost === 0;
 
   const idLower = orm.id.toLowerCase();
@@ -105,7 +106,7 @@ function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel, extBench?: any)
     headline: orm.description || `Live model release dynamically tracked from OpenRouter global catalog.`,
     summaryPoints: [
       `Context Length: ${contextDisplay}`,
-      `Token Rate: $${promptCost.toFixed(2)} input / $${compCost.toFixed(2)} output per 1M tokens`,
+      `Token Rate: $${formatTokenPrice(promptCost)} input / $${formatTokenPrice(compCost)} output per 1M tokens`,
       isFree ? '100% Free API access on OpenRouter Free Tier' : 'Direct pay-per-token API endpoint'
     ],
     beatsPredecessor: {
@@ -114,13 +115,13 @@ function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel, extBench?: any)
         `Verified live context capacity of ${contextDisplay}`,
         `Enhanced throughput via OpenRouter global multi-provider load balancing`
       ],
-      benchmarkDelta: `Context: ${contextDisplay} | Cost: $${promptCost.toFixed(2)}/1M`
+      benchmarkDelta: `Context: ${contextDisplay} | Cost: $${formatTokenPrice(promptCost)}/1M`
     },
     competesWithFrontier: {
       stance: isFree 
         ? '100% Free alternative to closed commercial APIs for high-volume developer testing.'
-        : `Competitive pricing ($${promptCost.toFixed(2)}/1M) against frontier flagships.`,
-      vsAnthropic: `Provides high-throughput API routing at $${promptCost.toFixed(2)}/1M vs Claude 3.7 ($3.00/1M).`,
+        : `Competitive pricing ($${formatTokenPrice(promptCost)}/1M) against frontier flagships.`,
+      vsAnthropic: `Provides high-throughput API routing at $${formatTokenPrice(promptCost)}/1M vs Claude 3.7 ($3.00/1M).`,
       vsOpenAI: `Alternative to GPT-4o and o3-mini with transparent multi-provider failover.`,
       keyDifferentiator: `Live OpenRouter multi-provider routing with ${isFree ? '100% free credits' : 'zero markup wholesale pricing'}.`
     },
@@ -170,14 +171,33 @@ function convertOpenRouterToModelEntry(orm: OpenRouterLiveModel, extBench?: any)
 
 export function loadSavedSyncedModels(): ModelEntry[] {
   try {
+    let list: ModelEntry[] = [];
     if (typeof localStorage !== 'undefined') {
       const raw = localStorage.getItem(SYNCED_MODELS_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          list = parsed;
+        }
       }
     }
-    return (liveCatalogData as unknown as ModelEntry[]) || [];
+    if (list.length === 0) {
+      list = (liveCatalogData as unknown as ModelEntry[]) || [];
+    }
+    // Sanitize any floating point inaccuracies from cached storage
+    return list.map(m => {
+      if (m.pricing) {
+        return {
+          ...m,
+          pricing: {
+            ...m.pricing,
+            inputPer1M: cleanPriceNumber(m.pricing.inputPer1M),
+            outputPer1M: cleanPriceNumber(m.pricing.outputPer1M),
+          }
+        };
+      }
+      return m;
+    });
   } catch (err) {
     console.error('Error loading synced models from storage:', err);
     return (liveCatalogData as unknown as ModelEntry[]) || [];

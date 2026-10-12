@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Plus, Sparkles } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
+import { cleanPriceNumber } from '../utils/formatters';
 
 interface AddCustomModelModalProps {
   onClose: () => void;
@@ -86,8 +87,8 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
         license: isFreeTier ? 'Open Weights' : 'API License'
       },
       pricing: {
-        inputPer1M: parseFloat(inputPrice) || 0,
-        outputPer1M: parseFloat(outputPrice) || 0,
+        inputPer1M: cleanPriceNumber(parseFloat(inputPrice)),
+        outputPer1M: cleanPriceNumber(parseFloat(outputPrice)),
         isFreeTier,
         freeTierDetails: freeDetails
       },

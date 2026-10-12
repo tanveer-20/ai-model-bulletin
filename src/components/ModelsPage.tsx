@@ -19,6 +19,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
+import { formatTokenPrice, formatPricingPair } from '../utils/formatters';
 
 type CategoryFilter = 'all' | 'new-drops' | 'saved' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'azure';
 type SortOption = 'latest' | 'sweBench' | 'elo' | 'oldest' | 'price' | 'context';
@@ -510,8 +511,15 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                         color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'inherit',
                         fontSize: '0.8rem',
                       }}
+                      title={
+                        model.pricing.isFreeTier
+                          ? '100% Free Endpoint'
+                          : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
+                      }
                     >
-                      {model.pricing.isFreeTier ? 'Free' : `$${model.pricing.inputPer1M}/$${model.pricing.outputPer1M}`}
+                      {model.pricing.isFreeTier
+                        ? 'Free'
+                        : formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, '/')}
                     </span>
                   </div>
                 </div>
@@ -677,8 +685,15 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                           color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'var(--text-secondary)',
                           fontWeight: model.pricing.isFreeTier ? 700 : 500,
                         }}
+                        title={
+                          model.pricing.isFreeTier
+                            ? '100% Free Endpoint'
+                            : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
+                        }
                       >
-                        {model.pricing.isFreeTier ? 'Free Tier' : `$${model.pricing.inputPer1M} / $${model.pricing.outputPer1M}`}
+                        {model.pricing.isFreeTier
+                          ? 'Free Tier'
+                          : formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}
                       </span>
                     </td>
 

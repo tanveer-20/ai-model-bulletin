@@ -13,6 +13,7 @@ import {
   ChevronUp 
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
+import { formatTokenPrice, formatPricingPair } from '../utils/formatters';
 
 interface ModelCardProps {
   model: ModelEntry;
@@ -165,9 +166,12 @@ export const ModelCard: React.FC<ModelCardProps> = ({
               <span>Free Tier / Local</span>
             </span>
           ) : (
-            <span className="pricing-badge">
+            <span
+              className="pricing-badge"
+              title={`$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`}
+            >
               <Cpu size={12} />
-              <span>${model.pricing.inputPer1M} / ${model.pricing.outputPer1M}</span>
+              <span>{formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}</span>
             </span>
           )}
         </div>

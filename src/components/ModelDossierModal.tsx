@@ -14,6 +14,7 @@ import {
   Link as LinkIcon 
 } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
+import { formatPricingPair } from '../utils/formatters';
 
 interface ModelDossierModalProps {
   model: ModelEntry | null;
@@ -275,7 +276,7 @@ export const ModelDossierModal: React.FC<ModelDossierModalProps> = ({
                   </tr>
                   <tr>
                     <td>Pricing (1M In/Out)</td>
-                    <td>${model.pricing.inputPer1M} / ${model.pricing.outputPer1M}</td>
+                    <td>{formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}</td>
                   </tr>
                   <tr>
                     <td>Free Access</td>

@@ -39,10 +39,22 @@ function detectCreatorInfo(modelId, modelName) {
   return { creator: 'Open Community', color: '#6366F1' };
 }
 
+function cleanPriceNumber(val) {
+  if (val == null || isNaN(val)) return 0;
+  return Math.round((val + Number.EPSILON) * 10000) / 10000;
+}
+
+function normalizeTokenPrice(rawCostPerToken) {
+  if (!rawCostPerToken) return 0;
+  const num = typeof rawCostPerToken === 'string' ? parseFloat(rawCostPerToken) : rawCostPerToken;
+  if (isNaN(num) || num <= 0) return 0;
+  return cleanPriceNumber(num * 1000000);
+}
+
 function convertModel(orm) {
   const { creator, color } = detectCreatorInfo(orm.id, orm.name);
-  const promptCost = parseFloat(orm.pricing?.prompt || '0') * 1000000;
-  const compCost = parseFloat(orm.pricing?.completion || '0') * 1000000;
+  const promptCost = normalizeTokenPrice(orm.pricing?.prompt);
+  const compCost = normalizeTokenPrice(orm.pricing?.completion);
   const isFree = promptCost === 0 && compCost === 0;
 
   const idLower = orm.id.toLowerCase();

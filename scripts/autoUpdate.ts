@@ -27,10 +27,22 @@ function detectCreatorInfo(modelId: string, modelName: string): { creator: strin
   return { creator: 'Open Community', color: '#6366F1' };
 }
 
+function cleanPriceNumber(val: any): number {
+  if (val == null || isNaN(val)) return 0;
+  return Math.round((Number(val) + Number.EPSILON) * 10000) / 10000;
+}
+
+function normalizeTokenPrice(rawCostPerToken: any): number {
+  if (!rawCostPerToken) return 0;
+  const num = typeof rawCostPerToken === 'string' ? parseFloat(rawCostPerToken) : Number(rawCostPerToken);
+  if (isNaN(num) || num <= 0) return 0;
+  return cleanPriceNumber(num * 1000000);
+}
+
 function convertOpenRouterToModelEntry(orm: any): any {
   const { creator, color } = detectCreatorInfo(orm.id, orm.name);
-  const promptCost = parseFloat(orm.pricing.prompt || '0') * 1000000;
-  const compCost = parseFloat(orm.pricing.completion || '0') * 1000000;
+  const promptCost = normalizeTokenPrice(orm.pricing?.prompt);
+  const compCost = normalizeTokenPrice(orm.pricing?.completion);
   const isFree = promptCost === 0 && compCost === 0;
 
   const isReasoning = orm.id.toLowerCase().includes('r1') || orm.id.toLowerCase().includes('o1') || orm.id.toLowerCase().includes('o3') || orm.id.toLowerCase().includes('thinking') || orm.id.toLowerCase().includes('reason');

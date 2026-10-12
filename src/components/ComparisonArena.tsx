@@ -6,6 +6,7 @@ import {
   Layers 
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
+import { formatPricingPair } from '../utils/formatters';
 
 interface ComparisonArenaProps {
   allModels: ModelEntry[];
@@ -224,7 +225,7 @@ export const ComparisonArena: React.FC<ComparisonArenaProps> = ({
                     </tr>
                     <tr>
                       <td>1M Tokens (In/Out)</td>
-                      <td>${model.pricing.inputPer1M.toFixed(2)} / ${model.pricing.outputPer1M.toFixed(2)}</td>
+                      <td>{formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}</td>
                     </tr>
                     <tr>
                       <td>Free / Local Access</td>
