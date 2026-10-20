@@ -1,5 +1,5 @@
 import type { ModelEntry } from '../types/model';
-import { fetchLiveOpenRouterModels, fetchHuggingFaceTrending } from './liveFeeds';
+import { fetchOpenRouterModels } from '../domain/ingest/fetch';
 import { supabase } from '../supabaseClient';
 import liveCatalogData from '../data/liveSyncedCatalog.json';
 import { cleanPriceNumber } from '../utils/formatters';
@@ -76,9 +76,11 @@ export async function runDailySync(
   const now = new Date();
 
   try {
-    const [openRouterModels, _hfTrending, { data: extBenchmarks }] = await Promise.all([
-      fetchLiveOpenRouterModels(),
-      fetchHuggingFaceTrending(),
+    // The raw fetch, not the offline sample: a fallback must never be written
+    // into the catalogue as though it were a reading. If the source is
+    // unreachable the cached catalogue is kept.
+    const [openRouterModels, { data: extBenchmarks }] = await Promise.all([
+      fetchOpenRouterModels(),
       Promise.resolve(supabase.from('external_benchmarks').select('*')).catch(() => ({ data: null })),
     ]);
 

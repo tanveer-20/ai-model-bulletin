@@ -39,15 +39,19 @@ export const ExportImportModal: React.FC<ExportImportModalProps> = ({
     const reader = new FileReader();
     reader.onload = (event) => {
       const content = event.target?.result as string;
-      const parsed = importUserDataJSON(content);
-      if (parsed) {
-        onImportSuccess(parsed);
-        setImportStatus('Backup restored successfully!');
+      const result = importUserDataJSON(content);
+      if (result.data) {
+        onImportSuccess(result.data);
+        setImportStatus(
+          result.rejectedModels > 0
+            ? `Backup restored — ${result.rejectedModels} unusable model${result.rejectedModels === 1 ? '' : 's'} skipped.`
+            : 'Backup restored successfully!'
+        );
         setTimeout(() => {
           onClose();
         }, 1200);
       } else {
-        setImportStatus('Invalid JSON backup file format.');
+        setImportStatus(result.reason ?? 'The backup could not be read.');
       }
     };
     reader.readAsText(file);

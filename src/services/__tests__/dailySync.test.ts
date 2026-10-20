@@ -14,9 +14,8 @@ const openRouterModel = (id: string, name: string, created = 1790000000): OpenRo
   architecture: { modality: 'text->text', instruct_type: 'Transformer' },
 });
 
-vi.mock('../liveFeeds', () => ({
-  fetchLiveOpenRouterModels: vi.fn(),
-  fetchHuggingFaceTrending: vi.fn().mockResolvedValue([]),
+vi.mock('../../domain/ingest/fetch', () => ({
+  fetchOpenRouterModels: vi.fn(),
 }));
 
 vi.mock('../../supabaseClient', () => ({
@@ -27,11 +26,11 @@ vi.mock('../../supabaseClient', () => ({
   },
 }));
 
-import { fetchLiveOpenRouterModels } from '../liveFeeds';
+import { fetchOpenRouterModels } from '../../domain/ingest/fetch';
 import { runDailySync } from '../dailySync';
 import { makeSyncedModel } from '../../test/factories';
 
-const mockedFetch = vi.mocked(fetchLiveOpenRouterModels);
+const mockedFetch = vi.mocked(fetchOpenRouterModels);
 
 describe('runDailySync', () => {
   beforeEach(() => {

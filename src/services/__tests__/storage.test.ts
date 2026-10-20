@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   exportUserDataJSON,
@@ -9,7 +9,7 @@ import {
 import type { UserPersonalData } from '../../types/model';
 import { makeModel } from '../../test/factories';
 
-const STORAGE_KEY = 'frontier_radar_user_data_v2';
+const STORAGE_KEY = 'frontier_radar_user_data_v3';
 
 const sampleModel = makeModel;
 
@@ -101,7 +101,7 @@ describe('exportUserDataJSON', () => {
 
     const parsed = JSON.parse(exportUserDataJSON(data, [sampleModel('c1')]));
 
-    expect(parsed.version).toBe('1.0');
+    expect(parsed.version).toBe('2.0');
     expect(parsed.userData.bookmarks).toEqual(['a']);
     expect(parsed.meta.totalBookmarked).toBe(1);
     expect(parsed.meta.totalNotes).toBe(1);
@@ -119,24 +119,81 @@ describe('importUserDataJSON', () => {
       customModels: [],
     };
 
-    const parsed = importUserDataJSON(exportUserDataJSON(original, []));
+    const result = importUserDataJSON(exportUserDataJSON(original, []));
 
-    expect(parsed?.bookmarks).toEqual(['a']);
-    expect(parsed?.notes.a.note).toBe('n');
+    expect(result.data?.bookmarks).toEqual(['a']);
+    expect(result.data?.notes.a.note).toBe('n');
+    expect(result.rejectedModels).toBe(0);
   });
 
-  it('returns null for malformed JSON', () => {
-    expect(importUserDataJSON('{not json')).toBeNull();
+  it('reports malformed JSON instead of throwing', () => {
+    const result = importUserDataJSON('{not json');
+
+    expect(result.data).toBeNull();
+    expect(result.reason).toBeTruthy();
   });
 
-  it('returns null when the payload has no userData key', () => {
-    expect(importUserDataJSON('{"version":"1.0"}')).toBeNull();
+  it('reports a file that is not a backup', () => {
+    const result = importUserDataJSON('{"version":"1.0"}');
+
+    expect(result.data).toBeNull();
+    expect(result.reason).toBeTruthy();
   });
 
   it('substitutes empty collections when individual fields are missing', () => {
-    const parsed = importUserDataJSON('{"userData":{"notes":{"a":{"note":"n"}}}}');
+    const result = importUserDataJSON('{"userData":{"notes":{"a":{"note":"n"}}}}');
 
-    expect(parsed?.bookmarks).toEqual([]);
-    expect(parsed?.customModels).toEqual([]);
+    expect(result.data?.bookmarks).toEqual([]);
+    expect(result.data?.customModels).toEqual([]);
+  });
+
+  it('drops a model that the interface could not render', () => {
+    const broken = { id: 'broken', name: 'Broken' };
+    const result = importUserDataJSON(
+      JSON.stringify({
+        userData: {
+          bookmarks: [],
+          notes: {},
+          customModels: [broken, { ...makeModel('good') }],
+        },
+      })
+    );
+
+    expect(result.data?.customModels.map((m) => m.id)).toEqual(['good']);
+    expect(result.rejectedModels).toBe(1);
+  });
+
+  it('drops a model whose pricing is missing', () => {
+    const model = makeModel('no-pricing');
+    delete (model as { pricing?: unknown }).pricing;
+
+    const result = importUserDataJSON(
+      JSON.stringify({ userData: { bookmarks: [], notes: {}, customModels: [model] } })
+    );
+
+    expect(result.data?.customModels).toEqual([]);
+    expect(result.rejectedModels).toBe(1);
+  });
+});
+
+describe('storage versioning', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('migrates data written by the previous version rather than discarding it', () => {
+    const legacy = {
+      bookmarks: ['legacy-model'],
+      notes: { 'legacy-model': { note: 'kept', updatedAt: '2026-01-01T00:00:00.000Z' } },
+      customModels: [],
+    };
+    localStorage.setItem('frontier_radar_user_data_v2', JSON.stringify(legacy));
+
+    const data = loadUserData();
+
+    expect(data.bookmarks).toEqual(['legacy-model']);
+    expect(data.notes['legacy-model'].note).toBe('kept');
+    expect(localStorage.getItem('frontier_radar_user_data_v2')).toBeNull();
+    expect(localStorage.getItem('frontier_radar_user_data_v3')).not.toBeNull();
   });
 });

@@ -1,20 +1,26 @@
 import { useState, useEffect } from 'react';
-import { 
-  RefreshCw, 
-  ExternalLink, 
-  Rss, 
-  Flame, 
-  MessageSquare, 
-  ArrowUpRight, 
-  Globe 
+import {
+  RefreshCw,
+  ExternalLink,
+  Rss,
+  Flame,
+  MessageSquare,
+  ArrowUpRight,
+  Globe,
+  AlertTriangle
 } from 'lucide-react';
 import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
-import { fetchLiveAINews, fetchLiveOpenRouterModels, fetchHuggingFaceTrending } from '../services/liveFeeds';
+import { fetchLiveAINews, fetchLiveOpenRouterModels, fetchHuggingFaceTrending, type Freshness } from '../services/liveFeeds';
 
 export const LiveWireFeed: React.FC = () => {
   const [news, setNews] = useState<LiveNewsStory[]>([]);
   const [openRouterModels, setOpenRouterModels] = useState<OpenRouterLiveModel[]>([]);
   const [hfTrending, setHfTrending] = useState<{ id: string; downloads: number; likes: number }[]>([]);
+  const [freshness, setFreshness] = useState<Record<'news' | 'openrouter' | 'huggingface', Freshness>>({
+    news: 'live',
+    openrouter: 'live',
+    huggingface: 'live',
+  });
   const [loading, setLoading] = useState<boolean>(true);
   const [activeFeedTab, setActiveFeedTab] = useState<'news' | 'openrouter' | 'huggingface'>('news');
   const [filterTag, setFilterTag] = useState<string>('all');
@@ -22,20 +28,23 @@ export const LiveWireFeed: React.FC = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [newsData, openRouterData, hfData] = await Promise.allSettled([
+      const [newsResult, openRouterResult, hfResult] = await Promise.allSettled([
         fetchLiveAINews(),
         fetchLiveOpenRouterModels(),
-        fetchHuggingFaceTrending()
+        fetchHuggingFaceTrending(),
       ]);
 
-      if (newsData.status === 'fulfilled') {
-        setNews(newsData.value);
+      if (newsResult.status === 'fulfilled') {
+        setNews(newsResult.value.data);
+        setFreshness((prev) => ({ ...prev, news: newsResult.value.freshness }));
       }
-      if (openRouterData.status === 'fulfilled') {
-        setOpenRouterModels(openRouterData.value);
+      if (openRouterResult.status === 'fulfilled') {
+        setOpenRouterModels(openRouterResult.value.data);
+        setFreshness((prev) => ({ ...prev, openrouter: openRouterResult.value.freshness }));
       }
-      if (hfData.status === 'fulfilled') {
-        setHfTrending(hfData.value);
+      if (hfResult.status === 'fulfilled') {
+        setHfTrending(hfResult.value.data);
+        setFreshness((prev) => ({ ...prev, huggingface: hfResult.value.freshness }));
       }
     } finally {
       setLoading(false);
@@ -50,6 +59,13 @@ export const LiveWireFeed: React.FC = () => {
     if (filterTag === 'all') return true;
     return item.tag.toLowerCase() === filterTag.toLowerCase();
   });
+
+  const activeFreshness =
+    activeFeedTab === 'news'
+      ? freshness.news
+      : activeFeedTab === 'openrouter'
+        ? freshness.openrouter
+        : freshness.huggingface;
 
   return (
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -97,6 +113,23 @@ export const LiveWireFeed: React.FC = () => {
       {/* Main Tab 1: AI News Wire */}
       {activeFeedTab === 'news' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {activeFreshness === 'sample' && (
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0.6rem 0.85rem',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--accent-amber-subtle)',
+              border: '1px solid rgba(245, 158, 11, 0.25)',
+              color: 'var(--text-primary)',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+            }}>
+              <AlertTriangle size={14} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
+              <span>Sample stories — the live feed could not be reached, so these are illustrative rather than current.</span>
+            </div>
+          )}
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
             {['all', 'Model Drop', 'Open Source', 'Benchmark', 'Research', 'Ecosystem'].map((tag) => (
               <button

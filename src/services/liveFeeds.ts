@@ -1,4 +1,38 @@
 import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
+import { fetchOpenRouterModels } from '../domain/ingest/fetch';
+
+/**
+ * How fresh a reading is.
+ *
+ * `live`   — read from the source just now.
+ * `sample` — the source could not be reached, so this is offline material.
+ *
+ * The distinction used to be invisible: a hard-coded list of stories was
+ * rendered in exactly the same way as a live feed, and readers had no way to
+ * tell them apart.
+ */
+export type Freshness = 'live' | 'sample';
+
+export interface LiveResult<T> {
+  data: T;
+  freshness: Freshness;
+  fetchedAt: string;
+  /** Why the source could not be read, when it could not. */
+  error?: string;
+}
+
+function live<T>(data: T): LiveResult<T> {
+  return { data, freshness: 'live', fetchedAt: new Date().toISOString() };
+}
+
+function sample<T>(data: T, error: unknown): LiveResult<T> {
+  return {
+    data,
+    freshness: 'sample',
+    fetchedAt: new Date().toISOString(),
+    error: error instanceof Error ? error.message : String(error),
+  };
+}
 
 const FALLBACK_NEWS: LiveNewsStory[] = [
   {
@@ -113,7 +147,7 @@ const FALLBACK_NEWS: LiveNewsStory[] = [
   }
 ];
 
-export async function fetchLiveAINews(): Promise<LiveNewsStory[]> {
+export async function fetchLiveAINews(): Promise<LiveResult<LiveNewsStory[]>> {
   try {
     const res = await fetch(
       'https://hn.algolia.com/api/v1/search_by_date?tags=story&query=LLM+OR+Gemini+OR+Claude+OR+DeepSeek+OR+OpenAI+OR+Qwen+OR+Grok+OR+GPT+OR+Kimi&hitsPerPage=20',
@@ -121,7 +155,7 @@ export async function fetchLiveAINews(): Promise<LiveNewsStory[]> {
     );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    
+
     if (data.hits && data.hits.length > 0) {
       const items: LiveNewsStory[] = data.hits.map((hit: {
         objectID: string;
@@ -171,12 +205,13 @@ export async function fetchLiveAINews(): Promise<LiveNewsStory[]> {
           tag
         };
       });
-      return items;
+      return live(items);
     }
-    return FALLBACK_NEWS;
+
+    return sample(FALLBACK_NEWS, new Error('The feed returned no stories.'));
   } catch (err) {
     console.warn('Live news fetch fallback:', err);
-    return FALLBACK_NEWS;
+    return sample(FALLBACK_NEWS, err);
   }
 }
 
@@ -256,30 +291,35 @@ const FALLBACK_OPENROUTER_MODELS: OpenRouterLiveModel[] = [
   }
 ];
 
-export async function fetchLiveOpenRouterModels(): Promise<OpenRouterLiveModel[]> {
+/**
+ * The live model catalogue.
+ *
+ * The offline sample is returned *labelled as a sample*, so the interface can
+ * say so. The catalogue sync itself uses the raw fetch, because a fallback
+ * must never be written into the catalogue as though it were a reading.
+ */
+export async function fetchLiveOpenRouterModels(): Promise<LiveResult<OpenRouterLiveModel[]>> {
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/models', {
-      signal: AbortSignal.timeout(10000)
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    return json.data && json.data.length > 0 ? json.data : FALLBACK_OPENROUTER_MODELS;
+    const models = await fetchOpenRouterModels();
+    return live(models as unknown as OpenRouterLiveModel[]);
   } catch (err) {
-    console.warn('OpenRouter fetch fallback activated:', err);
-    return FALLBACK_OPENROUTER_MODELS;
+    console.warn('OpenRouter fetch fallback:', err);
+    return sample(FALLBACK_OPENROUTER_MODELS, err);
   }
 }
 
-export async function fetchHuggingFaceTrending(): Promise<{ id: string; downloads: number; likes: number; lastModified: string }[]> {
+export async function fetchHuggingFaceTrending(): Promise<
+  LiveResult<{ id: string; downloads: number; likes: number; lastModified: string }[]>
+> {
   try {
     const res = await fetch('https://huggingface.co/api/models?sort=downloads&direction=-1&limit=15', {
       signal: AbortSignal.timeout(6000)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    return data || [];
+    return live(data || []);
   } catch (err) {
     console.warn('Hugging Face trending fetch fallback:', err);
-    return [];
+    return sample([], err);
   }
 }

@@ -1,6 +1,7 @@
-import type { UserPersonalData, ModelEntry } from '../types/model';
+﻿import type { UserPersonalData, ModelEntry } from '../types/model';
 
-const STORAGE_KEY = 'frontier_radar_user_data_v2';
+const STORAGE_KEY = 'frontier_radar_user_data_v3';
+const LEGACY_STORAGE_KEY = 'frontier_radar_user_data_v2';
 const OLD_STORAGE_KEY = 'frontier_radar_user_data_v1';
 
 const DEFAULT_DATA: UserPersonalData = {
@@ -28,27 +29,106 @@ const DEFAULT_DATA: UserPersonalData = {
   customModels: []
 };
 
+/**
+ * Is this shaped like a model the interface can render?
+ *
+ * A backup file is user-supplied and may come from an older version of the
+ * app. A single malformed entry used to be enough to break every screen that
+ * reads `pricing` or `benchmarks`, so entries are checked before they are
+ * accepted.
+ */
+export function isUsableModel(value: unknown): value is ModelEntry {
+  if (!value || typeof value !== 'object') return false;
+
+  const model = value as Partial<ModelEntry>;
+  if (typeof model.id !== 'string' || !model.id) return false;
+  if (typeof model.name !== 'string') return false;
+
+  const pricing = model.pricing as Partial<ModelEntry['pricing']> | undefined;
+  if (!pricing || typeof pricing.inputPer1M !== 'number' || typeof pricing.outputPer1M !== 'number') {
+    return false;
+  }
+
+  const specs = model.specs as Partial<ModelEntry['specs']> | undefined;
+  if (!specs || typeof specs.contextWindowTokens !== 'number') return false;
+
+  return true;
+}
+
+function sanitizeUserData(
+  value: unknown,
+  { fallbackToDefaults }: { fallbackToDefaults: boolean }
+): UserPersonalData | null {
+  if (!value || typeof value !== 'object') return null;
+
+  const raw = value as Partial<UserPersonalData>;
+
+  const bookmarks = Array.isArray(raw.bookmarks)
+    ? raw.bookmarks.filter((id): id is string => typeof id === 'string')
+    : fallbackToDefaults
+      ? DEFAULT_DATA.bookmarks
+      : [];
+
+  const notes: UserPersonalData['notes'] = {};
+  if (raw.notes && typeof raw.notes === 'object') {
+    for (const [modelId, note] of Object.entries(raw.notes)) {
+      if (!note || typeof note !== 'object') continue;
+      const candidate = note as { note?: unknown; rating?: unknown; customTags?: unknown; updatedAt?: unknown };
+      notes[modelId] = {
+        note: typeof candidate.note === 'string' ? candidate.note : '',
+        rating: typeof candidate.rating === 'number' ? candidate.rating : undefined,
+        customTags: Array.isArray(candidate.customTags)
+          ? candidate.customTags.filter((tag): tag is string => typeof tag === 'string')
+          : undefined,
+        updatedAt: typeof candidate.updatedAt === 'string' ? candidate.updatedAt : new Date().toISOString(),
+      };
+    }
+  }
+
+  const customModels = Array.isArray(raw.customModels)
+    ? raw.customModels.filter(isUsableModel)
+    : [];
+
+  return { bookmarks, notes, customModels };
+}
+
+/**
+ * Read the stored data, migrating it forward if it is on an older version.
+ *
+ * The v2 payload holds real user data, so it is *migrated*, not discarded.
+ */
 export function loadUserData(): UserPersonalData {
   try {
-    // Clear old version cache
+    // Purge caches that are not user data.
     if (localStorage.getItem(OLD_STORAGE_KEY)) {
       localStorage.removeItem(OLD_STORAGE_KEY);
     }
-    // Also clear stale synced model cache from old version
     if (localStorage.getItem('frontier_radar_synced_models_v1')) {
       localStorage.removeItem('frontier_radar_synced_models_v1');
     }
     if (localStorage.getItem('frontier_radar_synced_models_v2')) {
       localStorage.removeItem('frontier_radar_synced_models_v2');
     }
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_DATA;
-    const parsed = JSON.parse(raw);
-    return {
-      bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : DEFAULT_DATA.bookmarks,
-      notes: parsed.notes || DEFAULT_DATA.notes,
-      customModels: Array.isArray(parsed.customModels) ? parsed.customModels : []
-    };
+
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current) {
+      const parsed = sanitizeUserData(JSON.parse(current), { fallbackToDefaults: true });
+      return parsed ?? DEFAULT_DATA;
+    }
+
+    // Migrate from v2 if there is data there.
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy) {
+      const parsed = sanitizeUserData(JSON.parse(legacy), { fallbackToDefaults: true });
+      if (parsed) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        return parsed;
+      }
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    }
+
+    return DEFAULT_DATA;
   } catch (err) {
     console.error('Error loading user data from localStorage:', err);
     return DEFAULT_DATA;
@@ -66,7 +146,7 @@ export function saveUserData(data: UserPersonalData): void {
 export function exportUserDataJSON(data: UserPersonalData, allModels: ModelEntry[]): string {
   const exportPayload = {
     exportDate: new Date().toISOString(),
-    version: '1.0',
+    version: '2.0',
     userData: data,
     allCustomModels: data.customModels,
     meta: {
@@ -79,19 +159,43 @@ export function exportUserDataJSON(data: UserPersonalData, allModels: ModelEntry
   return JSON.stringify(exportPayload, null, 2);
 }
 
-export function importUserDataJSON(jsonStr: string): UserPersonalData | null {
+export interface ImportResult {
+  data: UserPersonalData | null;
+  /** Models that were present but could not be used. */
+  rejectedModels: number;
+  reason?: string;
+}
+
+/**
+ * Import a backup.
+ *
+ * Malformed models are dropped rather than imported, so a partially corrupt
+ * file cannot break the application. The count of what was dropped is
+ * returned so the interface can say so.
+ */
+export function importUserDataJSON(jsonStr: string): ImportResult {
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(jsonStr);
-    if (parsed.userData) {
-      return {
-        bookmarks: Array.isArray(parsed.userData.bookmarks) ? parsed.userData.bookmarks : [],
-        notes: parsed.userData.notes || {},
-        customModels: Array.isArray(parsed.userData.customModels) ? parsed.userData.customModels : []
-      };
-    }
-    return null;
+    parsed = JSON.parse(jsonStr);
   } catch (err) {
     console.error('Failed to import JSON data:', err);
-    return null;
+    return { data: null, rejectedModels: 0, reason: 'The file is not valid JSON.' };
   }
+
+  if (!parsed || typeof parsed !== 'object' || !('userData' in parsed)) {
+    return { data: null, rejectedModels: 0, reason: 'The file is not a FrontierRadar backup.' };
+  }
+
+  const userData = (parsed as { userData: unknown }).userData;
+  const sanitized = sanitizeUserData(userData, { fallbackToDefaults: false });
+  if (!sanitized) {
+    return { data: null, rejectedModels: 0, reason: 'The file does not contain any user data.' };
+  }
+
+  const rawModels = (userData as { customModels?: unknown }).customModels;
+  const rejectedModels = Array.isArray(rawModels)
+    ? rawModels.filter((model) => !isUsableModel(model)).length
+    : 0;
+
+  return { data: sanitized, rejectedModels };
 }
