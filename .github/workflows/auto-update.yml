@@ -16,19 +16,26 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci --no-audit --fund=false
+
+      - name: Verify the build before writing to the database
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run build
 
       - name: Sync Seed Models
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: npx tsx scripts/uploadModels.ts
+        run: npx --no-install tsx scripts/uploadModels.ts
 
       - name: Run Auto-Update Script
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }} # Needed for AI to research models
-        run: npx tsx scripts/autoUpdate.ts
+        run: npx --no-install tsx scripts/autoUpdate.ts

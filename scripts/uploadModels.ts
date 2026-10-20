@@ -1,7 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import * as dotenv from 'dotenv';
 import { INITIAL_MODELS } from '../src/data/modelsData.js'; // Ensure correct import
-import ws from 'ws';
 
 dotenv.config({ path: '.env.local' });
 
@@ -16,8 +15,7 @@ if (!supabaseServiceKey) {
 }
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { persistSession: false },
-  realtime: { transport: ws }
+  auth: { persistSession: false }
 });
 
 async function uploadData() {

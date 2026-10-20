@@ -580,7 +580,10 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                 color: 'var(--text-muted)', background: 'none', border: 'none',
                 cursor: 'pointer', fontSize: '0.8rem', fontWeight: 500, padding: '0.25rem 0',
                 marginLeft: 'auto',
-              }}>
+              }}
+                aria-label="Share article"
+                title="Share article"
+              >
                 <Share2 size={15} />
               </button>
             </div>

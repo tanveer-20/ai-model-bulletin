@@ -133,7 +133,7 @@ async function runAutoUpdate() {
   console.log("Checking OpenRouter for new releases...");
   const res = await fetch('https://openrouter.ai/api/v1/models');
   if (!res.ok) throw new Error(`Failed to fetch openrouter: ${res.statusText}`);
-  const json = await res.json();
+  const json = (await res.json()) as { data?: any[] };
   const openRouterModels = json.data || [];
   
   console.log(`Fetched ${openRouterModels.length} models from OpenRouter.`);

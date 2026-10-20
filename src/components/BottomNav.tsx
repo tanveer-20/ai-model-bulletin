@@ -24,12 +24,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activePage, onNavigate, co
           key={tab.id}
           className={`bottom-nav-item ${activePage === tab.id ? 'active' : ''}`}
           onClick={() => onNavigate(tab.id)}
-          aria-label={tab.label}
         >
           <span className="bottom-nav-icon">
             {tab.icon}
             {tab.id === 'compare' && compareCount > 0 && (
-              <span className="bottom-nav-badge">{compareCount}</span>
+              <span className="bottom-nav-badge" aria-hidden="true">
+                {compareCount}
+              </span>
             )}
           </span>
           <span className="bottom-nav-label">{tab.label}</span>

@@ -5,6 +5,7 @@ import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
 import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services/dailySync';
 import { INITIAL_MODELS } from './data/modelsData';
+import { composeCatalog } from './domain/catalog/compose';
 import { BottomNav } from './components/BottomNav';
 import { ModelsPage } from './components/ModelsPage';
 import { KnowledgeFeed } from './components/KnowledgeFeed';
@@ -97,22 +98,18 @@ export function App() {
     fetchDbModels();
   }, []);
 
-  // Combine models
-  const allModels = useMemo<ModelEntry[]>(() => {
-    const custom = userData.customModels || [];
-    const map = new Map<string, ModelEntry>();
-    custom.forEach((m) => map.set(m.id, m));
-    dbModels.forEach((m) => map.set(m.id, m));
-    if (dbModels.length === 0) {
-      INITIAL_MODELS.forEach((m) => {
-        if (!map.has(m.id)) map.set(m.id, m);
-      });
-    }
-    syncedModels.forEach((m) => {
-      if (!map.has(m.id)) map.set(m.id, m);
-    });
-    return Array.from(map.values());
-  }, [userData.customModels, dbModels, syncedModels]);
+  // Combine models. Precedence rules live in src/domain/catalog/compose.ts so
+  // they can be pinned by tests (src/domain/catalog/__tests__/compose.test.ts).
+  const allModels = useMemo<ModelEntry[]>(
+    () =>
+      composeCatalog({
+        custom: userData.customModels || [],
+        remote: dbModels,
+        bundled: INITIAL_MODELS,
+        synced: syncedModels,
+      }),
+    [userData.customModels, dbModels, syncedModels]
+  );
 
   // Auto-Sync Preferences
   const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(() => {

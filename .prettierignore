@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+public
+package-lock.json
+src/data/liveSyncedCatalog.json
+src/data/feedPosts.ts
+docs
+.agents
+.github/skills
+.venv
+test-results
+playwright-report

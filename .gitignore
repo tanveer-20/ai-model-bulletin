@@ -40,3 +40,12 @@ skills-lock.json
 .github/hooks/
 .github/skills/
 
+# Test artefacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+# Playwright visual baselines are platform-specific (they carry a -win32 /
+# -linux suffix), so they are regenerated locally instead of being shared.
+tests/e2e/**/*-snapshots/
+

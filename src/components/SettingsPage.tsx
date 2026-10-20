@@ -143,6 +143,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <button
               className="action-icon-btn"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
@@ -168,6 +170,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   type="checkbox"
                   checked={autoSyncEnabled}
                   onChange={(e) => setAutoSyncEnabled(e.target.checked)}
+                  aria-label="Background auto-sync"
                 />
                 <span className="toggle-slider" />
               </label>
@@ -185,6 +188,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 className="select-control"
                 value={autoSyncInterval}
                 onChange={(e) => setAutoSyncInterval(Number(e.target.value))}
+                aria-label="Sync cadence"
                 style={{ padding: '6px 12px', fontSize: '0.8rem' }}
               >
                 <option value={5}>Every 5 minutes (Real-time)</option>
