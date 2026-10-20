@@ -1,5 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 
+/** The subset of the OpenRouter model payload this script consumes. */
+interface OpenRouterModel {
+  id: string;
+  name?: string;
+  created?: number;
+  description?: string;
+  context_length?: number;
+  pricing?: { prompt?: string | number; completion?: string | number };
+  architecture?: { modality?: string; instruct_type?: string | null };
+  reasoning?: unknown;
+}
+
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -39,8 +51,8 @@ function normalizeTokenPrice(rawCostPerToken: any): number {
   return cleanPriceNumber(num * 1000000);
 }
 
-function convertOpenRouterToModelEntry(orm: any): any {
-  const { creator, color } = detectCreatorInfo(orm.id, orm.name);
+function convertOpenRouterToModelEntry(orm: OpenRouterModel): Record<string, unknown> {
+  const { creator, color } = detectCreatorInfo(orm.id, orm.name ?? orm.id);
   const promptCost = normalizeTokenPrice(orm.pricing?.prompt);
   const compCost = normalizeTokenPrice(orm.pricing?.completion);
   const isFree = promptCost === 0 && compCost === 0;
@@ -133,7 +145,7 @@ async function runAutoUpdate() {
   console.log("Checking OpenRouter for new releases...");
   const res = await fetch('https://openrouter.ai/api/v1/models');
   if (!res.ok) throw new Error(`Failed to fetch openrouter: ${res.statusText}`);
-  const json = (await res.json()) as { data?: any[] };
+  const json = (await res.json()) as { data?: OpenRouterModel[] };
   const openRouterModels = json.data || [];
   
   console.log(`Fetched ${openRouterModels.length} models from OpenRouter.`);

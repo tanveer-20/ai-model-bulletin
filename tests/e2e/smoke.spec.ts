@@ -1,12 +1,4 @@
-import { blockExternalOrigins, enterApp, expect, isExpectedNoise, test } from './fixtures';
-
-const ROUTES = [
-  { name: 'models', heading: 'Frontier Radar', nav: 'Models' },
-  { name: 'feed', heading: 'Feed', nav: 'Feed' },
-  { name: 'compare', heading: 'Model Showdown', nav: 'Compare' },
-  { name: 'live', heading: 'Live Wire', nav: 'Live' },
-  { name: 'settings', heading: 'Settings', nav: 'Settings' },
-];
+import { blockExternalOrigins, enterApp, expect, isExpectedNoise, ROUTES, test } from './fixtures';
 
 test.describe('smoke', () => {
   test('shows the guest entry screen on a cold visit', async ({ page }) => {
@@ -29,7 +21,7 @@ test.describe('smoke', () => {
 
     for (const route of ROUTES.slice(1)) {
       await page.getByRole('navigation').getByRole('button', { name: route.nav, exact: true }).click();
-      await expect(page.getByRole('heading', { name: route.heading })).toBeVisible();
+      await expect(page.getByRole('heading', { name: route.heading }).first()).toBeVisible();
     }
 
     const unexpected = consoleErrors.filter((message) => !isExpectedNoise(message));

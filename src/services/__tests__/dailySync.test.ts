@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OpenRouterLiveModel } from '../../types/model';
 
@@ -29,44 +29,9 @@ vi.mock('../../supabaseClient', () => ({
 
 import { fetchLiveOpenRouterModels } from '../liveFeeds';
 import { runDailySync } from '../dailySync';
+import { makeSyncedModel } from '../../test/factories';
 
 const mockedFetch = vi.mocked(fetchLiveOpenRouterModels);
-
-function cachedSyncedModel(id: string) {
-  return {
-    id,
-    name: id,
-    creator: 'Test Lab',
-    creatorLogoColor: '#000000',
-    version: 'Live Sync',
-    releaseDate: '2026-01-01',
-    releaseDateFormatted: 'Jan 1, 2026',
-    predecessor: 'Prior Revision',
-    badge: 'Live Synced',
-    categories: ['ultra-fast'],
-    headline: 'cached',
-    summaryPoints: [],
-    beatsPredecessor: { highlight: '', keyGains: [], benchmarkDelta: '' },
-    competesWithFrontier: { stance: '', vsAnthropic: '', vsOpenAI: '', keyDifferentiator: '' },
-    specs: {
-      parameters: 'Cloud Routed',
-      architecture: 'Transformer',
-      contextWindowTokens: 128000,
-      contextWindowDisplay: '128k tokens',
-      maxOutputTokens: 8192,
-      reasoningCapability: 'Standard',
-      modality: 'Text, Code',
-      license: 'Commercial API',
-    },
-    pricing: { inputPer1M: 1, outputPer1M: 2, isFreeTier: false, freeTierDetails: '' },
-    benchmarks: {},
-    strengths: [],
-    weaknesses: [],
-    bestFor: [],
-    links: {},
-    isUserAdded: false,
-  };
-}
 
 describe('runDailySync', () => {
   beforeEach(() => {
@@ -98,7 +63,7 @@ describe('runDailySync', () => {
   it('does not duplicate an endpoint that is already in the synced cache', async () => {
     localStorage.setItem(
       SYNCED_CACHE_KEY,
-      JSON.stringify([cachedSyncedModel('synced-vendor-cached')])
+      JSON.stringify([makeSyncedModel('synced-vendor-cached')])
     );
     mockedFetch.mockResolvedValue([openRouterModel('vendor/cached', 'Cached')]);
 
@@ -108,12 +73,12 @@ describe('runDailySync', () => {
     expect(occurrences).toBe(1);
   });
 
-  // KNOWN DEFECT — pinned deliberately so the fix is a reviewed diff.
+  // KNOWN DEFECT â€” pinned deliberately so the fix is a reviewed diff.
   // Step 2 (data truth) changes this to "only ids absent from every source count as new".
   it('KNOWN DEFECT: reports an already cached endpoint as new on every sync', async () => {
     localStorage.setItem(
       SYNCED_CACHE_KEY,
-      JSON.stringify([cachedSyncedModel('synced-vendor-cached')])
+      JSON.stringify([makeSyncedModel('synced-vendor-cached')])
     );
     mockedFetch.mockResolvedValue([openRouterModel('vendor/cached', 'Cached')]);
 
@@ -131,7 +96,7 @@ describe('runDailySync', () => {
     expect(Array.isArray(result.models)).toBe(true);
   });
 
-  // KNOWN DEFECT — pinned deliberately so the fix is a reviewed diff.
+  // KNOWN DEFECT â€” pinned deliberately so the fix is a reviewed diff.
   // The bundled snapshot is presented to the user as "live synced" models.
   // Step 2 (data truth) separates bundled snapshot from live-synced provenance.
   it('KNOWN DEFECT: serves the bundled snapshot as live synced models when nothing is cached', async () => {

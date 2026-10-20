@@ -1,17 +1,21 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
 /**
+ * Shared e2e fixtures and the route table used by every spec.
+ */
+
+/**
  * Errors that are expected in an offline / unconfigured environment.
- * The app is designed to degrade to bundled data when Supabase and the
- * public feeds are unreachable, and it reports that through the console.
  *
- * Everything NOT in this list fails the smoke test.
+ * The app degrades to bundled data when Supabase and the public feeds are
+ * unreachable, and reports that through the console. The list is deliberately
+ * narrow: a bare "Failed to load resource" is NOT allowed, because that would
+ * hide a broken asset or chunk. Only resource failures with a concrete
+ * network error code are tolerated.
  */
 const EXPECTED_CONSOLE_NOISE = [
   /placeholder\.supabase\.co/i,
-  /Failed to load resource/i,
-  /ERR_CONNECTION/i,
-  /ERR_NAME_NOT_RESOLVED/i,
+  /Failed to load resource: net::ERR_[A-Z_]+/i,
   /offline mode/i,
   /Error fetching Supabase models/i,
   /Error fetching Supabase knowledge posts/i,
@@ -34,6 +38,21 @@ const BLOCKED_ORIGINS = [
   'https://fonts.googleapis.com',
   'https://fonts.gstatic.com',
 ];
+
+/**
+ * Every primary route in the app, with the nav control that opens it and a
+ * selector that only exists once the route has finished rendering its content.
+ * The "ready" selector removes a race: without it the accessibility scan can
+ * run against a half-rendered page and report a different violation count on
+ * every run.
+ */
+export const ROUTES = [
+  { name: 'models', nav: 'Models', heading: 'Frontier Radar', ready: '.model-intel-card' },
+  { name: 'feed', nav: 'Feed', heading: 'Feed', ready: 'article' },
+  { name: 'compare', nav: 'Compare', heading: 'Model Showdown', ready: '.pill-btn' },
+  { name: 'live', nav: 'Live', heading: 'Live Wire', ready: '.news-item-card' },
+  { name: 'settings', nav: 'Settings', heading: 'Settings', ready: '.settings-section' },
+] as const;
 
 export interface TestFixtures {
   consoleErrors: string[];

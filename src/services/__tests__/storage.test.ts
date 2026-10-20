@@ -6,44 +6,12 @@ import {
   loadUserData,
   saveUserData,
 } from '../storage';
-import type { ModelEntry, UserPersonalData } from '../../types/model';
+import type { UserPersonalData } from '../../types/model';
+import { makeModel } from '../../test/factories';
 
 const STORAGE_KEY = 'frontier_radar_user_data_v2';
 
-function sampleModel(id: string): ModelEntry {
-  return {
-    id,
-    name: id,
-    creator: 'Test Lab',
-    creatorLogoColor: '#000000',
-    version: '1.0',
-    releaseDate: '2026-01-01',
-    releaseDateFormatted: 'Jan 1, 2026',
-    predecessor: 'None',
-    badge: 'Test',
-    categories: [],
-    headline: 'Test model',
-    summaryPoints: [],
-    beatsPredecessor: { highlight: '', keyGains: [], benchmarkDelta: '' },
-    competesWithFrontier: { stance: '', vsAnthropic: '', vsOpenAI: '', keyDifferentiator: '' },
-    specs: {
-      parameters: '',
-      architecture: '',
-      contextWindowTokens: 128000,
-      contextWindowDisplay: '128k tokens',
-      maxOutputTokens: 8192,
-      reasoningCapability: 'Standard',
-      modality: 'Text',
-      license: 'MIT',
-    },
-    pricing: { inputPer1M: 1, outputPer1M: 2, isFreeTier: false, freeTierDetails: '' },
-    benchmarks: {},
-    strengths: [],
-    weaknesses: [],
-    bestFor: [],
-    links: {},
-  };
-}
+const sampleModel = makeModel;
 
 describe('loadUserData', () => {
   beforeEach(() => {

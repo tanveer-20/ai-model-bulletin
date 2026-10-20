@@ -22,6 +22,11 @@ const isWatch = args.includes('--watch');
 const intervalIdx = args.indexOf('--interval');
 const intervalMins = intervalIdx !== -1 && args[intervalIdx + 1] ? parseInt(args[intervalIdx + 1], 10) : 15;
 
+/**
+ * @param {string} modelId
+ * @param {string} [modelName]
+ * @returns {{ creator: string, color: string }}
+ */
 function detectCreatorInfo(modelId, modelName) {
   const idLower = (modelId + ' ' + (modelName || '')).toLowerCase();
   if (idLower.includes('google') || idLower.includes('gemini') || idLower.includes('gemma')) return { creator: 'Google', color: '#4285F4' };
@@ -41,11 +46,19 @@ function detectCreatorInfo(modelId, modelName) {
   return { creator: 'Open Community', color: '#6366F1' };
 }
 
+/**
+ * @param {number | null | undefined} val
+ * @returns {number}
+ */
 function cleanPriceNumber(val) {
   if (val == null || isNaN(val)) return 0;
   return Math.round((val + Number.EPSILON) * 10000) / 10000;
 }
 
+/**
+ * @param {string | number | null | undefined} rawCostPerToken
+ * @returns {number}
+ */
 function normalizeTokenPrice(rawCostPerToken) {
   if (!rawCostPerToken) return 0;
   const num = typeof rawCostPerToken === 'string' ? parseFloat(rawCostPerToken) : rawCostPerToken;
@@ -53,6 +66,10 @@ function normalizeTokenPrice(rawCostPerToken) {
   return cleanPriceNumber(num * 1000000);
 }
 
+/**
+ * @param {any} orm OpenRouter model payload
+ * @returns {Record<string, unknown>}
+ */
 function convertModel(orm) {
   const { creator, color } = detectCreatorInfo(orm.id, orm.name);
   const promptCost = normalizeTokenPrice(orm.pricing?.prompt);
@@ -62,7 +79,7 @@ function convertModel(orm) {
   const idLower = orm.id.toLowerCase();
   const isReasoning = Boolean(orm.reasoning) || idLower.includes('r1') || idLower.includes('o1') || idLower.includes('o3') || idLower.includes('thinking') || idLower.includes('reason') || idLower.includes('wonder');
   const isCoding = idLower.includes('code') || idLower.includes('coder') || idLower.includes('dev');
-  const hasMultimodalInput = Boolean(orm.architecture?.input_modalities?.some((m) => ['image', 'video', 'audio', 'file'].includes(m)));
+  const hasMultimodalInput = Boolean(orm.architecture?.input_modalities?.some((/** @type {string} */ m) => ['image', 'video', 'audio', 'file'].includes(m)));
   const isMultimodal = hasMultimodalInput || Boolean(orm.architecture?.modality?.includes('image')) || Boolean(orm.architecture?.modality?.includes('video')) || Boolean(orm.architecture?.modality?.includes('audio')) || idLower.includes('vision') || idLower.includes('vl');
 
   const categories = [];
@@ -185,7 +202,7 @@ async function performSync() {
       signal: AbortSignal.timeout(10000)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-    const json = await res.json();
+    const json = /** @type {{ data: any[] }} */ (await res.json());
     const models = json.data || [];
     console.log(`  ✓ Received ${models.length} endpoints from OpenRouter catalog.`);
 
@@ -235,7 +252,8 @@ async function performSync() {
 
     return noteworthyModels.length;
   } catch (err) {
-    console.error(`  ✗ Sync error:`, err.message);
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`  ✗ Sync error:`, message);
     return 0;
   }
 }
