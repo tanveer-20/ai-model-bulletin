@@ -1,0 +1,138 @@
+import type { ModelEntry } from '../../types/model';
+import type { CatalogEntry } from '../types';
+import { getCreator } from '../creators';
+import { formatTokenPrice } from '../../utils/formatters';
+
+/**
+ * The identity of a catalog entry.
+ *
+ * `stableId` is the durable identity (`openrouter:meta/muse-wonder`); the
+ * legacy `id` is the display-era key that bookmarks and notes are keyed by.
+ * Until every entry carries a stable id, the legacy id is the fallback.
+ */
+export function legacyIdentity(model: ModelEntry): string {
+  return model.stableId ?? model.id;
+}
+
+/** The legacy display-era id for a source id. */
+export function legacyIdFor(sourceId: string): string {
+  return `synced-${sourceId.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+}
+
+/** A release counts as new for 30 days after it shipped. */
+export const NEW_RELEASE_WINDOW_DAYS = 30;
+
+export function isRecentRelease(releaseDate: string, now: Date): boolean {
+  const released = new Date(releaseDate).getTime();
+  if (Number.isNaN(released)) return false;
+  return now.getTime() - released <= NEW_RELEASE_WINDOW_DAYS * 86_400_000;
+}
+
+/**
+ * Where a catalogue entry came from, as the user should see it.
+ *
+ * - `live`   — tracked from the live source during this session
+ * - `cached` — from the committed snapshot, because the live source was
+ *              unreachable; not a live reading
+ * - `none`   — part of the curated catalogue
+ */
+export type SyncState = 'live' | 'cached' | 'none';
+
+export function syncState(model: ModelEntry): SyncState {
+  if (model.stableId?.startsWith('openrouter:')) return 'live';
+  if (model.stableId?.startsWith('bundled:')) return 'cached';
+  return 'none';
+}
+
+/**
+ * Render a catalog entry in the shape the current UI consumes.
+ *
+ * This is a migration bridge: the screens still speak `ModelEntry`, but the
+ * facts behind it now come from `CatalogEntry`, and anything we do not know
+ * is left empty instead of being invented.
+ */
+export function toLegacyModel(entry: CatalogEntry, now: Date = new Date()): ModelEntry {
+  const { record, benchmarks } = entry;
+  const creator = getCreator(record.creatorId);
+
+  const contextDisplay =
+    record.specs.contextWindowTokens >= 1_000_000
+      ? `${(record.specs.contextWindowTokens / 1_000_000).toFixed(1).replace('.0', '')} Million tokens (${Math.round(
+          record.specs.contextWindowTokens / 1_000_000
+        )}M)`
+      : `${Math.round(record.specs.contextWindowTokens / 1000)}k tokens`;
+
+  const freeTier = record.pricing.freeTier;
+
+  return {
+    id: legacyIdFor(record.sourceId),
+    stableId: record.id,
+    name: record.name,
+    creator: creator.displayName,
+    creatorLogoColor: creator.color,
+    version: 'Live Sync',
+    releaseDate: record.releaseDate,
+    releaseDateFormatted: record.releaseDateFormatted,
+    predecessor: 'Prior Revision',
+    badge: freeTier
+      ? '100% Free Endpoint'
+      : record.reasoningCapability === 'Pure RL Reasoning'
+        ? 'Live Reasoning Drop'
+        : 'Live Synced',
+    // A release is "new" for 30 days, not forever.
+    isNew: isRecentRelease(record.releaseDate, now),
+    isTrending: true,
+    categories: [],
+    headline: `Live release tracked from ${record.source}.`,
+    summaryPoints: [
+      `Context Length: ${contextDisplay}`,
+      `Token Rate: $${formatTokenPrice(record.pricing.inputPer1M)} input / $${formatTokenPrice(
+        record.pricing.outputPer1M
+      )} output per 1M tokens`,
+      freeTier ? freeTier.note : 'Direct pay-per-token API endpoint',
+    ],
+    beatsPredecessor: {
+      highlight: 'No editorial comparison has been written for this release.',
+      keyGains: [],
+      benchmarkDelta: '',
+    },
+    competesWithFrontier: {
+      stance: 'Not yet compared against the frontier.',
+      vsAnthropic: '',
+      vsOpenAI: '',
+      keyDifferentiator: 'Live endpoint tracked automatically from OpenRouter.',
+    },
+    specs: {
+      parameters: record.specs.parameters ?? 'Cloud Routed',
+      architecture: record.specs.architecture ?? 'Transformer',
+      contextWindowTokens: record.specs.contextWindowTokens,
+      contextWindowDisplay: contextDisplay,
+      maxOutputTokens: record.specs.maxOutputTokens ?? 8192,
+      reasoningCapability: record.reasoningCapability ?? 'Standard',
+      modality: record.specs.modality ?? 'Text, Code',
+      license: record.specs.license ?? 'Commercial API',
+    },
+    pricing: {
+      inputPer1M: record.pricing.inputPer1M,
+      outputPer1M: record.pricing.outputPer1M,
+      isFreeTier: !!freeTier,
+      freeTierDetails: freeTier?.note ?? '',
+    },
+    // Only sourced measurements. A benchmark nobody published stays absent
+    // and renders as "—" rather than as a fabricated number.
+    benchmarks: {
+      sweBench: benchmarks.sweBench?.value ?? undefined,
+      math500: benchmarks.math500?.value ?? undefined,
+      gpqaDiamond: benchmarks.gpqaDiamond?.value ?? undefined,
+      mmluPro: benchmarks.mmluPro?.value ?? undefined,
+      humanEval: benchmarks.humanEval?.value ?? undefined,
+      chatbotArenaElo: benchmarks.chatbotArenaElo?.value ?? undefined,
+      tokensPerSecond: benchmarks.tokensPerSecond?.value ?? undefined,
+    },
+    strengths: [],
+    weaknesses: [],
+    bestFor: [],
+    links: record.links,
+    isUserAdded: false,
+  };
+}

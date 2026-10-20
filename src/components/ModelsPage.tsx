@@ -19,7 +19,8 @@ import {
   ArrowRight
 } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
-import { formatTokenPrice, formatPricingPair } from '../utils/formatters';
+import { formatTokenPrice, formatPricingPair, formatContextWindow } from '../utils/formatters';
+import { syncState } from '../domain/catalog/legacy';
 
 type CategoryFilter = 'all' | 'new-drops' | 'saved' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'azure';
 type SortOption = 'latest' | 'sweBench' | 'elo' | 'oldest' | 'price' | 'context';
@@ -111,7 +112,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
       all: allModels.length,
-      'new-drops': allModels.filter((m) => m.isNew || m.id.startsWith('synced-')).length,
+      'new-drops': allModels.filter((m) => m.isNew).length,
       saved: userData.bookmarks.length,
       azure: allModels.filter((m) => ['OpenAI', 'Meta', 'Mistral AI', 'Anthropic'].includes(m.creator)).length,
       frontier: allModels.filter((m) => m.categories.includes('frontier')).length,
@@ -129,7 +130,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       .filter((model) => {
         // Category filter
         if (category === 'new-drops') {
-          if (!model.isNew && !model.id.startsWith('synced-')) return false;
+          if (!model.isNew) return false;
         } else if (category === 'saved') {
           if (!userData.bookmarks.includes(model.id)) return false;
         } else if (category === 'azure') {
@@ -433,9 +434,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                       {getDaysAgo(model.releaseDate)}
                     </span>
-                    {model.id.startsWith('synced-') && (
+                    {syncState(model) !== 'none' && (
                       <span className="tag-badge new" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
-                        ⚡ Live Synced
+                        {syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
                       </span>
                     )}
                     {model.pricing.isFreeTier && (
@@ -477,7 +478,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     <span className="telemetry-cell-label">SWE-bench</span>
                     <span
                       className="telemetry-cell-value mono tabular-nums"
-                      style={{ color: model.benchmarks.sweBench ? 'var(--accent-emerald)' : 'var(--text-muted)' }}
+                      style={{ color: model.benchmarks.sweBench ? 'var(--accent-emerald)' : 'var(--text-secondary)' }}
                     >
                       {model.benchmarks.sweBench ? `${model.benchmarks.sweBench}%` : '—'}
                     </span>
@@ -498,7 +499,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   <div className="telemetry-cell">
                     <span className="telemetry-cell-label">Context</span>
                     <span className="telemetry-cell-value mono tabular-nums">
-                      {model.specs.contextWindowDisplay.split(' ')[0]}
+                      {formatContextWindow(model.specs.contextWindowTokens)}
                     </span>
                   </div>
 
@@ -627,8 +628,8 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                         <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                           {model.name}
                         </span>
-                        <span style={{ fontSize: '0.7rem', color: model.id.startsWith('synced-') ? 'var(--accent-blue)' : 'var(--text-muted)' }}>
-                          {model.id.startsWith('synced-') ? '⚡ Live Synced' : model.badge}
+                        <span style={{ fontSize: '0.7rem', color: syncState(model) === 'none' ? 'var(--text-muted)' : 'var(--accent-blue)' }}>
+                          {syncState(model) === 'none' ? model.badge : syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
                         </span>
                       </div>
                     </td>
@@ -673,7 +674,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     {/* Context */}
                     <td>
                       <span className="mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                        {model.specs.contextWindowDisplay.split(' ')[0]}
+                        {formatContextWindow(model.specs.contextWindowTokens)}
                       </span>
                     </td>
 

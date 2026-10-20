@@ -13,7 +13,7 @@ import {
   ChevronUp 
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
-import { formatTokenPrice, formatPricingPair } from '../utils/formatters';
+import { formatTokenPrice, formatPricingPair, formatContextWindow } from '../utils/formatters';
 
 interface ModelCardProps {
   model: ModelEntry;
@@ -152,7 +152,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         <div className="bench-cell">
           <span className="bench-label">Context</span>
           <span className="bench-val">
-            {model.specs.contextWindowDisplay.split(' ')[0]}
+            {formatContextWindow(model.specs.contextWindowTokens)}
           </span>
         </div>
       </div>

@@ -3,69 +3,89 @@ import { composeCatalog } from '../compose';
 import { makeModel as model } from '../../../test/factories';
 import type { ModelEntry } from '../../../types/model';
 
+const NOW = new Date('2026-10-21T12:00:00.000Z');
 const ids = (models: ModelEntry[]) => models.map((m) => m.id);
 
 describe('composeCatalog', () => {
-  it('returns the bundled catalog when the remote catalog is empty', () => {
+  it('returns the bundled catalog when no other source has entries', () => {
     const result = composeCatalog({
       bundled: [model('bundled-a'), model('bundled-b')],
+      now: NOW,
     });
 
     expect(ids(result)).toEqual(['bundled-a', 'bundled-b']);
   });
 
-  it('lets remote models overwrite custom models with the same id', () => {
+  it('keeps the bundled catalog when the remote catalogue also has rows', () => {
+    // The defect this replaces: the bundled catalogue was dropped whenever
+    // the remote catalogue returned anything at all, so a partially seeded
+    // database emptied the app.
     const result = composeCatalog({
-      custom: [model('shared', { name: 'Custom version' })],
+      remote: [model('remote-only')],
+      bundled: [model('bundled-a'), model('bundled-b')],
+      now: NOW,
+    });
+
+    expect(ids(result)).toEqual(['bundled-a', 'bundled-b', 'remote-only']);
+  });
+
+  it('lets remote models override a bundled model with the same id', () => {
+    const result = composeCatalog({
       remote: [model('shared', { name: 'Remote version' })],
+      bundled: [model('shared', { name: 'Bundled version' })],
+      now: NOW,
     });
 
     expect(result).toHaveLength(1);
     expect(result[0].name).toBe('Remote version');
   });
 
-  it('keeps custom models that the remote catalog does not contain', () => {
+  it('lets a custom model override everything else with the same id', () => {
+    const result = composeCatalog({
+      custom: [model('shared', { name: 'My version' })],
+      remote: [model('shared', { name: 'Remote version' })],
+      synced: [model('shared', { name: 'Synced version' })],
+      bundled: [model('shared', { name: 'Bundled version' })],
+      now: NOW,
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe('My version');
+  });
+
+  it('keeps entries from every source that has a distinct id', () => {
     const result = composeCatalog({
       custom: [model('custom-only')],
       remote: [model('remote-only')],
+      synced: [model('synced-only')],
+      bundled: [model('bundled-only')],
+      now: NOW,
     });
 
-    expect(ids(result)).toEqual(['custom-only', 'remote-only']);
-  });
-
-  it('adds synced models only when the id is absent', () => {
-    const result = composeCatalog({
-      remote: [model('known')],
-      synced: [model('known'), model('fresh')],
-    });
-
-    expect(ids(result)).toEqual(['known', 'fresh']);
-    expect(result[0]).toBeDefined();
-  });
-
-  it('preserves insertion order of first appearance', () => {
-    const result = composeCatalog({
-      custom: [model('c1'), model('c2')],
-      remote: [model('r1')],
-      synced: [model('s1')],
-    });
-
-    expect(ids(result)).toEqual(['c1', 'c2', 'r1', 's1']);
+    expect(ids(result).sort()).toEqual(
+      ['bundled-only', 'custom-only', 'remote-only', 'synced-only'].sort()
+    );
   });
 
   it('returns an empty catalog when no source has entries', () => {
-    expect(composeCatalog({})).toEqual([]);
+    expect(composeCatalog({ now: NOW })).toEqual([]);
   });
 
-  // KNOWN DEFECT — pinned deliberately so the fix is a reviewed diff.
-  // Step 2 (data truth) changes this to "bundled is always merged, remote wins on id".
-  it('KNOWN DEFECT: drops every bundled model as soon as the remote catalog returns any row', () => {
-    const result = composeCatalog({
-      remote: [model('remote-only')],
-      bundled: [model('bundled-a'), model('bundled-b')],
-    });
+  it('marks a release as new for 30 days after it shipped', () => {
+    const recent = model('recent', { releaseDate: '2026-10-05' });
+    const old = model('old', { releaseDate: '2026-06-01' });
 
-    expect(ids(result)).toEqual(['remote-only']);
-    expect(ids(result)).not.toContain('bundled-a');
+    const result = composeCatalog({ custom: [recent, old], now: NOW });
+
+    expect(result.find((m) => m.id === 'recent')?.isNew).toBe(true);
+    expect(result.find((m) => m.id === 'old')?.isNew).toBe(false);
+  });
+
+  it('overrides a hand-set "new" flag that the release date contradicts', () => {
+    const stale = model('stale', { releaseDate: '2026-01-01', isNew: true });
+
+    const result = composeCatalog({ custom: [stale], now: NOW });
+
+    expect(result[0].isNew).toBe(false);
   });
 });

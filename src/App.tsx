@@ -110,7 +110,6 @@ export function App() {
       }),
     [userData.customModels, dbModels, syncedModels]
   );
-
   // Auto-Sync Preferences
   const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(() => {
     return localStorage.getItem('frontier_radar_auto_sync') !== 'false';
@@ -141,7 +140,6 @@ export function App() {
       setIsSyncing(false);
     }
   }, [allModels]);
-
   // Initial Sync
   useEffect(() => {
     triggerDailySync(true);

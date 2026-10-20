@@ -51,16 +51,20 @@ describe('runDailySync', () => {
     expect(stored.map((m: { id: string }) => m.id)).toContain('synced-vendor-fresh');
   });
 
-  it('skips endpoints that are already present in the base catalog', async () => {
-    mockedFetch.mockResolvedValue([openRouterModel('vendor/known', 'Known')]);
+  it('does not report an endpoint that is already tracked as new', async () => {
+    // The defect this replaces: the diff was computed against the base
+    // catalogue only, so every cached release was announced as new on every
+    // sync and the interface said "30 new model drops" on a cold load.
+    mockedFetch.mockResolvedValue([openRouterModel('vendor/cached', 'Cached')]);
 
-    const result = await runDailySync(new Set(['synced-vendor-known']));
+    const first = await runDailySync(new Set<string>());
+    expect(first.newCount).toBe(1);
 
-    expect(result.newCount).toBe(0);
-    expect(result.models.map((m) => m.id)).not.toContain('synced-vendor-known');
+    const second = await runDailySync(new Set(['openrouter:vendor/cached']));
+    expect(second.newCount).toBe(0);
   });
 
-  it('does not duplicate an endpoint that is already in the synced cache', async () => {
+  it('refreshes an endpoint it already tracks instead of duplicating it', async () => {
     localStorage.setItem(
       SYNCED_CACHE_KEY,
       JSON.stringify([makeSyncedModel('synced-vendor-cached')])
@@ -73,18 +77,29 @@ describe('runDailySync', () => {
     expect(occurrences).toBe(1);
   });
 
-  // KNOWN DEFECT â€” pinned deliberately so the fix is a reviewed diff.
-  // Step 2 (data truth) changes this to "only ids absent from every source count as new".
-  it('KNOWN DEFECT: reports an already cached endpoint as new on every sync', async () => {
-    localStorage.setItem(
-      SYNCED_CACHE_KEY,
-      JSON.stringify([makeSyncedModel('synced-vendor-cached')])
-    );
-    mockedFetch.mockResolvedValue([openRouterModel('vendor/cached', 'Cached')]);
+  it('gives a tracked release a stable identity', async () => {
+    mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
 
     const result = await runDailySync(new Set<string>());
 
-    expect(result.newCount).toBe(1);
+    expect(result.models[0].stableId).toBe('openrouter:vendor/fresh');
+  });
+
+  it('leaves an unsourced benchmark unknown rather than inventing one', async () => {
+    mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
+
+    const result = await runDailySync(new Set<string>());
+
+    expect(result.models[0].benchmarks.sweBench).toBeUndefined();
+    expect(result.models[0].benchmarks.chatbotArenaElo).toBeUndefined();
+  });
+
+  it('files a release under the lab that published it', async () => {
+    mockedFetch.mockResolvedValue([openRouterModel('meta/muse-wonder', 'Muse Wonder')]);
+
+    const result = await runDailySync(new Set<string>());
+
+    expect(result.models[0].creator).toBe('Meta AI');
   });
 
   it('survives a failed upstream fetch without throwing', async () => {
@@ -96,17 +111,15 @@ describe('runDailySync', () => {
     expect(Array.isArray(result.models)).toBe(true);
   });
 
-  // KNOWN DEFECT â€” pinned deliberately so the fix is a reviewed diff.
-  // The bundled snapshot is presented to the user as "live synced" models.
-  // Step 2 (data truth) separates bundled snapshot from live-synced provenance.
-  it('KNOWN DEFECT: serves the bundled snapshot as live synced models when nothing is cached', async () => {
+  it('serves the committed snapshot as cached, not as a live reading', async () => {
     localStorage.clear();
     mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
 
     const result = await runDailySync(new Set<string>());
 
-    const bundled = result.models.filter((m) => m.id.startsWith('synced-') && m.id !== 'synced-vendor-fresh');
-    expect(bundled.length).toBeGreaterThan(0);
-    expect(bundled.every((m) => m.isUserAdded === false)).toBe(true);
+    const cached = result.models.filter(
+      (model) => model.stableId?.startsWith('bundled:') ?? false
+    );
+    expect(cached.length).toBeGreaterThan(0);
   });
 });

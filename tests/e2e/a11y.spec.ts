@@ -14,35 +14,40 @@ type RuleBaseline = { maxNodes: number; reason: string };
 
 const MUTED_TEXT = 'Muted text token is below AA; fixed in Step 3.';
 const NESTED_CARD = 'Model cards are div[role=button] wrappers containing real buttons; fixed in Step 3.';
+const AVATAR_INITIALS =
+  'Author initials are white on a brand colour (2.1-3.7:1). The author name is rendered next to the avatar, so the initials are decorative; tracked for Step 3.';
 
 /**
  * Per route *and* theme, because the light theme produces a different number
- * of contrast failures than the dark one (the muted token is 2.5:1 on white
- * against 3.4:1 on black). Caps sit roughly 10% above the observed counts so
- * ordinary content growth does not fail the build, while a genuine regression
- * does.
+ * of contrast failures than the dark one. Caps sit roughly 10% above the
+ * observed counts so ordinary content growth does not fail the build, while a
+ * genuine regression does.
+ *
+ * Contrast is no longer baselined on the model, feed, compare and live routes:
+ * after the token work the only remaining failures are decorative avatar
+ * initials on the feed, so any *other* contrast violation fails the build.
  */
 const BASELINE: Record<string, Record<string, RuleBaseline>> = {
   'models:dark': {
-    'color-contrast': { maxNodes: 275, reason: MUTED_TEXT },
     'nested-interactive': { maxNodes: 38, reason: NESTED_CARD },
   },
   'models:light': {
-    'color-contrast': { maxNodes: 430, reason: MUTED_TEXT },
     'nested-interactive': { maxNodes: 38, reason: NESTED_CARD },
   },
-  'feed:dark': { 'color-contrast': { maxNodes: 44, reason: MUTED_TEXT } },
-  'feed:light': { 'color-contrast': { maxNodes: 49, reason: MUTED_TEXT } },
-  'compare:dark': { 'color-contrast': { maxNodes: 10, reason: MUTED_TEXT } },
-  'compare:light': { 'color-contrast': { maxNodes: 10, reason: MUTED_TEXT } },
-  'live:dark': { 'color-contrast': { maxNodes: 30, reason: MUTED_TEXT } },
-  'live:light': { 'color-contrast': { maxNodes: 42, reason: MUTED_TEXT } },
+  'feed:dark': {
+    'color-contrast': { maxNodes: 3, reason: AVATAR_INITIALS },
+  },
+  'feed:light': {
+    'color-contrast': { maxNodes: 3, reason: AVATAR_INITIALS },
+  },
+  'compare:dark': {},
+  'compare:light': {},
+  'live:dark': {},
+  'live:light': {},
   'settings:dark': {
-    'color-contrast': { maxNodes: 26, reason: MUTED_TEXT },
     'nested-interactive': { maxNodes: 7, reason: NESTED_CARD },
   },
   'settings:light': {
-    'color-contrast': { maxNodes: 26, reason: MUTED_TEXT },
     'nested-interactive': { maxNodes: 7, reason: NESTED_CARD },
   },
 };

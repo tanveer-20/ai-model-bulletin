@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   cleanPriceNumber,
+  formatContextWindow,
   formatPricingPair,
   formatTokenPrice,
   normalizeTokenPrice,
@@ -85,5 +86,28 @@ describe('formatPricingPair', () => {
 
   it('renders a free pair as zeroes', () => {
     expect(formatPricingPair(0, 0)).toBe('$0/$0');
+  });
+});
+
+describe('formatContextWindow', () => {
+  it('renders a one million token window as 1M, not as 1', () => {
+    // The card cell used to take the first word of "1 Million tokens (1M)".
+    expect(formatContextWindow(1_000_000)).toBe('1M');
+    expect(formatContextWindow(2_000_000)).toBe('2M');
+  });
+
+  it('renders smaller windows in thousands', () => {
+    expect(formatContextWindow(128_000)).toBe('128k');
+    expect(formatContextWindow(262_144)).toBe('262k');
+  });
+
+  it('keeps one decimal for fractional millions', () => {
+    expect(formatContextWindow(1_500_000)).toBe('1.5M');
+  });
+
+  it('renders an unknown window as a dash', () => {
+    expect(formatContextWindow(0)).toBe('—');
+    expect(formatContextWindow(null)).toBe('—');
+    expect(formatContextWindow(undefined)).toBe('—');
   });
 });

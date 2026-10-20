@@ -1,28 +1,30 @@
 import type { ModelEntry } from '../../types/model';
+import { isRecentRelease } from './legacy';
 
 /**
  * Catalog composition seam.
  *
- * This is a behaviour-preserving extraction of the merge logic that lived
- * inline in `App.tsx` (useMemo over customModels / dbModels / INITIAL_MODELS /
- * syncedModels). It exists so the precedence rules can be pinned by tests
- * before they are intentionally changed.
+ * Four sources contribute to the catalog:
  *
- * Current precedence (characterised, NOT endorsed):
- *   1. remote (Supabase) models overwrite custom models with the same id
- *   2. custom models are inserted first
- *   3. bundled models are inserted ONLY when the remote catalog is empty
- *   4. synced models are inserted only when the id is absent
+ * | Source      | What it is                                    | Authority |
+ * |-------------|-----------------------------------------------|-----------|
+ * | `custom`    | models the user added themselves              | highest   |
+ * | `remote`    | the server catalogue (Supabase)                | high      |
+ * | `synced`    | live endpoints tracked from OpenRouter         | medium    |
+ * | `bundled`   | the committed snapshot, used when offline      | lowest    |
  *
- * Rule 3 is a known defect: a partially seeded database silently drops the
- * entire bundled catalog. It is pinned here deliberately so the fix in the
- * data-truth phase is a visible, reviewed change to this file and its test.
+ * Every source is always merged. The previous implementation only merged the
+ * bundled snapshot when the remote catalogue happened to be *empty*, so a
+ * partially seeded database silently removed the entire curated catalogue
+ * from the app.
  */
 export interface ComposeCatalogInput {
   custom?: ModelEntry[];
   remote?: ModelEntry[];
   bundled?: ModelEntry[];
   synced?: ModelEntry[];
+  /** Injected so "is this a new release?" is deterministic. */
+  now?: Date;
 }
 
 export function composeCatalog({
@@ -30,21 +32,26 @@ export function composeCatalog({
   remote = [],
   bundled = [],
   synced = [],
+  now = new Date(),
 }: ComposeCatalogInput): ModelEntry[] {
   const map = new Map<string, ModelEntry>();
 
-  custom.forEach((m) => map.set(m.id, m));
-  remote.forEach((m) => map.set(m.id, m));
+  // Lowest precedence first, so higher precedence overwrites in place.
+  const apply = (models: ModelEntry[]) => {
+    for (const model of models) {
+      map.set(model.id, model);
+    }
+  };
 
-  if (remote.length === 0) {
-    bundled.forEach((m) => {
-      if (!map.has(m.id)) map.set(m.id, m);
-    });
-  }
+  apply(bundled);
+  apply(synced);
+  apply(remote);
+  apply(custom);
 
-  synced.forEach((m) => {
-    if (!map.has(m.id)) map.set(m.id, m);
-  });
-
-  return Array.from(map.values());
+  return Array.from(map.values()).map((model) => ({
+    ...model,
+    // "New" is a fact about the release date, not a permanent badge. The
+    // catalogue used to mark every synced endpoint as new forever.
+    isNew: isRecentRelease(model.releaseDate, now),
+  }));
 }

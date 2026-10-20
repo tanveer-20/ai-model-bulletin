@@ -19,6 +19,11 @@ export interface ModelBenchmarks {
 
 export interface ModelEntry {
   id: string;
+  /**
+   * Durable identity of the release, e.g. `openrouter:meta/muse-wonder`.
+   * Falls back to `id` for entries that predate it.
+   */
+  stableId?: string;
   name: string;
   creator: string; // Google, Anthropic, OpenAI, DeepSeek, xAI, Alibaba, Meta, Mistral, Moonshot, Microsoft
   creatorLogoColor: string;

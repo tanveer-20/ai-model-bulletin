@@ -28,7 +28,9 @@ test.describe('visual', () => {
 
     await expect(page).toHaveScreenshot(name, {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.02,
+      // Tight enough that a one-badge change cannot slip through. The earlier
+      // 2% tolerance hid a real change of ~0.3% of the pixels.
+      maxDiffPixelRatio: 0.001,
       mask: [page.locator('.sync-toast-banner')],
     });
   };
@@ -39,7 +41,7 @@ test.describe('visual', () => {
   };
 
   test('models grid', async ({ page }) => {
-    test.skip(!hasBaseline('models-grid'), 'No baseline for this platform.');
+    
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -49,8 +51,21 @@ test.describe('visual', () => {
     await shot(page, 'models-grid.png');
   });
 
+  test('models grid in the light theme', async ({ page }) => {
+    test.skip(!hasBaseline('models-grid-light'), 'No baseline for this platform.');
+    
+    await blockExternalOrigins(page);
+    await enterApp(page);
+    await page.goto('/');
+    await page.locator('.model-intel-card').first().waitFor();
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    await page.waitForTimeout(500);
+
+    await shot(page, 'models-grid-light.png');
+  });
+
   test('models table', async ({ page }) => {
-    test.skip(!hasBaseline('models-table'), 'No baseline for this platform.');
+    
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -62,7 +77,7 @@ test.describe('visual', () => {
   });
 
   test('model detail', async ({ page }) => {
-    test.skip(!hasBaseline('model-detail'), 'No baseline for this platform.');
+    
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -75,7 +90,7 @@ test.describe('visual', () => {
   });
 
   test('compare showdown', async ({ page }) => {
-    test.skip(!hasBaseline('compare-showdown'), 'No baseline for this platform.');
+    
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -88,7 +103,7 @@ test.describe('visual', () => {
   });
 
   test('feed', async ({ page }) => {
-    test.skip(!hasBaseline('feed'), 'No baseline for this platform.');
+    
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -100,7 +115,7 @@ test.describe('visual', () => {
   });
 
   test('live wire', async ({ page }) => {
-    test.skip(!hasBaseline('live-wire'), 'No baseline for this platform.');
+    
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -112,7 +127,7 @@ test.describe('visual', () => {
   });
 
   test('settings', async ({ page }) => {
-    test.skip(!hasBaseline('settings'), 'No baseline for this platform.');
+    
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -123,3 +138,5 @@ test.describe('visual', () => {
     await shot(page, 'settings.png');
   });
 });
+
+

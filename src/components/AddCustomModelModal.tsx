@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, Plus, Sparkles } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
 import { cleanPriceNumber } from '../utils/formatters';
+import { creatorIdForName, getCreator } from '../domain/creators';
 
 interface AddCustomModelModalProps {
   onClose: () => void;
@@ -13,7 +14,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
   onAddModel
 }) => {
   const [name, setName] = useState('');
-  const [creator, setCreator] = useState('Google');
+  const [creatorInput, setCreatorInput] = useState('Google');
   const [version, setVersion] = useState('1.0');
   const [predecessor, setPredecessor] = useState('');
   const [badge, setBadge] = useState('New Release');
@@ -34,24 +35,16 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
     e.preventDefault();
     if (!name.trim()) return;
 
-    const colors: Record<string, string> = {
-      Google: '#4285F4',
-      Anthropic: '#D97706',
-      OpenAI: '#10A37F',
-      DeepSeek: '#0EA5E9',
-      xAI: '#000000',
-      Alibaba: '#FF6A00',
-      Meta: '#0668E1',
-      Moonshot: '#8B5CF6',
-      Mistral: '#FF7000',
-      Microsoft: '#00A4EF'
-    };
+    // The creator is resolved through the registry, so a model added here is
+    // filed under exactly the same lab as the same model seen elsewhere.
+    const creator = getCreator(creatorIdForName(creatorInput));
 
     const newModel: ModelEntry = {
       id: `custom-${Date.now()}`,
+      stableId: `custom:${Date.now()}`,
       name: name.trim(),
-      creator: creator.trim(),
-      creatorLogoColor: colors[creator] || '#6366F1',
+      creator: creator.displayName,
+      creatorLogoColor: creator.color,
       version: version.trim() || '1.0',
       releaseDate: new Date().toISOString().split('T')[0],
       releaseDateFormatted: 'Recent',
@@ -146,8 +139,8 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
               </label>
               <select
                 className="search-input"
-                value={creator}
-                onChange={(e) => setCreator(e.target.value)}
+                value={creatorInput}
+                onChange={(e) => setCreatorInput(e.target.value)}
               >
                 <option value="Google">Google</option>
                 <option value="Anthropic">Anthropic</option>

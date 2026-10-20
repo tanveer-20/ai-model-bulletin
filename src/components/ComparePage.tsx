@@ -100,7 +100,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             <h1 style={{ fontSize: '1.6rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
               Model Showdown
             </h1>
-            <span className="telemetry-beacon" style={{ color: 'var(--accent-indigo)', background: 'var(--accent-indigo-subtle)', borderColor: 'rgba(99, 102, 241, 0.25)' }}>
+            <span className="telemetry-beacon" style={{ color: 'var(--accent-indigo-text)', background: 'var(--accent-indigo-subtle)', borderColor: 'rgba(99, 102, 241, 0.25)' }}>
               <span>{selectedModels.length}/3 ARCHITECTURES</span>
             </span>
           </div>

@@ -1,4 +1,4 @@
-/* App.css - AI Model Bulletin */
+﻿/* App.css - AI Model Bulletin */
 
 /* ----------------------------------
    App Shell & Layout
@@ -650,7 +650,9 @@ body {
 .btn-primary {
   padding: 12px 24px;
   background-color: var(--accent-blue);
-  color: #fff;
+  /* Dark text on the bright accent: 9.2:1 in the dark theme, 5.9:1 in the
+     light theme. White text on this accent was only 2.1:1. */
+  color: var(--text-inverse);
   border: none;
   border-radius: var(--radius-lg);
   font-weight: 600;
@@ -1360,7 +1362,7 @@ body {
   border-radius: var(--radius-full);
   background: var(--accent-indigo-subtle);
   border: 1px solid rgba(99, 102, 241, 0.3);
-  color: var(--accent-indigo);
+  color: var(--accent-indigo-text);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;

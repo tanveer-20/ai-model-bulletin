@@ -70,3 +70,19 @@ export function formatPricingPair(
 ): string {
   return `$${formatTokenPrice(inputPer1M)}${separator}$${formatTokenPrice(outputPer1M)}`;
 }
+
+/**
+ * Formats a context window as a compact label.
+ *
+ * The card cell used to take the first word of the display string, which
+ * turned "1 Million tokens (1M)" into "1".
+ */
+export function formatContextWindow(tokens: number | undefined | null): string {
+  if (!tokens || tokens <= 0) return '—';
+  if (tokens >= 1_000_000) {
+    const millions = tokens / 1_000_000;
+    const rounded = Math.round(millions * 10) / 10;
+    return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}M`;
+  }
+  return `${Math.round(tokens / 1000)}k`;
+}
