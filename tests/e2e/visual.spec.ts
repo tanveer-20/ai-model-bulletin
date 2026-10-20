@@ -24,6 +24,13 @@ test.describe('visual', () => {
     // stable thing to compare.
     await waitForCatalogToSettle(page);
 
+    // Freeze motion before capturing. Playwright finishes finite animations
+    // for us, but the live beacon pulses forever, and its phase changes the
+    // pixels of every single frame.
+    await page.addStyleTag({
+      content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
+    });
+
     // The app does not reset scroll on navigation, so the scroll offset
     // inherited from the previous view leaks into the screenshot. Reset it
     // here; the behaviour itself is tracked for Step 3 (routing + scroll
@@ -32,10 +39,11 @@ test.describe('visual', () => {
     await page.waitForTimeout(150);
 
     await expect(page).toHaveScreenshot(name, {
-      animations: 'disabled',
-      // Tight enough that a one-badge change cannot slip through. The earlier
-      // 2% tolerance hid a real change of ~0.3% of the pixels.
-      maxDiffPixelRatio: 0.001,
+      // The browser is emulating `prefers-reduced-motion: reduce` (see
+      // playwright.config.ts), and the application honours it, so the frames
+      // are deterministic without freezing anything by hand.
+      maxDiffPixels: 0,
+      // The sync toast appears and disappears on a timer, so it is masked.
       mask: [page.locator('.sync-toast-banner')],
     });
   };

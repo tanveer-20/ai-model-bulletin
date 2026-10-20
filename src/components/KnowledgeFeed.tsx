@@ -3,6 +3,7 @@ import { BookOpen, ThumbsUp, MessageSquare, Share2, ChevronUp, Loader, Bookmark,
 import { supabase } from '../supabaseClient';
 import { feedPostsPool } from '../data/feedPosts';
 import { generateEnterpriseArticle, type EnterpriseSource } from '../services/articleGenerator';
+import { readableBackground } from '../utils/color';
 
 export interface FeedPost {
   id: string;
@@ -441,12 +442,15 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
           >
             {/* Author row */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-              <div style={{
-                backgroundColor: post.avatarColor,
-                width: 36, height: 36, borderRadius: '50%',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: '#fff', fontWeight: 700, fontSize: '0.85rem', flexShrink: 0,
-              }}>
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundColor: readableBackground(post.avatarColor),
+                  width: 36, height: 36, borderRadius: '50%',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: '#fff', fontWeight: 700, fontSize: '0.85rem', flexShrink: 0,
+                }}
+              >
                 {post.author.split(' ').map(n => n[0]).join('')}
               </div>
               <div style={{ flex: 1 }}>

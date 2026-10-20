@@ -255,17 +255,25 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <div
                 key={model.id}
                 className="model-tile"
-                role="button"
-                tabIndex={0}
                 onClick={() => onOpenModel(model.id)}
-                onKeyDown={(e) => e.key === 'Enter' && onOpenModel(model.id)}
               >
                 <div className="model-tile-avatar" style={{ backgroundColor: model.creatorLogoColor, width: 36, height: 36, fontSize: '0.85rem' }}>
                   {model.creator.charAt(0)}
                 </div>
                 <div className="model-tile-content" style={{ gap: '0.1rem' }}>
                   <div className="model-tile-name-row">
-                    <span className="model-tile-name" style={{ fontSize: '0.95rem' }}>{model.name}</span>
+                    {/* The name is the tile's real control; the tile itself
+                        is a mouse convenience, so a keyboard user has the
+                        same path. */}
+                    <span className="model-tile-name" style={{ fontSize: '0.95rem' }}>
+                      <button
+                        type="button"
+                        className="model-tile-open"
+                        onClick={() => onOpenModel(model.id)}
+                      >
+                        {model.name}
+                      </button>
+                    </span>
                   </div>
                   <span className="model-tile-creator">{model.creator} · {model.releaseDateFormatted}</span>
                 </div>
@@ -276,6 +284,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       e.stopPropagation();
                       onToggleBookmark(model.id);
                     }}
+                    aria-label={`Remove ${model.name} from saved models`}
                     title="Remove bookmark"
                   >
                     <Star size={14} style={{ fill: 'var(--accent-amber)', color: 'var(--accent-amber)' }} />

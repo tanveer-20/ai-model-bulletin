@@ -19,6 +19,10 @@ export default defineConfig({
 
   use: {
     baseURL,
+    // The suite runs the application the way a reader who has asked for less
+    // motion sees it. The application honours that preference, which makes
+    // every frame deterministic without freezing anything by hand.
+    reducedMotion: 'reduce',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',

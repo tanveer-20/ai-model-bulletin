@@ -4,59 +4,15 @@ import { blockExternalOrigins, enterApp, expect, ROUTES, test } from './fixtures
 /**
  * Accessibility gate.
  *
- * Known, already-tracked violations are baselined with a per-route node cap so
- * the gate blocks *new* accessibility debt while the tracked items are fixed.
- * Any rule that is not listed here fails the build, as does any rule that grows
- * beyond its cap. Every entry is tracked in
- * docs/features/2026-10-21-test-harness-and-ci-gate.md.
+ * Every route is scanned in both themes against WCAG 2.1 A and AA. The gate
+ * has no baseline: any violation, of any rule, fails the build. The findings
+ * that used to be baselined — the muted text token, the nested interactive
+ * cards and the decorative avatar initials — have been fixed at source.
  */
-type RuleBaseline = { maxNodes: number; reason: string };
-
-const NESTED_CARD = 'Model cards are div[role=button] wrappers containing real buttons; fixed in Step 3.';
-const AVATAR_INITIALS =
-  'Author initials are white on a brand colour (2.1-3.7:1). The author name is rendered next to the avatar, so the initials are decorative; tracked for Step 3.';
-
-/**
- * Per route *and* theme, because the light theme produces a different number
- * of contrast failures than the dark one. Caps sit roughly 10% above the
- * observed counts so ordinary content growth does not fail the build, while a
- * genuine regression does.
- *
- * Contrast is no longer baselined on the model, feed, compare and live routes:
- * after the token work the only remaining failures are decorative avatar
- * initials on the feed, so any *other* contrast violation fails the build.
- */
-const BASELINE: Record<string, Record<string, RuleBaseline>> = {
-  'models:dark': {
-    'nested-interactive': { maxNodes: 38, reason: NESTED_CARD },
-  },
-  'models:light': {
-    'nested-interactive': { maxNodes: 38, reason: NESTED_CARD },
-  },
-  'feed:dark': {
-    'color-contrast': { maxNodes: 3, reason: AVATAR_INITIALS },
-  },
-  'feed:light': {
-    'color-contrast': { maxNodes: 3, reason: AVATAR_INITIALS },
-  },
-  'compare:dark': {},
-  'compare:light': {},
-  'live:dark': {},
-  'live:light': {},
-  'settings:dark': {
-    'nested-interactive': { maxNodes: 7, reason: NESTED_CARD },
-  },
-  'settings:light': {
-    'nested-interactive': { maxNodes: 7, reason: NESTED_CARD },
-  },
-};
-
-const THEMES = ['dark', 'light'] as const;
-
 test.describe('accessibility', () => {
   for (const route of ROUTES) {
-    for (const theme of THEMES) {
-      test(`${route.name} (${theme}) introduces no new accessibility violations`, async ({ page }) => {
+    for (const theme of ['dark', 'light'] as const) {
+      test(`${route.name} (${theme}) has no accessibility violations`, async ({ page }) => {
         await blockExternalOrigins(page);
         await enterApp(page);
         await page.goto('/');
@@ -79,36 +35,19 @@ test.describe('accessibility', () => {
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze();
 
-        const caps = BASELINE[`${route.name}:${theme}`] ?? {};
-        const failures: string[] = [];
+        const summary = results.violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.length,
+          help: violation.help,
+          targets: violation.nodes.slice(0, 4).map((node) => node.target.join(' ')),
+        }));
 
-        for (const violation of results.violations) {
-          const cap = caps[violation.id];
-
-          if (!cap) {
-            failures.push(
-              `NEW ${violation.id} (${violation.impact}) x${violation.nodes.length} — ${violation.help}`
-            );
-            continue;
-          }
-
-          if (violation.nodes.length > cap.maxNodes) {
-            failures.push(
-              `REGRESSED ${violation.id} (${violation.impact}) x${violation.nodes.length} > cap ${cap.maxNodes} — ${cap.reason}`
-            );
-          }
+        if (summary.length > 0) {
+          console.log(`[a11y:${route.name}:${theme}]\n${JSON.stringify(summary, null, 2)}`);
         }
 
-        const observed = results.violations
-          .map((violation) => `${violation.id}=${violation.nodes.length}`)
-          .join(', ');
-        console.log(`[a11y:${route.name}:${theme}] ${observed || 'clean'}`);
-
-        if (failures.length > 0) {
-          console.log(`[a11y:${route.name}:${theme}]\n${failures.join('\n')}`);
-        }
-
-        expect(failures).toEqual([]);
+        expect(summary).toEqual([]);
       });
     }
   }

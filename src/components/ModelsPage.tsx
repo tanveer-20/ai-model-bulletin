@@ -416,9 +416,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 className={`model-intel-card animate-fade-in ${isComparing ? 'is-comparing' : ''}`}
                 style={{ animationDelay: `${(idx % 12) * 35}ms` }}
                 onClick={() => onOpenModel(model.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && onOpenModel(model.id)}
               >
                 {/* Card Top: Creator + Recency + Badge */}
                 <div className="model-card-top">
@@ -455,7 +452,14 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 {/* Card Main: Title + Architecture + Headline */}
                 <div className="model-card-main">
                   <div className="model-card-title-row">
-                    <h3 className="model-card-name">{model.name}</h3>
+                    {/* The name is the card's real control. The card itself
+                        is only a mouse convenience, so a keyboard user has
+                        the same path to the dossier. */}
+                    <h3 className="model-card-name">
+                      <button type="button" className="model-card-open" onClick={() => onOpenModel(model.id)}>
+                        {model.name}
+                      </button>
+                    </h3>
                   </div>
 
                   <p className="model-card-headline">{model.headline}</p>
@@ -562,13 +566,15 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     </button>
                   </div>
 
-                  <div
+                  <button
+                    type="button"
                     className="card-inspect-link"
                     onClick={() => onOpenModel(model.id)}
+                    aria-label={`Open the ${model.name} dossier`}
                   >
                     <span>Dossier</span>
                     <ChevronRight size={13} />
-                  </div>
+                  </button>
                 </div>
               </div>
             );

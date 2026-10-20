@@ -235,6 +235,29 @@ body {
   text-overflow: ellipsis;
 }
 
+/* The saved-model tile's real control, for the same reason as the card. */
+.model-tile-open {
+  font: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+
+.model-tile-open:hover {
+  color: var(--accent-blue);
+}
+
 
 
 .model-tile-arrow {
@@ -1489,6 +1512,27 @@ body {
   color: var(--text-primary);
 }
 
+/* The card's real control. It is a button so that it is focusable and
+   operable from the keyboard, and it inherits the heading's type so the card
+   still reads as a card rather than as a form. */
+.model-card-open {
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+
+.model-card-open:hover {
+  color: var(--accent-blue);
+}
+
 .model-card-headline {
   font-size: 0.82rem;
   color: var(--text-secondary);
@@ -1624,6 +1668,12 @@ body {
   color: var(--accent-blue);
   cursor: pointer;
   transition: opacity var(--transition-fast);
+  background: none;
+  border: none;
+  padding: 0;
+  line-height: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
 }
 
 .card-inspect-link:hover {
