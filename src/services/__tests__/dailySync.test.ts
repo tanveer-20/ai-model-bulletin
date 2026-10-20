@@ -117,9 +117,16 @@ describe('runDailySync', () => {
 
     const result = await runDailySync(new Set<string>());
 
-    const cached = result.models.filter(
-      (model) => model.stableId?.startsWith('bundled:') ?? false
-    );
+    const cached = result.models.filter((model) => model.origin === 'cached');
     expect(cached.length).toBeGreaterThan(0);
+  });
+
+  it('marks a release it just read as live', async () => {
+    mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
+
+    const result = await runDailySync(new Set<string>());
+
+    const fresh = result.models.find((model) => model.id === 'synced-vendor-fresh');
+    expect(fresh?.origin).toBe('live');
   });
 });

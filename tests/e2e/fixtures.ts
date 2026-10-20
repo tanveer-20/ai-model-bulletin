@@ -105,3 +105,31 @@ export async function blockExternalOrigins(page: Page) {
 export function isExpectedNoise(message: string) {
   return EXPECTED_CONSOLE_NOISE.some((pattern) => pattern.test(message));
 }
+
+/**
+ * Wait until the catalogue stops changing.
+ *
+ * The app syncs on mount, and a sync replaces cached readings with live ones.
+ * Screenshots and accessibility scans taken mid-sync therefore saw a
+ * half-updated catalogue, which made both flaky. The header reports the
+ * tracked count, so it is a good signal to watch.
+ */
+export async function waitForCatalogToSettle(page: Page, timeoutMs = 20_000) {
+  const started = Date.now();
+  let previous = '';
+  let stableFor = 0;
+
+  while (Date.now() - started < timeoutMs) {
+    const signature = await page.evaluate(() => {
+      const header = document.querySelector('.feed-header p')?.textContent ?? '';
+      const badges = [...document.querySelectorAll('.model-card-badges > span')].length;
+      return `${header}|${badges}`;
+    });
+
+    stableFor = signature === previous ? stableFor + 1 : 0;
+    previous = signature;
+
+    if (stableFor >= 3) return;
+    await page.waitForTimeout(250);
+  }
+}

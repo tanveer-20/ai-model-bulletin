@@ -1,41 +1,376 @@
 [
   {
-    "id": "synced-meta-muse-wonder",
-    "name": "Meta: Muse Wonder",
-    "creator": "Meta AI",
-    "creatorLogoColor": "#0668E1",
+    "id": "synced-minimax-minimax-m3-1-flash-free",
+    "stableId": "openrouter:minimax/minimax-m3.1-flash:free",
+    "name": "MiniMax: MiniMax M3.1 Flash (free)",
+    "creator": "MiniMax",
+    "creatorLogoColor": "#EC4899",
     "version": "Live Sync",
-    "releaseDate": "2026-10-12",
-    "releaseDateFormatted": "Oct 12, 2026",
+    "releaseDate": "2026-10-19",
+    "releaseDateFormatted": "Oct 19, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "100% Free Endpoint",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0 input / $0 output per 1M tokens",
+      "Free endpoint on OpenRouter"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+video->text",
+      "license": "Free Open Endpoint"
+    },
+    "pricing": {
+      "inputPer1M": 0,
+      "outputPer1M": 0,
+      "isFreeTier": true,
+      "freeTierDetails": "Free endpoint on OpenRouter"
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/minimax/minimax-m3.1-flash:free",
+      "playground": "https://openrouter.ai/minimax/minimax-m3.1-flash:free"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-deepseek-deepseek-v4-1-flash-1017",
+    "stableId": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+    "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
+    "creator": "DeepSeek",
+    "creatorLogoColor": "#0EA5E9",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-17",
+    "releaseDateFormatted": "Oct 17, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0.15 input / $0.60 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.6,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017",
+      "playground": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-elorian-glimpse",
+    "stableId": "openrouter:elorian/glimpse",
+    "name": "Elorian: Glimpse",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-17",
+    "releaseDateFormatted": "Oct 17, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 262k tokens",
+      "Token Rate: $0.60 input / $3 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 262144,
+      "contextWindowDisplay": "262k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.6,
+      "outputPer1M": 3,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/elorian/glimpse",
+      "playground": "https://openrouter.ai/elorian/glimpse"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-xingchen-agi-xing4-0-29b-a4b-free",
+    "stableId": "openrouter:xingchen-agi/xing4.0-29b-a4b:free",
+    "name": "XingChen: Xing4.0 29B A4B (free)",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-16",
+    "releaseDateFormatted": "Oct 17, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "100% Free Endpoint",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 262k tokens",
+      "Token Rate: $0 input / $0 output per 1M tokens",
+      "Free endpoint on OpenRouter"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 262144,
+      "contextWindowDisplay": "262k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text->text",
+      "license": "Free Open Endpoint"
+    },
+    "pricing": {
+      "inputPer1M": 0,
+      "outputPer1M": 0,
+      "isFreeTier": true,
+      "freeTierDetails": "Free endpoint on OpenRouter"
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/xingchen-agi/xing4.0-29b-a4b:free",
+      "playground": "https://openrouter.ai/xingchen-agi/xing4.0-29b-a4b:free"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-reflection-beam-1-0-501b-a23b",
+    "stableId": "openrouter:reflection/beam-1.0-501b-a23b",
+    "name": "Reflection: Beam 1.0 501B A23B",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-16",
+    "releaseDateFormatted": "Oct 16, 2026",
     "predecessor": "Prior Revision",
     "badge": "Live Reasoning Drop",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal",
-      "open-weight"
-    ],
-    "headline": "Muse Wonder is a frontier reasoning model from Meta, designed for complex personal and professional agentic tasks. It accepts text, images, video, audio, and PDF documents and returns text, with...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $4.00 input / $20.00 output per 1M tokens",
+      "Token Rate: $0.30 input / $1 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $4.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($4.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $4.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.3,
+      "outputPer1M": 1,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/reflection/beam-1.0-501b-a23b",
+      "playground": "https://openrouter.ai/reflection/beam-1.0-501b-a23b"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-inception-mercury-3",
+    "stableId": "openrouter:inception/mercury-3",
+    "name": "Inception: Mercury 3",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-16",
+    "releaseDateFormatted": "Oct 16, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0.10 input / $0.35 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.1,
+      "outputPer1M": 0.35,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/inception/mercury-3",
+      "playground": "https://openrouter.ai/inception/mercury-3"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-meta-muse-spark-open",
+    "stableId": "openrouter:meta/muse-spark-open",
+    "name": "Meta: Muse Spark Open",
+    "creator": "Meta AI",
+    "creatorLogoColor": "#0668E1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-15",
+    "releaseDateFormatted": "Oct 15, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Reasoning Drop",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $1.25 input / $4.25 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -48,391 +383,51 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 4,
-      "outputPer1M": 20,
+      "inputPer1M": 1.25,
+      "outputPer1M": 4.25,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1442,
-      "tokensPerSecond": 85,
-      "sweBench": 83.4,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
-      "openRouter": "https://openrouter.ai/meta/muse-wonder",
-      "playground": "https://openrouter.ai/meta/muse-wonder"
+      "openRouter": "https://openrouter.ai/meta/muse-spark-open",
+      "playground": "https://openrouter.ai/meta/muse-spark-open"
     },
     "isUserAdded": false
   },
   {
-    "id": "synced-stepfun-step-5-preview",
-    "name": "StepFun: Step 5 Preview",
-    "creator": "StepFun",
-    "creatorLogoColor": "#3B82F6",
+    "id": "synced-nvidia-nemotron-3-5-super-vl",
+    "stableId": "openrouter:nvidia/nemotron-3.5-super-vl",
+    "name": "NVIDIA: Nemotron 3.5 Super VL",
+    "creator": "NVIDIA",
+    "creatorLogoColor": "#76B900",
     "version": "Live Sync",
-    "releaseDate": "2026-10-08",
-    "releaseDateFormatted": "Oct 8, 2026",
+    "releaseDate": "2026-10-15",
+    "releaseDateFormatted": "Oct 15, 2026",
     "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
+    "badge": "Live Synced",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "Step 5 Preview is StepFun's flagship model for agentic work, built on a sparse Mixture-of-Experts architecture (27B active / 600B total parameters). It performs strongly in software engineering and professional...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $1.00 input / $2.70 output per 1M tokens",
+      "Token Rate: $0.15 input / $0.50 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $1.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($1.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $1.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1000000,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 1,
-      "outputPer1M": 2.7,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/stepfun/step-5-preview",
-      "playground": "https://openrouter.ai/stepfun/step-5-preview"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-anthropic-claude-haiku-5-5",
-    "name": "Anthropic: Claude Haiku 5.5",
-    "creator": "Anthropic",
-    "creatorLogoColor": "#D97706",
-    "version": "Live Sync",
-    "releaseDate": "2026-10-07",
-    "releaseDateFormatted": "Oct 8, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal",
-      "ultra-fast"
-    ],
-    "headline": "Claude Haiku 5.5 is Anthropic's small, fast model for high-volume, cost-sensitive work such as summarization, subagents, and browser use. It succeeds Claude Haiku 4.5 with stronger coding, computer use, and...",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.10 input / $0.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $0.10/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.10/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.10/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1000000,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.1,
-      "outputPer1M": 0.5,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1445,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/anthropic/claude-haiku-5.5",
-      "playground": "https://openrouter.ai/anthropic/claude-haiku-5.5"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-anthropic-claude-haiku-5-5-batch",
-    "name": "Anthropic: Claude Haiku 5.5 (batch)",
-    "creator": "Anthropic",
-    "creatorLogoColor": "#D97706",
-    "version": "Live Sync",
-    "releaseDate": "2026-10-07",
-    "releaseDateFormatted": "Oct 8, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal",
-      "ultra-fast"
-    ],
-    "headline": "Claude Haiku 5.5 is Anthropic's small, fast model for high-volume, cost-sensitive work such as summarization, subagents, and browser use. It succeeds Claude Haiku 4.5 with stronger coding, computer use, and...",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.05 input / $0.25 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $0.05/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.05/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.05/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1000000,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.05,
-      "outputPer1M": 0.25,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1445,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/anthropic/claude-haiku-5.5:batch",
-      "playground": "https://openrouter.ai/anthropic/claude-haiku-5.5:batch"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-google-gemini-nano-banana-2-1",
-    "name": "Google: Nano Banana 2.1",
-    "creator": "Google",
-    "creatorLogoColor": "#4285F4",
-    "version": "Live Sync",
-    "releaseDate": "2026-10-06",
-    "releaseDateFormatted": "Oct 6, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal",
-      "ultra-fast"
-    ],
-    "headline": "Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google's image generation and editing model on the Flash tier, succeeding Nano Banana 2 and Nano Banana Pro. It improves product recontextualization,...",
-    "summaryPoints": [
-      "Context Length: 66k tokens",
-      "Token Rate: $1.50 input / $7.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 66k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 66k tokens | Cost: $1.50/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($1.50/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $1.50/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 65536,
-      "contextWindowDisplay": "66k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image->text+image",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 1.5,
-      "outputPer1M": 7.5,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/google/gemini-nano-banana-2.1",
-      "playground": "https://openrouter.ai/google/gemini-nano-banana-2.1"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-mistralai-mistral-large-4-0",
-    "name": "Mistral: Mistral Large 4",
-    "creator": "Mistral AI",
-    "creatorLogoColor": "#FF7000",
-    "version": "Live Sync",
-    "releaseDate": "2026-10-06",
-    "releaseDateFormatted": "Oct 6, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "multimodal",
-      "open-weight"
-    ],
-    "headline": "Mistral Large 4 is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window with up...",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.68 input / $2.09 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $0.68/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.68/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.68/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -440,235 +435,113 @@
       "contextWindowTokens": 1048576,
       "contextWindowDisplay": "1 Million tokens (1M)",
       "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image->text",
+      "reasoningCapability": "Standard",
+      "modality": "text+image+video->text",
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.68,
-      "outputPer1M": 2.09,
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.5,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
-      "openRouter": "https://openrouter.ai/mistralai/mistral-large-4-0",
-      "playground": "https://openrouter.ai/mistralai/mistral-large-4-0"
+      "openRouter": "https://openrouter.ai/nvidia/nemotron-3.5-super-vl",
+      "playground": "https://openrouter.ai/nvidia/nemotron-3.5-super-vl"
     },
     "isUserAdded": false
   },
   {
-    "id": "synced-inclusionai-ling-3-1-flash",
-    "name": "inclusionAI: Ling 3.1 Flash",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
+    "id": "synced-nvidia-nemotron-3-5-super-vl-free",
+    "stableId": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+    "name": "NVIDIA: Nemotron 3.5 Super VL (free)",
+    "creator": "NVIDIA",
+    "creatorLogoColor": "#76B900",
     "version": "Live Sync",
-    "releaseDate": "2026-10-02",
-    "releaseDateFormatted": "Oct 2, 2026",
+    "releaseDate": "2026-10-15",
+    "releaseDateFormatted": "Oct 15, 2026",
     "predecessor": "Prior Revision",
     "badge": "100% Free Endpoint",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "reasoning",
-      "open-weight",
-      "ultra-fast"
-    ],
-    "headline": "Ling 3.1 Flash is a hybrid reasoning mixture-of-experts model from inclusionAI, with 25B active parameters out of 560B total.",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $0.00 input / $0.00 output per 1M tokens",
-      "100% Free API access on OpenRouter Free Tier"
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0 input / $0 output per 1M tokens",
+      "Free endpoint on OpenRouter"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and zero cost.",
-      "keyGains": [
-        "Verified live context capacity of 262k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 262k tokens | Cost: $0.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "100% Free alternative to closed commercial APIs for high-volume developer testing.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with 100% free credits."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
       "architecture": "Transformer",
-      "contextWindowTokens": 262144,
-      "contextWindowDisplay": "262k tokens",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
       "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
+      "reasoningCapability": "Standard",
+      "modality": "text+image+video->text",
       "license": "Free Open Endpoint"
     },
     "pricing": {
       "inputPer1M": 0,
       "outputPer1M": 0,
       "isFreeTier": true,
-      "freeTierDetails": "100% Free endpoint on OpenRouter"
+      "freeTierDetails": "Free endpoint on OpenRouter"
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 110,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Completely free for personal development"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
-      "openRouter": "https://openrouter.ai/inclusionai/ling-3.1-flash",
-      "playground": "https://openrouter.ai/inclusionai/ling-3.1-flash"
+      "openRouter": "https://openrouter.ai/nvidia/nemotron-3.5-super-vl:free",
+      "playground": "https://openrouter.ai/nvidia/nemotron-3.5-super-vl:free"
     },
     "isUserAdded": false
   },
   {
-    "id": "synced-apodex-apodex-1-1-mini-free",
-    "name": "Apodex: Apodex 1.1 Mini (free)",
+    "id": "synced-unbiased-pareto-26-10",
+    "stableId": "openrouter:unbiased/pareto-26.10",
+    "name": "Pareto 26.10",
     "creator": "Open Community",
     "creatorLogoColor": "#6366F1",
     "version": "Live Sync",
-    "releaseDate": "2026-10-01",
-    "releaseDateFormatted": "Oct 1, 2026",
+    "releaseDate": "2026-10-15",
+    "releaseDateFormatted": "Oct 15, 2026",
     "predecessor": "Prior Revision",
-    "badge": "100% Free Endpoint",
+    "badge": "Live Synced",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "reasoning",
-      "open-weight",
-      "ultra-fast"
-    ],
-    "headline": "Apodex 1.1 Mini is a reasoning-first model from Apodex, built for complex, long-horizon research and forecasting tasks. It works directly with files, data, code, and tools to produce verifiable results,...",
-    "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $0.00 input / $0.00 output per 1M tokens",
-      "100% Free API access on OpenRouter Free Tier"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and zero cost.",
-      "keyGains": [
-        "Verified live context capacity of 262k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 262k tokens | Cost: $0.00/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "100% Free alternative to closed commercial APIs for high-volume developer testing.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with 100% free credits."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 262144,
-      "contextWindowDisplay": "262k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
-      "license": "Free Open Endpoint"
-    },
-    "pricing": {
-      "inputPer1M": 0,
-      "outputPer1M": 0,
-      "isFreeTier": true,
-      "freeTierDetails": "100% Free endpoint on OpenRouter"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 110,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Completely free for personal development"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/apodex/apodex-1.1-mini:free",
-      "playground": "https://openrouter.ai/apodex/apodex-1.1-mini:free"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-unbiased-pareto-26-10-preview",
-    "name": "Pareto 26.10 Preview",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-10-01",
-    "releaseDateFormatted": "Oct 1, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "⚡ Live Synced",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "multimodal",
-      "open-weight"
-    ],
-    "headline": "Pareto is a multimodal composite model built for research, coding, and agentic workflows, while delivering frontier-level performance across a broad range of general-purpose tasks. This is a preview of the...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1 Million tokens (1M)",
       "Token Rate: $0.80 input / $3.20 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $0.80/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.80/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.80/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -684,36 +557,819 @@
       "inputPer1M": 0.8,
       "outputPer1M": 3.2,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1360,
-      "tokensPerSecond": 85,
-      "sweBench": 62.5,
-      "math500": 72,
-      "gpqaDiamond": 51,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
-      "openRouter": "https://openrouter.ai/unbiased/pareto-26.10-preview",
-      "playground": "https://openrouter.ai/unbiased/pareto-26.10-preview"
+      "openRouter": "https://openrouter.ai/unbiased/pareto-26.10",
+      "playground": "https://openrouter.ai/unbiased/pareto-26.10"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced--unbiased-pareto-latest",
+    "stableId": "openrouter:~unbiased/pareto-latest",
+    "name": "Pareto Latest",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-13",
+    "releaseDateFormatted": "Oct 14, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0.80 input / $3.20 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.8,
+      "outputPer1M": 3.2,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/~unbiased/pareto-latest",
+      "playground": "https://openrouter.ai/~unbiased/pareto-latest"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-unbiased-pareto-26-9",
+    "stableId": "openrouter:unbiased/pareto-26.9",
+    "name": "Pareto 26.9",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-13",
+    "releaseDateFormatted": "Oct 14, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 262k tokens",
+      "Token Rate: $2.50 input / $7.50 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 262144,
+      "contextWindowDisplay": "262k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 2.5,
+      "outputPer1M": 7.5,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/unbiased/pareto-26.9",
+      "playground": "https://openrouter.ai/unbiased/pareto-26.9"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-liquid-lfm-2-5-24b-a2b",
+    "stableId": "openrouter:liquid/lfm-2.5-24b-a2b",
+    "name": "LiquidAI: LFM2.5-24B-A2B",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-13",
+    "releaseDateFormatted": "Oct 13, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Reasoning Drop",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 128k tokens",
+      "Token Rate: $0.05 input / $0.70 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 128000,
+      "contextWindowDisplay": "128k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.05,
+      "outputPer1M": 0.7,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/liquid/lfm-2.5-24b-a2b",
+      "playground": "https://openrouter.ai/liquid/lfm-2.5-24b-a2b"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-google-gemini-4-argon",
+    "stableId": "openrouter:google/gemini-4-argon",
+    "name": "Google: Gemini 4 Argon",
+    "creator": "Google",
+    "creatorLogoColor": "#4285F4",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-13",
+    "releaseDateFormatted": "Oct 13, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Reasoning Drop",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $2 input / $10 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file+audio+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 2,
+      "outputPer1M": 10,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/google/gemini-4-argon",
+      "playground": "https://openrouter.ai/google/gemini-4-argon"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-google-gemini-4-argon-batch",
+    "stableId": "openrouter:google/gemini-4-argon:batch",
+    "name": "Google: Gemini 4 Argon (batch)",
+    "creator": "Google",
+    "creatorLogoColor": "#4285F4",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-13",
+    "releaseDateFormatted": "Oct 13, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Reasoning Drop",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $1 input / $5 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file+audio+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 1,
+      "outputPer1M": 5,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/google/gemini-4-argon:batch",
+      "playground": "https://openrouter.ai/google/gemini-4-argon:batch"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-scaledown-summarize",
+    "stableId": "openrouter:scaledown/summarize",
+    "name": "ScaleDown: Summarize",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-13",
+    "releaseDateFormatted": "Oct 13, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0.04 input / $0 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.04,
+      "outputPer1M": 0,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/scaledown/summarize",
+      "playground": "https://openrouter.ai/scaledown/summarize"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-scaledown-extract",
+    "stableId": "openrouter:scaledown/extract",
+    "name": "ScaleDown: Extract",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-13",
+    "releaseDateFormatted": "Oct 13, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0.04 input / $0 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.04,
+      "outputPer1M": 0,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/scaledown/extract",
+      "playground": "https://openrouter.ai/scaledown/extract"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-meta-muse-wonder",
+    "stableId": "openrouter:meta/muse-wonder",
+    "name": "Meta: Muse Wonder",
+    "creator": "Meta AI",
+    "creatorLogoColor": "#0668E1",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-12",
+    "releaseDateFormatted": "Oct 12, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Reasoning Drop",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $4 input / $20 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file+audio+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 4,
+      "outputPer1M": 20,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/meta/muse-wonder",
+      "playground": "https://openrouter.ai/meta/muse-wonder"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-stepfun-step-5-preview",
+    "stableId": "openrouter:stepfun/step-5-preview",
+    "name": "StepFun: Step 5 Preview",
+    "creator": "StepFun",
+    "creatorLogoColor": "#3B82F6",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-08",
+    "releaseDateFormatted": "Oct 8, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Reasoning Drop",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $1 input / $2.70 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 1,
+      "outputPer1M": 2.7,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/stepfun/step-5-preview",
+      "playground": "https://openrouter.ai/stepfun/step-5-preview"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-anthropic-claude-haiku-5-5",
+    "stableId": "openrouter:anthropic/claude-haiku-5.5",
+    "name": "Anthropic: Claude Haiku 5.5",
+    "creator": "Anthropic",
+    "creatorLogoColor": "#D97706",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-07",
+    "releaseDateFormatted": "Oct 8, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0.10 input / $0.50 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.1,
+      "outputPer1M": 0.5,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/anthropic/claude-haiku-5.5",
+      "playground": "https://openrouter.ai/anthropic/claude-haiku-5.5"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-anthropic-claude-haiku-5-5-batch",
+    "stableId": "openrouter:anthropic/claude-haiku-5.5:batch",
+    "name": "Anthropic: Claude Haiku 5.5 (batch)",
+    "creator": "Anthropic",
+    "creatorLogoColor": "#D97706",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-07",
+    "releaseDateFormatted": "Oct 8, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $0.05 input / $0.25 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.05,
+      "outputPer1M": 0.25,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/anthropic/claude-haiku-5.5:batch",
+      "playground": "https://openrouter.ai/anthropic/claude-haiku-5.5:batch"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-google-gemini-nano-banana-2-1",
+    "stableId": "openrouter:google/gemini-nano-banana-2.1",
+    "name": "Google: Nano Banana 2.1",
+    "creator": "Google",
+    "creatorLogoColor": "#4285F4",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-06",
+    "releaseDateFormatted": "Oct 6, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 66k tokens",
+      "Token Rate: $1.50 input / $7.50 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 65536,
+      "contextWindowDisplay": "66k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text+image",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 1.5,
+      "outputPer1M": 7.5,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/google/gemini-nano-banana-2.1",
+      "playground": "https://openrouter.ai/google/gemini-nano-banana-2.1"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-mistralai-mistral-large-4-0",
+    "stableId": "openrouter:mistralai/mistral-large-4-0",
+    "name": "Mistral: Mistral Large 4",
+    "creator": "Mistral AI",
+    "creatorLogoColor": "#FF7000",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-06",
+    "releaseDateFormatted": "Oct 6, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 1 Million tokens (1M)",
+      "Token Rate: $1.36 input / $4.18 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 1.36,
+      "outputPer1M": 4.18,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/mistralai/mistral-large-4-0",
+      "playground": "https://openrouter.ai/mistralai/mistral-large-4-0"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-inclusionai-ling-3-1-flash",
+    "stableId": "openrouter:inclusionai/ling-3.1-flash",
+    "name": "inclusionAI: Ling 3.1 Flash",
+    "creator": "InclusionAI",
+    "creatorLogoColor": "#14B8A6",
+    "version": "Live Sync",
+    "releaseDate": "2026-10-02",
+    "releaseDateFormatted": "Oct 2, 2026",
+    "predecessor": "Prior Revision",
+    "badge": "Live Synced",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
+    "summaryPoints": [
+      "Context Length: 262k tokens",
+      "Token Rate: $0.075 input / $0.225 output per 1M tokens",
+      "Direct pay-per-token API endpoint"
+    ],
+    "beatsPredecessor": {
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 262144,
+      "contextWindowDisplay": "262k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.075,
+      "outputPer1M": 0.225,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/inclusionai/ling-3.1-flash",
+      "playground": "https://openrouter.ai/inclusionai/ling-3.1-flash"
     },
     "isUserAdded": false
   },
   {
     "id": "synced-openai-gpt-6-1-sol-pro",
+    "stableId": "openrouter:openai/gpt-6.1-sol-pro",
     "name": "OpenAI: GPT-6.1 Sol Pro",
     "creator": "OpenAI",
     "creatorLogoColor": "#10A37F",
@@ -724,30 +1380,23 @@
     "badge": "Live Reasoning Drop",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6.1 Sol Pro is the same underlying model as [GPT-6.1 Sol](https://openrouter.ai/openai/gpt-6.1-sol), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $2.00 input / $10.00 output per 1M tokens",
+      "Token Rate: $2 input / $10 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $2.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($2.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $2.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -763,28 +1412,12 @@
       "inputPer1M": 2,
       "outputPer1M": 10,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.1-sol-pro",
       "playground": "https://openrouter.ai/openai/gpt-6.1-sol-pro"
@@ -793,6 +1426,7 @@
   },
   {
     "id": "synced-openai-gpt-6-1-sol-pro-batch",
+    "stableId": "openrouter:openai/gpt-6.1-sol-pro:batch",
     "name": "OpenAI: GPT-6.1 Sol Pro (batch)",
     "creator": "OpenAI",
     "creatorLogoColor": "#10A37F",
@@ -803,30 +1437,23 @@
     "badge": "Live Reasoning Drop",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6.1 Sol Pro is the same underlying model as [GPT-6.1 Sol](https://openrouter.ai/openai/gpt-6.1-sol), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $1.00 input / $5.00 output per 1M tokens",
+      "Token Rate: $1 input / $5 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $1.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($1.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $1.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -842,28 +1469,12 @@
       "inputPer1M": 1,
       "outputPer1M": 5,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.1-sol-pro:batch",
       "playground": "https://openrouter.ai/openai/gpt-6.1-sol-pro:batch"
@@ -872,6 +1483,7 @@
   },
   {
     "id": "synced-openai-gpt-6-1-sol",
+    "stableId": "openrouter:openai/gpt-6.1-sol",
     "name": "OpenAI: GPT-6.1 Sol",
     "creator": "OpenAI",
     "creatorLogoColor": "#10A37F",
@@ -882,30 +1494,23 @@
     "badge": "Live Reasoning Drop",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is suited for agentic coding, computer use, document-heavy professional...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $2.00 input / $10.00 output per 1M tokens",
+      "Token Rate: $2 input / $10 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $2.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($2.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $2.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -921,28 +1526,12 @@
       "inputPer1M": 2,
       "outputPer1M": 10,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.1-sol",
       "playground": "https://openrouter.ai/openai/gpt-6.1-sol"
@@ -951,6 +1540,7 @@
   },
   {
     "id": "synced-openai-gpt-6-1-sol-batch",
+    "stableId": "openrouter:openai/gpt-6.1-sol:batch",
     "name": "OpenAI: GPT-6.1 Sol (batch)",
     "creator": "OpenAI",
     "creatorLogoColor": "#10A37F",
@@ -961,30 +1551,23 @@
     "badge": "Live Reasoning Drop",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is suited for agentic coding, computer use, document-heavy professional...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $1.00 input / $5.00 output per 1M tokens",
+      "Token Rate: $1 input / $5 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $1.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($1.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $1.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -1000,28 +1583,12 @@
       "inputPer1M": 1,
       "outputPer1M": 5,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.1-sol:batch",
       "playground": "https://openrouter.ai/openai/gpt-6.1-sol:batch"
@@ -1030,6 +1597,7 @@
   },
   {
     "id": "synced-anthropic-claude-sonnet-5-5",
+    "stableId": "openrouter:anthropic/claude-sonnet-5.5",
     "name": "Anthropic: Claude Sonnet 5.5",
     "creator": "Anthropic",
     "creatorLogoColor": "#D97706",
@@ -1040,30 +1608,23 @@
     "badge": "Live Reasoning Drop",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "Claude Sonnet 5.5 is Anthropic's Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direct upgrade. It is especially strong at building features, fixing bugs, and producing...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $2.00 input / $10.00 output per 1M tokens",
+      "Token Rate: $2 input / $10 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $2.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($2.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $2.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -1079,28 +1640,12 @@
       "inputPer1M": 2,
       "outputPer1M": 10,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1445,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
       "openRouter": "https://openrouter.ai/anthropic/claude-sonnet-5.5",
       "playground": "https://openrouter.ai/anthropic/claude-sonnet-5.5"
@@ -1109,6 +1654,7 @@
   },
   {
     "id": "synced-anthropic-claude-sonnet-5-5-batch",
+    "stableId": "openrouter:anthropic/claude-sonnet-5.5:batch",
     "name": "Anthropic: Claude Sonnet 5.5 (batch)",
     "creator": "Anthropic",
     "creatorLogoColor": "#D97706",
@@ -1119,30 +1665,23 @@
     "badge": "Live Reasoning Drop",
     "isNew": true,
     "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "Claude Sonnet 5.5 is Anthropic's Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direct upgrade. It is especially strong at building features, fixing bugs, and producing...",
+    "categories": [],
+    "headline": "Live release tracked from openrouter.",
     "summaryPoints": [
       "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $1.00 input / $5.00 output per 1M tokens",
+      "Token Rate: $1 input / $5 output per 1M tokens",
       "Direct pay-per-token API endpoint"
     ],
     "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $1.00/1M"
+      "highlight": "No editorial comparison has been written for this release.",
+      "keyGains": [],
+      "benchmarkDelta": ""
     },
     "competesWithFrontier": {
-      "stance": "Competitive pricing ($1.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $1.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
+      "stance": "Not yet compared against the frontier.",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": "Live endpoint tracked automatically from OpenRouter."
     },
     "specs": {
       "parameters": "Cloud Routed",
@@ -1158,1213 +1697,15 @@
       "inputPer1M": 1,
       "outputPer1M": 5,
       "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
+      "freeTierDetails": ""
     },
-    "benchmarks": {
-      "chatbotArenaElo": 1445,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
     "links": {
       "openRouter": "https://openrouter.ai/anthropic/claude-sonnet-5.5:batch",
       "playground": "https://openrouter.ai/anthropic/claude-sonnet-5.5:batch"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-typesafe-jev-router",
-    "name": "TypeSafe: Jev Router",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-25",
-    "releaseDateFormatted": "Sep 26, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "100% Free Endpoint",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "multimodal",
-      "open-weight",
-      "ultra-fast"
-    ],
-    "headline": "Jev Router picks the best model and reasoning effort for each request, balancing quality, speed, and cost. It runs on [Jev](https://openrouter.ai/~typesafe/jev-latest), TypeSafe's first System One model, and adapts as your...",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.00 input / $0.00 output per 1M tokens",
-      "100% Free API access on OpenRouter Free Tier"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and zero cost.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $0.00/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "100% Free alternative to closed commercial APIs for high-volume developer testing.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with 100% free credits."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1000000,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Standard",
-      "modality": "text+image+file+audio+video->text",
-      "license": "Free Open Endpoint"
-    },
-    "pricing": {
-      "inputPer1M": 0,
-      "outputPer1M": 0,
-      "isFreeTier": true,
-      "freeTierDetails": "100% Free endpoint on OpenRouter"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1360,
-      "tokensPerSecond": 110,
-      "sweBench": 62.5,
-      "math500": 72,
-      "gpqaDiamond": 51,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Completely free for personal development"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/typesafe/jev-router",
-      "playground": "https://openrouter.ai/typesafe/jev-router"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-perceptron-perceptron-mk1-5",
-    "name": "Perceptron: Perceptron Mk1.5",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-25",
-    "releaseDateFormatted": "Sep 25, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "multimodal",
-      "open-weight"
-    ],
-    "headline": "Perceptron Mk1.5 is Perceptron's embodied reasoning model for physical agents. It accepts text, image, video, and audio input, and answers with text plus optional structured annotations: points, boxes, polygons, tracks,...",
-    "summaryPoints": [
-      "Context Length: 37k tokens",
-      "Token Rate: $0.15 input / $1.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 37k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 37k tokens | Cost: $0.15/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.15/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.15/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 36864,
-      "contextWindowDisplay": "37k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+audio+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.15,
-      "outputPer1M": 1.5,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/perceptron/perceptron-mk1.5",
-      "playground": "https://openrouter.ai/perceptron/perceptron-mk1.5"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-fireworks-ember-1",
-    "name": "Fireworks: Ember-1",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-24",
-    "releaseDateFormatted": "Sep 24, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "multimodal",
-      "open-weight"
-    ],
-    "headline": "Ember-1 is a specialized reasoning model from Fireworks Research, built on [Kimi K3](https://openrouter.ai/moonshotai/kimi-k3). It is designed to make every token go further: it produces shorter reasoning traces, using roughly 40%...",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $3.00 input / $15.00 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $3.00/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($3.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $3.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 3,
-      "outputPer1M": 15,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/fireworks/ember-1",
-      "playground": "https://openrouter.ai/fireworks/ember-1"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-z-ai-glm-5-3-prime",
-    "name": "Z.ai: GLM 5.3 Prime",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-23",
-    "releaseDateFormatted": "Sep 24, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "open-weight"
-    ],
-    "headline": "GLM-5.3-Prime is the high-speed variant of Z.ai's GLM-5.3, inheriting its full capabilities while delivering 1.5–2× the output throughput through inference acceleration. It supports text input and output with a 1M-token...",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $2.80 input / $8.80 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $2.80/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($2.80/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $2.80/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1000000,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 2.8,
-      "outputPer1M": 8.8,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/z-ai/glm-5.3-prime",
-      "playground": "https://openrouter.ai/z-ai/glm-5.3-prime"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-qwen-qwen3-8-max-prime",
-    "name": "Qwen: Qwen3.8 Max Prime",
-    "creator": "Alibaba Cloud",
-    "creatorLogoColor": "#FF6A00",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-23",
-    "releaseDateFormatted": "Sep 24, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "multimodal",
-      "open-weight"
-    ],
-    "headline": "Qwen3.8 Max Prime is a higher-throughput variant of Qwen3.8 Max from Alibaba's Qwen team, served as a separate SKU at a higher price point. It accepts text, image, and video...",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $4.00 input / $12.00 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1 Million tokens (1M) | Cost: $4.00/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($4.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $4.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1000000,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 4,
-      "outputPer1M": 12,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/qwen/qwen3.8-max-prime",
-      "playground": "https://openrouter.ai/qwen/qwen3.8-max-prime"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-aion-labs-aion-3-5-mini",
-    "name": "AionLabs: Aion 3.5 Mini",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-23",
-    "releaseDateFormatted": "Sep 23, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "open-weight",
-      "ultra-fast"
-    ],
-    "headline": "Aion 3.5 Mini is a multi-model roleplaying and storytelling system from AionLabs, built on the GLM family of models. It is the smaller, lower-cost sibling of Aion 3.5 and uses...",
-    "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $0.70 input / $1.40 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 262k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 262k tokens | Cost: $0.70/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.70/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.70/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 262144,
-      "contextWindowDisplay": "262k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.7,
-      "outputPer1M": 1.4,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/aion-labs/aion-3.5-mini",
-      "playground": "https://openrouter.ai/aion-labs/aion-3.5-mini"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-aion-labs-aion-3-5",
-    "name": "AionLabs: Aion 3.5",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-23",
-    "releaseDateFormatted": "Sep 23, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "open-weight"
-    ],
-    "headline": "Aion 3.5 is a multi-model roleplaying and storytelling system from AionLabs, built on the GLM family of models. It uses a collaborative generation process in which multiple specialized models each...",
-    "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $3.00 input / $6.00 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 262k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 262k tokens | Cost: $3.00/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($3.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $3.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 262144,
-      "contextWindowDisplay": "262k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 3,
-      "outputPer1M": 6,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/aion-labs/aion-3.5",
-      "playground": "https://openrouter.ai/aion-labs/aion-3.5"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-upstage-solar-mini4",
-    "name": "Upstage: Solar Mini 4",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-23",
-    "releaseDateFormatted": "Sep 23, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "open-weight",
-      "ultra-fast"
-    ],
-    "headline": "Solar Mini 4 is Upstage's compact, cost-efficient language model, a 35B-parameter mixture-of-experts with 3B active parameters and a 524K context window. It is built for agentic use cases where response...",
-    "summaryPoints": [
-      "Context Length: 524k tokens",
-      "Token Rate: $0.05 input / $0.20 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 524k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 524k tokens | Cost: $0.05/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.05/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.05/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 524288,
-      "contextWindowDisplay": "524k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.05,
-      "outputPer1M": 0.2,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/upstage/solar-mini4",
-      "playground": "https://openrouter.ai/upstage/solar-mini4"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-cohere-command-a-plus",
-    "name": "Cohere: Command A+",
-    "creator": "Cohere",
-    "creatorLogoColor": "#39594C",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-22",
-    "releaseDateFormatted": "Sep 23, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "Command A+ is Cohere's flagship model for enterprise agentic workflows. It accepts text and image inputs with a 192K context window, supports native tool calling with strict tool schemas, structured...",
-    "summaryPoints": [
-      "Context Length: 192k tokens",
-      "Token Rate: $0.30 input / $1.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 192k tokens",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 192k tokens | Cost: $0.30/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.30/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.30/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 192000,
-      "contextWindowDisplay": "192k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.3,
-      "outputPer1M": 1.5,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1410,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/cohere/command-a-plus",
-      "playground": "https://openrouter.ai/cohere/command-a-plus"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-luna-pro",
-    "name": "OpenAI: GPT-6 Luna Pro",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-22",
-    "releaseDateFormatted": "Sep 22, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6 Luna Pro is the same underlying model as [GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $0.10 input / $0.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $0.10/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.10/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.10/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.1,
-      "outputPer1M": 0.5,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6-luna-pro",
-      "playground": "https://openrouter.ai/openai/gpt-6-luna-pro"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-luna-pro-batch",
-    "name": "OpenAI: GPT-6 Luna Pro (batch)",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-22",
-    "releaseDateFormatted": "Sep 22, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6 Luna Pro is the same underlying model as [GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $0.05 input / $0.25 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $0.05/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.05/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.05/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.05,
-      "outputPer1M": 0.25,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6-luna-pro:batch",
-      "playground": "https://openrouter.ai/openai/gpt-6-luna-pro:batch"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-luna",
-    "name": "OpenAI: GPT-6 Luna",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-22",
-    "releaseDateFormatted": "Sep 22, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6 Luna is the fast, cost-efficient model in OpenAI's GPT-6 series, positioned below GPT-6 Sol. It is suited for high-volume and latency-sensitive workloads such as chat, classification, and lightweight agentic...",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $0.10 input / $0.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $0.10/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.10/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.10/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.1,
-      "outputPer1M": 0.5,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6-luna",
-      "playground": "https://openrouter.ai/openai/gpt-6-luna"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-luna-batch",
-    "name": "OpenAI: GPT-6 Luna (batch)",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-22",
-    "releaseDateFormatted": "Sep 22, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6 Luna is the fast, cost-efficient model in OpenAI's GPT-6 series, positioned below GPT-6 Sol. It is suited for high-volume and latency-sensitive workloads such as chat, classification, and lightweight agentic...",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $0.05 input / $0.25 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $0.05/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($0.05/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $0.05/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.05,
-      "outputPer1M": 0.25,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6-luna:batch",
-      "playground": "https://openrouter.ai/openai/gpt-6-luna:batch"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-sol-pro",
-    "name": "OpenAI: GPT-6 Sol Pro",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-22",
-    "releaseDateFormatted": "Sep 22, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6 Sol Pro is the same underlying model as [GPT-6 Sol](https://openrouter.ai/openai/gpt-6-sol), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $2.00 input / $10.00 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $2.00/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($2.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $2.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 2,
-      "outputPer1M": 10,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6-sol-pro",
-      "playground": "https://openrouter.ai/openai/gpt-6-sol-pro"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-sol-pro-batch",
-    "name": "OpenAI: GPT-6 Sol Pro (batch)",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-09-22",
-    "releaseDateFormatted": "Sep 22, 2026",
-    "predecessor": "Prior Revision",
-    "badge": "Live Reasoning Drop",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [
-      "frontier",
-      "reasoning",
-      "multimodal"
-    ],
-    "headline": "GPT-6 Sol Pro is the same underlying model as [GPT-6 Sol](https://openrouter.ai/openai/gpt-6-sol), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $1.00 input / $5.00 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
-    "beatsPredecessor": {
-      "highlight": "Dynamic iteration offering updated weights, lower latency, and optimized token pricing.",
-      "keyGains": [
-        "Verified live context capacity of 1.1 Million tokens (1M)",
-        "Enhanced throughput via OpenRouter global multi-provider load balancing"
-      ],
-      "benchmarkDelta": "Context: 1.1 Million tokens (1M) | Cost: $1.00/1M"
-    },
-    "competesWithFrontier": {
-      "stance": "Competitive pricing ($1.00/1M) against frontier flagships.",
-      "vsAnthropic": "Provides high-throughput API routing at $1.00/1M vs Claude 3.7 ($3.00/1M).",
-      "vsOpenAI": "Alternative to GPT-4o and o3-mini with transparent multi-provider failover.",
-      "keyDifferentiator": "Live OpenRouter multi-provider routing with zero markup wholesale pricing."
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 1,
-      "outputPer1M": 5,
-      "isFreeTier": false,
-      "freeTierDetails": "Pay per token via OpenRouter API"
-    },
-    "benchmarks": {
-      "chatbotArenaElo": 1440,
-      "tokensPerSecond": 85,
-      "sweBench": 76.5,
-      "math500": 88,
-      "gpqaDiamond": 65,
-      "mmluPro": 80,
-      "humanEval": 88
-    },
-    "strengths": [
-      "High-availability OpenRouter endpoint with automatic provider failover",
-      "Cost-effective token economics"
-    ],
-    "weaknesses": [
-      "Third-party cloud router latency may vary by provider"
-    ],
-    "bestFor": [
-      "Instant playground testing and rapid prototyping",
-      "API pipelines requiring fallback redundancy"
-    ],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6-sol-pro:batch",
-      "playground": "https://openrouter.ai/openai/gpt-6-sol-pro:batch"
     },
     "isUserAdded": false
   }

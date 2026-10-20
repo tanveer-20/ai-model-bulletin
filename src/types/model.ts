@@ -24,6 +24,13 @@ export interface ModelEntry {
    * Falls back to `id` for entries that predate it.
    */
   stableId?: string;
+  /**
+   * Whether this reading came from the source in this session (`live`) or
+   * from a cache (`cached`). It is deliberately *not* part of the identity:
+   * the same release is the same release whether it was just fetched or
+   * restored from disk an hour ago.
+   */
+  origin?: 'live' | 'cached';
   name: string;
   creator: string; // Google, Anthropic, OpenAI, DeepSeek, xAI, Alibaba, Meta, Mistral, Moonshot, Microsoft
   creatorLogoColor: string;

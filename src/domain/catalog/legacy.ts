@@ -39,9 +39,27 @@ export function isRecentRelease(releaseDate: string, now: Date): boolean {
 export type SyncState = 'live' | 'cached' | 'none';
 
 export function syncState(model: ModelEntry): SyncState {
-  if (model.stableId?.startsWith('openrouter:')) return 'live';
-  if (model.stableId?.startsWith('bundled:')) return 'cached';
+  if (model.origin === 'live') return 'live';
+  if (model.origin === 'cached') return 'cached';
+  // A release that carries a source identity was read from the source at
+  // some point, but this reading came from a cache.
+  if (model.stableId?.startsWith('openrouter:')) return 'cached';
   return 'none';
+}
+
+/**
+ * How we name a source when we talk about it.
+ */
+const SOURCE_LABELS: Record<string, string> = {
+  openrouter: 'OpenRouter',
+  huggingface: 'Hugging Face',
+  curated: 'the curated catalogue',
+  'external-benchmarks': 'published benchmark results',
+  'bundled-snapshot': 'the offline snapshot',
+};
+
+export function sourceLabel(source: string): string {
+  return SOURCE_LABELS[source] ?? source;
 }
 
 /**
@@ -51,7 +69,11 @@ export function syncState(model: ModelEntry): SyncState {
  * facts behind it now come from `CatalogEntry`, and anything we do not know
  * is left empty instead of being invented.
  */
-export function toLegacyModel(entry: CatalogEntry, now: Date = new Date()): ModelEntry {
+export function toLegacyModel(
+  entry: CatalogEntry,
+  now: Date = new Date(),
+  origin: 'live' | 'cached' = 'cached'
+): ModelEntry {
   const { record, benchmarks } = entry;
   const creator = getCreator(record.creatorId);
 
@@ -67,6 +89,7 @@ export function toLegacyModel(entry: CatalogEntry, now: Date = new Date()): Mode
   return {
     id: legacyIdFor(record.sourceId),
     stableId: record.id,
+    origin,
     name: record.name,
     creator: creator.displayName,
     creatorLogoColor: creator.color,
@@ -83,7 +106,7 @@ export function toLegacyModel(entry: CatalogEntry, now: Date = new Date()): Mode
     isNew: isRecentRelease(record.releaseDate, now),
     isTrending: true,
     categories: [],
-    headline: `Live release tracked from ${record.source}.`,
+    headline: `Live release tracked from ${sourceLabel(record.source)}.`,
     summaryPoints: [
       `Context Length: ${contextDisplay}`,
       `Token Rate: $${formatTokenPrice(record.pricing.inputPer1M)} input / $${formatTokenPrice(

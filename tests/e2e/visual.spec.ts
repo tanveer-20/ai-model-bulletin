@@ -1,5 +1,5 @@
 ﻿import { existsSync } from 'node:fs';
-import { blockExternalOrigins, enterApp, expect, test } from './fixtures';
+import { blockExternalOrigins, enterApp, expect, test, waitForCatalogToSettle } from './fixtures';
 
 /**
  * Visual regression snapshots.
@@ -19,6 +19,11 @@ test.describe('visual', () => {
   test.skip(!!process.env.CI, 'Visual snapshots are platform-specific; run them locally.');
 
   const shot = async (page: import('@playwright/test').Page, name: string) => {
+    // The app syncs on mount; a screenshot taken mid-sync shows a half-updated
+    // catalogue (cached readings replaced by live ones), which is not a
+    // stable thing to compare.
+    await waitForCatalogToSettle(page);
+
     // The app does not reset scroll on navigation, so the scroll offset
     // inherited from the previous view leaks into the screenshot. Reset it
     // here; the behaviour itself is tracked for Step 3 (routing + scroll
@@ -53,6 +58,7 @@ test.describe('visual', () => {
 
   test('models grid in the light theme', async ({ page }) => {
     test.skip(!hasBaseline('models-grid-light'), 'No baseline for this platform.');
+    
     
     await blockExternalOrigins(page);
     await enterApp(page);
@@ -138,5 +144,7 @@ test.describe('visual', () => {
     await shot(page, 'settings.png');
   });
 });
+
+
 
 

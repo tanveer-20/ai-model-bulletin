@@ -23,13 +23,12 @@ export function loadSavedSyncedModels(): ModelEntry[] {
       }
     }
     if (list.length === 0) {
-      // The committed snapshot is *not* a live reading. It is tagged so the
-      // interface can say so instead of presenting it as live telemetry.
-      list = ((liveCatalogData as unknown as ModelEntry[]) || []).map((model) => ({
-        ...model,
-        stableId: model.stableId ?? `bundled:${model.id}`,
-      }));
+      // The committed snapshot is *not* a live reading.
+      list = (liveCatalogData as unknown as ModelEntry[]) || [];
     }
+    // Everything read back from a cache is a cached reading, whatever the
+    // snapshot or cache recorded when it was written.
+    return list.map((model) => ({ ...model, origin: 'cached' as const }));
     // Sanitize any floating point inaccuracies from cached storage
     return list.map((model) => {
       if (model.pricing) {
@@ -48,7 +47,7 @@ export function loadSavedSyncedModels(): ModelEntry[] {
     console.error('Error loading synced models from storage:', err);
     return ((liveCatalogData as unknown as ModelEntry[]) || []).map((model) => ({
       ...model,
-      stableId: model.stableId ?? `bundled:${model.id}`,
+      origin: 'cached' as const,
     }));
   }
 }
@@ -109,7 +108,7 @@ export async function runDailySync(
     });
 
     const refreshed = [...result.newEntries, ...result.updatedEntries].map((entry) =>
-      toLegacyModel(entry, now)
+      toLegacyModel(entry, now, 'live')
     );
     const refreshedIds = new Set(refreshed.map((model) => model.id));
     const retained = cached.filter((model) => !refreshedIds.has(model.id));
