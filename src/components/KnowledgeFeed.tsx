@@ -208,7 +208,10 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
       }]);
 
       if (error) {
-        console.warn('Supabase insert warning (rendered in live feed):', error.message);
+        // The database refuses anything that is not an administrator, so a
+        // failure here is a permission problem, not a glitch.
+        setPublishStatus(`Not published: ${error.message}`);
+        return;
       }
 
       // Instantly prepend to active feed
@@ -376,7 +379,9 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                 alignItems: 'center',
                 gap: '0.5rem',
                 fontSize: '0.8rem',
-                color: 'var(--accent-emerald, #10b981)',
+                color: publishStatus.startsWith('Published')
+                  ? 'var(--accent-emerald, #10b981)'
+                  : 'var(--accent-rose, #f43f5e)',
                 fontWeight: 600,
                 background: 'rgba(16, 185, 129, 0.1)',
                 padding: '0.5rem 0.75rem',

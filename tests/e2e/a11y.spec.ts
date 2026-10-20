@@ -12,7 +12,6 @@ import { blockExternalOrigins, enterApp, expect, ROUTES, test } from './fixtures
  */
 type RuleBaseline = { maxNodes: number; reason: string };
 
-const MUTED_TEXT = 'Muted text token is below AA; fixed in Step 3.';
 const NESTED_CARD = 'Model cards are div[role=button] wrappers containing real buttons; fixed in Step 3.';
 const AVATAR_INITIALS =
   'Author initials are white on a brand colour (2.1-3.7:1). The author name is rendered next to the avatar, so the initials are decorative; tracked for Step 3.';

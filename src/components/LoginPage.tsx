@@ -4,10 +4,12 @@ import { Shield, LogIn, ArrowRight, Loader, Sparkles } from 'lucide-react';
 
 interface LoginPageProps {
   onSkip: () => void;
-  onAdminLogin: () => void;
+  /** Called after a successful sign-in. The role is decided by the account's
+   *  server-side metadata, not by the fact that a sign-in succeeded. */
+  onSignedIn: () => void;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onAdminLogin }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
   const [showLogin, setShowLogin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,7 +34,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onAdminLogin }) =>
       }
 
       if (data.user) {
-        onAdminLogin();
+        onSignedIn();
       }
     } catch {
       setError('An unexpected error occurred. Please try again.');
@@ -214,8 +216,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onAdminLogin }) =>
               marginBottom: '0.25rem'
             }}>
               <Shield size={16} style={{ color: 'var(--accent-amber)' }} />
-              <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Admin Access</span>
+              <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Administrator Sign In</span>
             </div>
+            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
+              Publishing rights come from your account, not from signing in.
+            </p>
 
             <input
               type="email"

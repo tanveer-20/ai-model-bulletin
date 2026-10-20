@@ -27,13 +27,14 @@ export function loadSavedSyncedModels(): ModelEntry[] {
       list = (liveCatalogData as unknown as ModelEntry[]) || [];
     }
     // Everything read back from a cache is a cached reading, whatever the
-    // snapshot or cache recorded when it was written.
-    return list.map((model) => ({ ...model, origin: 'cached' as const }));
-    // Sanitize any floating point inaccuracies from cached storage
+    // snapshot or cache recorded when it was written. Prices are sanitized on
+    // the way out, in case a cache was written before the price maths was
+    // fixed.
     return list.map((model) => {
       if (model.pricing) {
         return {
           ...model,
+          origin: 'cached' as const,
           pricing: {
             ...model.pricing,
             inputPer1M: cleanPriceNumber(model.pricing.inputPer1M),
@@ -41,7 +42,7 @@ export function loadSavedSyncedModels(): ModelEntry[] {
           },
         };
       }
-      return model;
+      return { ...model, origin: 'cached' as const };
     });
   } catch (err) {
     console.error('Error loading synced models from storage:', err);

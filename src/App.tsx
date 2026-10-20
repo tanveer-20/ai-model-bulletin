@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from './supabaseClient';
-import type { Session } from '@supabase/supabase-js';
 import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
 import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services/dailySync';
+import { useSession } from './services/session';
 import { INITIAL_MODELS } from './data/modelsData';
 import { composeCatalog } from './domain/catalog/compose';
 import { BottomNav } from './components/BottomNav';
@@ -32,31 +32,16 @@ export function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(() => getLastSyncTime());
 
-  // Auth state
-  const [session, setSession] = useState<Session | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  // Auth state. The role comes from the account's server-side metadata, not
+  // from the mere fact that a session exists.
+  const { session, isAdmin } = useSession();
   const [hasEnteredApp, setHasEnteredApp] = useState(() => {
     return localStorage.getItem('aimb_entered') === 'true';
   });
 
-  // Listen for Supabase auth state changes
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      if (session) {
-        setIsAdmin(true);
-        setHasEnteredApp(true);
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setIsAdmin(!!session);
-      if (session) setHasEnteredApp(true);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
+    if (session) setHasEnteredApp(true);
+  }, [session]);
 
   // Detail page state
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
@@ -232,8 +217,7 @@ export function App() {
           setHasEnteredApp(true);
           localStorage.setItem('aimb_entered', 'true');
         }}
-        onAdminLogin={() => {
-          setIsAdmin(true);
+        onSignedIn={() => {
           setHasEnteredApp(true);
           localStorage.setItem('aimb_entered', 'true');
         }}
@@ -342,7 +326,6 @@ export function App() {
                 if (session) {
                   await supabase.auth.signOut();
                 }
-                setIsAdmin(false);
                 setHasEnteredApp(false);
                 localStorage.removeItem('aimb_entered');
               }}
