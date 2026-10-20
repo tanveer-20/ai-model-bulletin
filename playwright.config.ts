@@ -3,6 +3,10 @@ import { defineConfig, devices } from '@playwright/test';
 const isWindows = process.platform === 'win32';
 const devCommand = isWindows ? 'npm.cmd run dev' : 'npm run dev';
 
+// Point the suite at an already-running server with E2E_BASE_URL (used to
+// verify the production build that Vercel serves, rather than the dev server).
+const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173';
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -14,7 +18,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
 
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',
@@ -42,10 +46,12 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: devCommand,
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: devCommand,
+        url: 'http://localhost:5173',
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 });
