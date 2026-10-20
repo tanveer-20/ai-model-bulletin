@@ -155,7 +155,7 @@ export const LiveWireFeed: React.FC = () => {
                 <div className="news-content">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <span className="news-tag">{item.tag}</span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{item.source} • {item.timeAgo}</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.source} • {item.timeAgo}</span>
                   </div>
                   <h4 className="news-title">{item.title}</h4>
                 </div>
@@ -198,7 +198,7 @@ export const LiveWireFeed: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                     <div>
                       <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>{orm.name || orm.id}</h4>
-                      <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{orm.id}</span>
+                      <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{orm.id}</span>
                     </div>
                     {isFree ? (
                       <span className="tag-badge new">100% FREE</span>

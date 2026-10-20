@@ -79,7 +79,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
           <span className="detail-hero-dot">·</span>
           <span>{model.releaseDateFormatted}</span>
           <span className="detail-hero-dot">·</span>
-          <span className="tag-badge badge-pill" style={{ fontSize: '0.7rem' }}>{model.badge}</span>
+          <span className="tag-badge badge-pill" style={{ fontSize: '0.75rem' }}>{model.badge}</span>
         </p>
         <p className="detail-hero-headline">{model.headline}</p>
 
@@ -259,7 +259,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                     <div key={bench.label} className="benchmark-row" style={{ alignItems: 'flex-start' }}>
                       <div className="benchmark-label" style={{ display: 'flex', flexDirection: 'column' }}>
                         <span>{bench.label}</span>
-                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.1rem', fontWeight: 400, whiteSpace: 'normal', lineHeight: 1.2 }}>{bench.desc}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem', fontWeight: 400, whiteSpace: 'normal', lineHeight: 1.2 }}>{bench.desc}</span>
                       </div>
                       <div className="benchmark-bar-track" style={{ marginTop: '0.2rem' }}>
                         <div
@@ -299,7 +299,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             <div className="detail-card" style={{ padding: '1.25rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <h3 className="detail-card-title" style={{ margin: 0 }}>Generational Leap</h3>
-                <span className="badge badge-frontier" style={{ fontSize: '0.65rem' }}>vs {model.predecessor}</span>
+                <span className="badge badge-frontier" style={{ fontSize: '0.75rem' }}>vs {model.predecessor}</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {model.beatsPredecessor.benchmarkDelta.split('|').map((item, idx) => {
@@ -316,11 +316,11 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                     <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', alignItems: 'center', padding: '0.5rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
                       <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>{label}</span>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{model.predecessor}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{model.predecessor}</span>
                         <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{predVal}</span>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
-                        <span style={{ fontSize: '0.65rem', color: 'var(--accent-emerald)', textTransform: 'uppercase', fontWeight: 700 }}>{model.name}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--accent-emerald)', textTransform: 'uppercase', fontWeight: 700 }}>{model.name}</span>
                         <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>{currentVal}</span>
                       </div>
                     </div>
@@ -334,7 +334,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
               <div className="detail-card" style={{ padding: '1.25rem', marginTop: '1rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                   <h3 className="detail-card-title" style={{ margin: 0 }}>Overtaken By Successor</h3>
-                  <span className="badge badge-frontier" style={{ fontSize: '0.65rem', background: 'var(--accent-indigo)', color: '#fff' }}>vs {successor.name}</span>
+                  <span className="badge badge-frontier" style={{ fontSize: '0.75rem', background: 'var(--accent-indigo)', color: '#fff' }}>vs {successor.name}</span>
                 </div>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
                   This is a prior model. It has since been replaced by <strong>{successor.name}</strong>. Here is how they compare on benchmarks:
@@ -348,11 +348,11 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                       <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', alignItems: 'center', padding: '0.5rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
                         <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>{bench.label}</span>
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{model.name}</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{model.name}</span>
                           <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{bench.value}%</span>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--accent-indigo)', textTransform: 'uppercase', fontWeight: 700 }}>{successor.name}</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--accent-indigo)', textTransform: 'uppercase', fontWeight: 700 }}>{successor.name}</span>
                           <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--accent-indigo)', fontWeight: 700 }}>{Number(successorBench)}%</span>
                         </div>
                       </div>
@@ -536,13 +536,13 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '0.75rem' }}>
                 <div style={{ textAlign: 'center', padding: '1rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Input / 1M tokens</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Input / 1M tokens</span>
                   <span className="mono" style={{ display: 'block', fontSize: '1.75rem', fontWeight: 800, marginTop: '0.25rem' }}>
                     ${formatTokenPrice(model.pricing.inputPer1M)}
                   </span>
                 </div>
                 <div style={{ textAlign: 'center', padding: '1rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Output / 1M tokens</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Output / 1M tokens</span>
                   <span className="mono" style={{ display: 'block', fontSize: '1.75rem', fontWeight: 800, marginTop: '0.25rem' }}>
                     ${formatTokenPrice(model.pricing.outputPer1M)}
                   </span>

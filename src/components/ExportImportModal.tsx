@@ -78,15 +78,15 @@ export const ExportImportModal: React.FC<ExportImportModalProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', background: 'var(--bg-secondary)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-amber)' }}>{userData.bookmarks.length}</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Bookmarked</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Bookmarked</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-blue)' }}>{Object.keys(userData.notes).length}</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Personal Notes</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Personal Notes</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-emerald)' }}>{userData.customModels.length}</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Custom Drops</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Custom Drops</div>
             </div>
           </div>
 

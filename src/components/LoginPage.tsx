@@ -154,7 +154,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
             <ArrowRight size={20} />
             <div style={{ textAlign: 'left' }}>
               <div>Explore as Guest</div>
-              <div style={{ fontSize: '0.7rem', fontWeight: 400, opacity: 0.85, marginTop: '0.15rem' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 400, opacity: 0.85, marginTop: '0.15rem' }}>
                 Full access to models, feed & comparisons
               </div>
             </div>
@@ -218,7 +218,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
               <Shield size={16} style={{ color: 'var(--accent-amber)' }} />
               <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Administrator Sign In</span>
             </div>
-            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
               Publishing rights come from your account, not from signing in.
             </p>
 
@@ -322,7 +322,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
       <p style={{
         position: 'absolute',
         bottom: '1.5rem',
-        fontSize: '0.7rem',
+        fontSize: '0.75rem',
         color: 'var(--text-muted)',
         opacity: 0.5
       }}>

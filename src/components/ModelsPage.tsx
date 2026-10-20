@@ -431,21 +431,21 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   </div>
 
                   <div className="model-card-badges">
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                       {getDaysAgo(model.releaseDate)}
                     </span>
                     {syncState(model) !== 'none' && (
-                      <span className="tag-badge new" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+                      <span className="tag-badge new" style={{ fontSize: '0.75rem', padding: '2px 7px' }}>
                         {syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
                       </span>
                     )}
                     {model.pricing.isFreeTier && (
-                      <span className="tag-badge new" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+                      <span className="tag-badge new" style={{ fontSize: '0.75rem', padding: '2px 7px' }}>
                         Free
                       </span>
                     )}
                     {model.badge && !model.id.startsWith('synced-') && (
-                      <span className="tag-badge badge-pill" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+                      <span className="tag-badge badge-pill" style={{ fontSize: '0.75rem', padding: '2px 7px' }}>
                         {model.badge}
                       </span>
                     )}
@@ -461,11 +461,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   <p className="model-card-headline">{model.headline}</p>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                       {model.specs.architecture}
                     </span>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>•</span>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>•</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                       {model.specs.license}
                     </span>
                   </div>
@@ -628,7 +628,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                         <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                           {model.name}
                         </span>
-                        <span style={{ fontSize: '0.7rem', color: syncState(model) === 'none' ? 'var(--text-muted)' : 'var(--accent-blue)' }}>
+                        <span style={{ fontSize: '0.75rem', color: syncState(model) === 'none' ? 'var(--text-muted)' : 'var(--accent-blue)' }}>
                           {syncState(model) === 'none' ? model.badge : syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
                         </span>
                       </div>
@@ -813,7 +813,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       {stagedForCompare.length > 0 && onNavigateToCompare && (
         <div className="floating-compare-tray">
           <div className="compare-tray-chips hide-scrollbar">
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginRight: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginRight: '4px' }}>
               Staged ({stagedForCompare.length}/3):
             </span>
             {stagedForCompare.map((m) => (

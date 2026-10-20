@@ -298,11 +298,11 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Shield size={16} style={{ color: 'var(--accent-amber)' }} />
               <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>Admin Topic Publisher</span>
-              <span className="badge" style={{ fontSize: '0.65rem', background: 'var(--accent-amber)', color: '#000', fontWeight: 700, padding: '2px 8px' }}>
+              <span className="badge" style={{ fontSize: '0.75rem', background: 'var(--accent-amber)', color: '#000', fontWeight: 700, padding: '2px 8px' }}>
                 ENTERPRISE SOURCED
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               Sources: IBM · Google · AWS · OpenAI · Anthropic · Microsoft · NVIDIA
             </span>
           </div>
@@ -451,9 +451,9 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{post.author}</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{post.authorRole}</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{post.authorRole}</div>
               </div>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                 {post.readTime}
               </span>
             </div>
@@ -527,7 +527,7 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                   key={tag}
                   onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                   style={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     padding: '0.2rem 0.6rem',
                     borderRadius: '4px',
                     backgroundColor: activeTag === tag ? 'var(--accent-blue)' : 'var(--bg-secondary)',

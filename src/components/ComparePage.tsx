@@ -385,7 +385,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                           {bench.label}
                         </span>
 
@@ -492,7 +492,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                     <span
                       key={i}
                       style={{
-                        fontSize: '0.72rem',
+                        fontSize: '0.75rem',
                         padding: '2px 8px',
                         background: 'var(--bg-secondary)',
                         border: '1px solid var(--border-subtle)',

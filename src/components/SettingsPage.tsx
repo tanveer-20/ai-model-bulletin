@@ -56,7 +56,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       {/* Account & Role */}
       <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
           Account & Access
         </h3>
         <div style={{
@@ -85,7 +85,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 {isAdmin ? 'Admin Mode' : 'Guest Mode'}
                 {isAdmin && (
-                  <span className="badge" style={{ fontSize: '0.65rem', background: 'var(--accent-amber)', color: '#000', padding: '1px 6px', fontWeight: 700 }}>
+                  <span className="badge" style={{ fontSize: '0.75rem', background: 'var(--accent-amber)', color: '#000', padding: '1px 6px', fontWeight: 700 }}>
                     VERIFIED
                   </span>
                 )}
@@ -131,7 +131,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       {/* Appearance */}
       <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
           Appearance
         </h3>
         <div className="settings-section">
@@ -154,7 +154,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       {/* Automated Telemetry Sync */}
       <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
           Automated Telemetry Sync
         </h3>
         <div className="settings-section">
@@ -222,7 +222,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       {/* Data Management */}
       <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
           Data
         </h3>
         <div className="settings-section">
@@ -245,7 +245,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       {/* Bookmarked Models */}
       <div>
-        <h3 style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
           <Bookmark size={12} style={{ verticalAlign: 'middle', marginRight: '0.35rem' }} />
           Saved Models ({bookmarkedModels.length})
         </h3>
