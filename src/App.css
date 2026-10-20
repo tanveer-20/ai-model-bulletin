@@ -153,13 +153,6 @@ body {
 }
 
 
-
-.feed-search input:focus {
-  outline: none;
-  border-color: var(--border-highlight);
-  box-shadow: 0 0 0 2px var(--accent-blue-subtle);
-}
-
 .feed-filter-row {
   display: flex;
   gap: 8px;
@@ -891,14 +884,6 @@ body {
 
 .model-tile-bookmark:hover {
   background: var(--bg-tertiary);
-}
-
-/* Feed Search Icons */
-
-
-.feed-search .search-input {
-  padding-left: 40px;
-  padding-right: 36px;
 }
 
 /* Detail Hero Actions */
