@@ -19,6 +19,7 @@
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
     "a11y": "playwright test tests/e2e/a11y.spec.ts",
+    "fingerprint": "playwright test tests/e2e/fingerprint.spec.ts --project=desktop-chrome",
     "prepare": "husky || exit 0"
   },
   "dependencies": {
