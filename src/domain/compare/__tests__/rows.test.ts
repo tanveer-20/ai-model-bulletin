@@ -5,17 +5,25 @@ import { makeModel } from '../../../test/factories';
 const models = [
   makeModel('a', {
     creator: 'Alpha',
-    benchmarks: { sweBench: 80, sweBenchVariant: 'Verified', math500: 90, chatbotArenaElo: 1400 },
+    benchmarks: {
+      sweBench: { value: 80, label: 'SWE-bench Verified' },
+      math500: 90,
+      chatbotArenaElo: 1400,
+    },
     pricing: { inputPer1M: 1, outputPer1M: 2, isFreeTier: false, freeTierDetails: '' },
   }),
   makeModel('b', {
     creator: 'Beta',
-    benchmarks: { sweBench: 90, sweBenchVariant: 'Verified', math500: 70, chatbotArenaElo: 1500 },
+    benchmarks: {
+      sweBench: { value: 90, label: 'SWE-bench Verified' },
+      math500: 70,
+      chatbotArenaElo: 1500,
+    },
     pricing: { inputPer1M: 3, outputPer1M: 4, isFreeTier: false, freeTierDetails: '' },
   }),
   makeModel('c', {
     creator: 'Gamma',
-    benchmarks: { sweBench: 60, sweBenchVariant: 'Verified' },
+    benchmarks: { sweBench: { value: 60, label: 'SWE-bench Verified' } },
     pricing: { inputPer1M: 0.5, outputPer1M: 1, isFreeTier: true, freeTierDetails: 'Free tier' },
   }),
 ];
@@ -66,7 +74,9 @@ describe('buildCells', () => {
     // measured on one of them has no number in the row for the other, and a
     // score with no stated variant has no number in either.
     const withoutAVariant = makeModel('d', { benchmarks: { sweBench: 70 } });
-    const pro = makeModel('e', { benchmarks: { sweBench: 64.6, sweBenchVariant: 'Pro' } });
+    const pro = makeModel('e', {
+      benchmarks: { sweBench: { value: 64.6, label: 'SWE-bench Pro' } },
+    });
 
     const verified = buildCells(row('sweBenchVerified'), [...models, withoutAVariant, pro]);
     const proRow = buildCells(row('sweBenchPro'), [...models, withoutAVariant, pro]);

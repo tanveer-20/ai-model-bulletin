@@ -1,6 +1,6 @@
-import type { ModelEntry } from '../types/model';
+import type { CuratedModel } from '../types/model';
 
-export const PRIOR_MODELS: ModelEntry[] = [
+export const PRIOR_MODELS: CuratedModel[] = [
   {
     id: 'gpt-5-5-terra',
     name: 'GPT-5.5',
@@ -50,7 +50,6 @@ export const PRIOR_MODELS: ModelEntry[] = [
     benchmarks: {
       gpqaDiamond: 93.6,
       sweBench: 58.6,
-      sweBenchVariant: 'Verified'
     },
     strengths: ['Great math reasoning', 'Stable for 2025 standards'],
     weaknesses: ['Replaced by 5.6 Sol', 'Slower than modern variants'],
@@ -106,7 +105,6 @@ export const PRIOR_MODELS: ModelEntry[] = [
     benchmarks: {
       sweBench: 64.7,
       tokensPerSecond: 80,
-      sweBenchVariant: 'Pro'
     },
     strengths: ['Real-time search', 'Solid coding'],
     weaknesses: ['Replaced by Grok 4.6'],
@@ -321,7 +319,6 @@ export const PRIOR_MODELS: ModelEntry[] = [
       gpqaDiamond: 71.5,
       sweBench: 49.2,
       math500: 97.3,
-      sweBenchVariant: 'Verified'
     },
     strengths: ['Incredible math', 'Open weights'],
     weaknesses: ['Lower SWE-bench than R2', 'Slower generation'],

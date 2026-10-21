@@ -4,7 +4,19 @@ import type { OpenRouterLiveModel } from '../../types/model';
 
 const SYNCED_CACHE_KEY = 'frontier_radar_synced_models_v3';
 
-const openRouterModel = (id: string, name: string, created = 1790000000): OpenRouterLiveModel => ({
+/**
+ * A release from the API.
+ *
+ * The `created` stamp is relative to the clock rather than a fixed date:
+ * the sync only admits a release that is recent, so a fixture pinned to an
+ * absolute date quietly stops being admitted when the thirty-day window
+ * passes it. (It did, on 2026-10-21.)
+ */
+const openRouterModel = (
+  id: string,
+  name: string,
+  created = Math.floor(Date.now() / 1000) - 86_400
+): OpenRouterLiveModel => ({
   id,
   name,
   created,

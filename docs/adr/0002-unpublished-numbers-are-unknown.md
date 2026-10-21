@@ -9,6 +9,12 @@ This applies to prices too: a release whose price has not been published
 carries `null`, not `0`, because a price of zero says the model is free,
 which is a different claim.
 
+And every number that *is* shown says where it came from. The reading —
+the value, the form of the benchmark, who published it, when it was read and
+where to check it — is carried all the way to the screen, for the curated
+layer and the tracked one alike. A curated figure with no source behind it is
+not shown at all.
+
 **Considered options**: filling the gaps with an estimate and marking it
 (decided against — the audience is engineers making model decisions, and an
 estimate that looks like a measurement is worse than a gap); dropping the

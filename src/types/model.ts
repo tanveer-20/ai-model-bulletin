@@ -1,4 +1,19 @@
+import type { BenchmarkKey, Measurement } from '../domain/types';
+
 export type ModelCategory = 'frontier' | 'reasoning' | 'open-weight' | 'coding' | 'multimodal' | 'ultra-fast';
+
+/**
+ * A release as the editorial team wrote it.
+ *
+ * The curated catalogue is written by hand, and it is written as plain
+ * numbers: `sweBench: 64.6`. Where each of those numbers came from is kept
+ * beside the catalogue rather than inside it — in `data/curatedProvenance.ts`
+ * — so that the entries stay readable and the sources stay in one place.
+ * `withCuratedProvenance` joins the two.
+ */
+export interface CuratedModel extends Omit<ModelEntry, 'benchmarks'> {
+  benchmarks: Partial<Record<BenchmarkKey, number>>;
+}
 
 export interface ModelPricing {
   /**
@@ -14,21 +29,13 @@ export interface ModelPricing {
 }
 
 export interface ModelBenchmarks {
-  mmluPro?: number; // 0-100
-  gpqaDiamond?: number; // 0-100
-  sweBench?: number; // 0-100
-  /**
-   * Which SWE-bench the number is from.
-   *
-   * The variants are not interchangeable: SWE-bench Verified and SWE-bench Pro
-   * score the same models on different task sets, and a table that shows one
-   * label for two different benchmarks is lying about the comparison.
-   */
-  sweBenchVariant?: 'Verified' | 'Pro';
-  math500?: number; // 0-100
-  chatbotArenaElo?: number; // Elo score e.g. 1380
-  humanEval?: number; // 0-100
-  tokensPerSecond?: number; // Output speed estimate
+  mmluPro?: Measurement; // 0-100
+  gpqaDiamond?: Measurement; // 0-100
+  sweBench?: Measurement; // 0-100
+  math500?: Measurement; // 0-100
+  chatbotArenaElo?: Measurement; // Elo score e.g. 1380
+  humanEval?: Measurement; // 0-100
+  tokensPerSecond?: Measurement; // Output speed estimate
 }
 
 export interface ModelEntry {

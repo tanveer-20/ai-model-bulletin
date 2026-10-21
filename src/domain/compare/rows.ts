@@ -1,6 +1,7 @@
 import type { ModelEntry } from '../../types/model';
 import { formatContextWindow } from '../../utils/formatters';
 import { formatTokenPrice } from '../../utils/formatters';
+import { measurementValue } from '../measurements';
 import { syncState } from '../catalog/legacy';
 
 /**
@@ -181,7 +182,9 @@ export function buildCompareRows(): CompareRow[] {
       // The two variants are different benchmarks; showing one label for both
       // would put two different measurements in the same row.
       value: (model) =>
-        model.benchmarks.sweBenchVariant === 'Verified' ? model.benchmarks.sweBench ?? null : null,
+        model.benchmarks.sweBench?.label === 'SWE-bench Verified'
+          ? measurementValue(model.benchmarks.sweBench) ?? null
+          : null,
       unknownNote: 'No published SWE-bench Verified score.',
     },
     {
@@ -191,7 +194,9 @@ export function buildCompareRows(): CompareRow[] {
       kind: 'bar',
       higherIsBetter: true,
       value: (model) =>
-        model.benchmarks.sweBenchVariant === 'Pro' ? model.benchmarks.sweBench ?? null : null,
+        model.benchmarks.sweBench?.label === 'SWE-bench Pro'
+          ? measurementValue(model.benchmarks.sweBench) ?? null
+          : null,
       unknownNote: 'No published SWE-bench Pro score.',
     },
     {
@@ -200,7 +205,7 @@ export function buildCompareRows(): CompareRow[] {
       label: 'MATH-500',
       kind: 'bar',
       higherIsBetter: true,
-      value: (model) => model.benchmarks.math500 ?? null,
+      value: (model) => measurementValue(model.benchmarks.math500) ?? null,
       unknownNote: 'No published MATH-500 score.',
     },
     {
@@ -209,7 +214,7 @@ export function buildCompareRows(): CompareRow[] {
       label: 'GPQA Diamond',
       kind: 'bar',
       higherIsBetter: true,
-      value: (model) => model.benchmarks.gpqaDiamond ?? null,
+      value: (model) => measurementValue(model.benchmarks.gpqaDiamond) ?? null,
       unknownNote: 'No published GPQA Diamond score.',
     },
     {
@@ -218,7 +223,7 @@ export function buildCompareRows(): CompareRow[] {
       label: 'MMLU-Pro',
       kind: 'bar',
       higherIsBetter: true,
-      value: (model) => model.benchmarks.mmluPro ?? null,
+      value: (model) => measurementValue(model.benchmarks.mmluPro) ?? null,
       unknownNote: 'No published MMLU-Pro score.',
     },
     {
@@ -227,7 +232,7 @@ export function buildCompareRows(): CompareRow[] {
       label: 'Chatbot Arena Elo',
       kind: 'bar',
       higherIsBetter: true,
-      value: (model) => model.benchmarks.chatbotArenaElo ?? null,
+      value: (model) => measurementValue(model.benchmarks.chatbotArenaElo) ?? null,
       unknownNote: 'No published Arena Elo score.',
     },
     {
@@ -236,7 +241,7 @@ export function buildCompareRows(): CompareRow[] {
       label: 'Output speed (tok/s)',
       kind: 'bar',
       higherIsBetter: true,
-      value: (model) => model.benchmarks.tokensPerSecond ?? null,
+      value: (model) => measurementValue(model.benchmarks.tokensPerSecond) ?? null,
       unknownNote: 'No published output speed.',
     },
 

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
 import { formatPublishedPrice } from '../utils/formatters';
+import { MeasurementNote, MeasurementValue } from './MeasurementValue';
 
 type DetailTab = 'overview' | 'benchmarks' | 'showdown' | 'specs';
 
@@ -45,12 +46,12 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
   ];
 
   const benchmarkItems = [
-    { label: 'SWE-bench Verified', desc: 'Measures autonomous software engineering and bug fixing capability.', value: model.benchmarks.sweBench, color: 'var(--accent-emerald)' },
-    { label: 'MATH-500', desc: 'Evaluates advanced mathematical reasoning and problem-solving.', value: model.benchmarks.math500, color: 'var(--accent-indigo)' },
-    { label: 'GPQA Diamond', desc: 'Tests PhD-level expertise in physics, biology, and chemistry.', value: model.benchmarks.gpqaDiamond, color: 'var(--accent-blue)' },
-    { label: 'MMLU-Pro', desc: 'Assesses broad knowledge across 14 diverse academic disciplines.', value: model.benchmarks.mmluPro, color: 'var(--accent-amber)' },
-    { label: 'HumanEval', desc: 'Measures basic python coding and algorithm generation.', value: model.benchmarks.humanEval, color: 'var(--accent-rose)' },
-  ];
+    { key: 'sweBench' as const, label: 'SWE-bench Verified', desc: 'Measures autonomous software engineering and bug fixing capability.', color: 'var(--accent-emerald)' },
+    { key: 'math500' as const, label: 'MATH-500', desc: 'Evaluates advanced mathematical reasoning and problem-solving.', color: 'var(--accent-indigo)' },
+    { key: 'gpqaDiamond' as const, label: 'GPQA Diamond', desc: 'Tests PhD-level expertise in physics, biology, and chemistry.', color: 'var(--accent-blue)' },
+    { key: 'mmluPro' as const, label: 'MMLU-Pro', desc: 'Assesses broad knowledge across 14 diverse academic disciplines.', color: 'var(--accent-amber)' },
+    { key: 'humanEval' as const, label: 'HumanEval', desc: 'Measures basic python coding and algorithm generation.', color: 'var(--accent-rose)' },
+  ].map((bench) => ({ ...bench, value: model.benchmarks[bench.key] }));
 
   // Find related models from the same creator
   const relatedModels = allModels.filter((m) => m.creator === model.creator && m.id !== model.id);
@@ -258,16 +259,17 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                   bench.value != null ? (
                     <div key={bench.label} className="benchmark-row u-items-start" >
                       <div className="benchmark-label u-flex u-column" >
-                        <span>{bench.label}</span>
+                        <span>{bench.value.label ?? bench.label}</span>
                         <span className="u-text-xs u-muted" style={{ marginTop: '0.1rem', fontWeight: 400, whiteSpace: 'normal', lineHeight: 1.2 }}>{bench.desc}</span>
+                        <MeasurementNote measurement={bench.value} />
                       </div>
                       <div className="benchmark-bar-track" style={{ marginTop: '0.2rem' }}>
                         <div
                           className="benchmark-bar-fill"
-                          style={{ width: `${bench.value}%`, background: bench.color }}
+                          style={{ width: `${bench.value.value}%`, background: bench.color }}
                         />
                       </div>
-                      <span className="benchmark-value mono" style={{ marginTop: '0.1rem' }}>{bench.value}%</span>
+                      <span className="benchmark-value mono" style={{ marginTop: '0.1rem' }}>{bench.value.value}%</span>
                     </div>
                   ) : null
                 )}
@@ -281,7 +283,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                   Chatbot Arena Elo
                 </span>
                 <span className="mono u-heavy u-amber u-mt-2 u-block"  style={{ fontSize: '2.5rem', lineHeight: 1.1 }}>
-                  {model.benchmarks.chatbotArenaElo || '—'}
+                  <MeasurementValue measurement={model.benchmarks.chatbotArenaElo} />
                 </span>
               </div>
               <div className="detail-card u-center-text" >
@@ -289,7 +291,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                   Output Speed
                 </span>
                 <span className="mono u-heavy u-accent u-mt-2 u-block"  style={{ fontSize: '2.5rem', lineHeight: 1.1 }}>
-                  {model.benchmarks.tokensPerSecond || '—'}
+                  <MeasurementValue measurement={model.benchmarks.tokensPerSecond} />
                 </span>
                 <span className="u-text-xs u-muted">tokens/sec</span>
               </div>
@@ -341,7 +343,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                 </p>
                 <div className="u-flex u-column u-gap-2">
                   {benchmarkItems.map((bench, idx) => {
-                    const successorBench = successor.benchmarks[bench.label === 'SWE-bench Verified' ? 'sweBench' : bench.label === 'MATH-500' ? 'math500' : bench.label === 'GPQA Diamond' ? 'gpqaDiamond' : bench.label === 'MMLU-Pro' ? 'mmluPro' : 'humanEval' as keyof typeof successor.benchmarks];
+                    const successorBench = successor.benchmarks[bench.key];
                     if (bench.value == null || successorBench == null) return null;
                     
                     return (
@@ -349,11 +351,21 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                         <span className="u-text-xs u-semibold u-muted">{bench.label}</span>
                         <div className="u-flex u-column u-items-start">
                           <span className="u-text-xs u-muted u-uppercase">{model.name}</span>
-                          <span className="mono u-text-md u-secondary" >{bench.value}%</span>
+                          <span className="mono u-text-md u-secondary">
+                            <MeasurementValue
+                              measurement={bench.value}
+                              format={(value) => `${value}%`}
+                            />
+                          </span>
                         </div>
                         <div className="u-flex u-column u-items-end" style={{ borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
                           <span className="u-text-xs u-indigo u-uppercase u-bold">{successor.name}</span>
-                          <span className="mono u-text-md u-indigo u-bold" >{Number(successorBench)}%</span>
+                          <span className="mono u-text-md u-indigo u-bold">
+                            <MeasurementValue
+                              measurement={successorBench}
+                              format={(value) => `${value}%`}
+                            />
+                          </span>
                         </div>
                       </div>
                     );
@@ -471,7 +483,14 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                         </div>
                         <div className="model-tile-content" style={{ gap: '0.1rem' }}>
                           <span className="model-tile-name u-text-md" >{m.name}</span>
-                          <span className="model-tile-creator">{m.creator} · {m.benchmarks.sweBench}% SWE-bench</span>
+                          <span className="model-tile-creator">
+                            {m.creator} ·{' '}
+                            <MeasurementValue
+                              measurement={m.benchmarks.sweBench}
+                              format={(value) => `${value}%`}
+                            />{' '}
+                            SWE-bench
+                          </span>
                         </div>
                         <GitCompare size={16} className="u-accent" />
                       </button>

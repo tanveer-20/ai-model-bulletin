@@ -1,8 +1,8 @@
-import type { ModelEntry } from '../types/model';
+import type { CuratedModel } from '../types/model';
 import { EXTRA_MODELS } from './extraModelsData.js';
 import { PRIOR_MODELS } from './priorModelsData.js';
 
-const RAW_MODELS: ModelEntry[] = [
+const RAW_MODELS: CuratedModel[] = [
   {
     id: 'gpt-5-6-sol',
     name: 'GPT-5.6 Sol',
@@ -58,7 +58,6 @@ const RAW_MODELS: ModelEntry[] = [
     benchmarks: {
       gpqaDiamond: 94.6,
       sweBench: 64.6,
-      sweBenchVariant: 'Pro'
     },
     strengths: [
       'Highest raw STEM, mathematics, and Olympiad benchmark scores on earth',
@@ -135,7 +134,6 @@ const RAW_MODELS: ModelEntry[] = [
     benchmarks: {
       gpqaDiamond: 94.1,
       sweBench: 95,
-      sweBenchVariant: 'Verified'
     },
     strengths: [
       'Number #1 coding benchmark and real-world repository engineering model',
@@ -676,4 +674,4 @@ const RAW_MODELS: ModelEntry[] = [
   },
 ];
 
-export const INITIAL_MODELS: ModelEntry[] = [...RAW_MODELS, ...EXTRA_MODELS, ...PRIOR_MODELS];
+export const INITIAL_MODELS: CuratedModel[] = [...RAW_MODELS, ...EXTRA_MODELS, ...PRIOR_MODELS];

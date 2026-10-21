@@ -7,6 +7,7 @@ import { useSession } from './services/session';
 import { useRoute, type AppPage } from './services/router';
 import { INITIAL_MODELS } from './data/modelsData';
 import { composeCatalog } from './domain/catalog/compose';
+import { withCuratedProvenance } from './domain/catalog/curated';
 import { AppNav } from './components/AppNav';
 import { ModelsPage } from './components/ModelsPage';
 import { CommandPalette } from './components/CommandPalette';
@@ -123,7 +124,7 @@ export function App() {
       composeCatalog({
         custom: userData.customModels || [],
         remote: dbModels,
-        bundled: INITIAL_MODELS,
+        bundled: withCuratedProvenance(INITIAL_MODELS),
         synced: syncedModels,
       }),
     [userData.customModels, dbModels, syncedModels]

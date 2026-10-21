@@ -1,5 +1,6 @@
 import type { ModelEntry } from '../../types/model';
 import { syncState } from '../catalog/legacy';
+import { measurementValue } from '../measurements';
 
 /**
  * What the reader can narrow the catalogue by.
@@ -125,9 +126,16 @@ export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[]
     case 'oldest':
       return sorted.sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
     case 'sweBench':
-      return sorted.sort((a, b) => (b.benchmarks.sweBench ?? 0) - (a.benchmarks.sweBench ?? 0));
+      return sorted.sort(
+        (a, b) =>
+          (measurementValue(b.benchmarks.sweBench) ?? 0) - (measurementValue(a.benchmarks.sweBench) ?? 0)
+      );
     case 'elo':
-      return sorted.sort((a, b) => (b.benchmarks.chatbotArenaElo ?? 0) - (a.benchmarks.chatbotArenaElo ?? 0));
+      return sorted.sort(
+        (a, b) =>
+          (measurementValue(b.benchmarks.chatbotArenaElo) ?? 0) -
+          (measurementValue(a.benchmarks.chatbotArenaElo) ?? 0)
+      );
     case 'price': {
       // A release with no published price sorts last. It is not free, and it
       // is not the cheapest either.

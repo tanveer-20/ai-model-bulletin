@@ -55,6 +55,31 @@ export interface Observation<T = number> {
   label?: string;
 }
 
+/**
+ * A measurement as the interface shows it.
+ *
+ * The domain's `Observation` is the strict version — every field is
+ * required, because an observation that cannot say where it came from is
+ * not an observation. This is the loose version that the screens render:
+ * the value is what matters, and the rest is what the reader is told about
+ * it. Both layers of the catalogue use it, so a curated figure and a
+ * tracked one are described in the same words.
+ */
+export interface Measurement {
+  /** The published number. */
+  value: number;
+  /** Which form of the benchmark, e.g. "SWE-bench Pro". */
+  label?: string;
+  /** Who published it, e.g. "OpenAI". */
+  source?: string;
+  /** Where to check it, e.g. "https://openai.com/index/gpt-5-6/". */
+  sourceId?: string;
+  /** When it was read, e.g. "2026-10-21". */
+  observedAt?: string;
+  /** How it was obtained. */
+  method?: MeasurementMethod;
+}
+
 /** How a model can be reached. */
 export type FreeTierKind =
   /** The endpoint itself costs nothing. */

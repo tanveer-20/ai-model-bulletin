@@ -43,7 +43,12 @@ describe('buildSnapshot', () => {
       now: NOW,
     });
 
-    expect(snapshot[0].benchmarks.sweBench).toBe(83.4);
+    // The reading keeps its source and the moment it was observed; only the
+    // number is ever shown.
+    const reading = snapshot[0].benchmarks.sweBench;
+    expect(reading?.value).toBe(83.4);
+    expect(reading?.source).toBeTruthy();
+    expect(reading?.observedAt).toBe(NOW.toISOString());
   });
 
   it('attributes each release to the lab that published it', () => {

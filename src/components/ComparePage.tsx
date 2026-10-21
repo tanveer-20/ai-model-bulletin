@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
 import { formatTokenPrice, formatPublishedPricePair } from '../utils/formatters';
+import { measurementValue } from '../domain/measurements';
+import { MeasurementValue } from './MeasurementValue';
 import { CompareMatrix } from './CompareMatrix';
 import './CompareMatrix.css';
 
@@ -75,7 +77,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
       let countWithMax = 0;
 
       selectedModels.forEach((m) => {
-        const val = m.benchmarks[bench.key] || 0;
+        const val = measurementValue(m.benchmarks[bench.key]) ?? 0;
         if (val > maxVal) {
           maxVal = val;
           winnerId = m.id;
@@ -218,7 +220,11 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                         {m.name}
                       </div>
                       <div className="u-muted" style={{ fontSize: '0.74rem' }}>
-                        {m.creator} • {m.badge} • SWE: {m.benchmarks.sweBench ? `${m.benchmarks.sweBench}%` : '—'}
+                        {m.creator} • {m.badge} • SWE:{' '}
+                        <MeasurementValue
+                          measurement={m.benchmarks.sweBench}
+                          format={(value) => `${value}%`}
+                        />
                       </div>
                     </div>
                     <span className="u-text-xs u-indigo u-semibold">
@@ -303,7 +309,8 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                 </div>
 
                 {benchmarkRows.map((bench) => {
-                  const val = model.benchmarks[bench.key];
+                  const reading = model.benchmarks[bench.key];
+                  const val = measurementValue(reading);
                   const isLeader = winners[bench.key] === model.id;
                   const percentWidth = val ? Math.min(100, (val / bench.max) * 100) : 0;
 
@@ -314,7 +321,10 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                     >
                       <div className="u-flex u-items-center u-between">
                         <span className="u-text-xs u-secondary">
-                          {bench.label}
+                          {/* The form of the benchmark belongs to the reading,
+                              not to the row: two releases can be measured on
+                              different variants of the same benchmark. */}
+                          {reading?.label ?? bench.label}
                         </span>
 
                         <div className="u-flex u-items-center u-gap-6px">
@@ -324,12 +334,11 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                               <span>Leader</span>
                             </span>
                           )}
-                          <span
+                          <MeasurementValue
+                            measurement={reading}
+                            format={(value) => (bench.isPercent ? `${value}%` : value)}
                             className="mono tabular-nums u-text-s u-heavy"
-                             style={{ color: isLeader ? 'var(--accent-emerald)' : 'var(--text-primary)' }}
-                          >
-                            {val ? (bench.isPercent ? `${val}%` : val) : '—'}
-                          </span>
+                          />
                         </div>
                       </div>
 

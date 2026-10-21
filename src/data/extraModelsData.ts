@@ -1,6 +1,6 @@
-import type { ModelEntry } from '../types/model';
+import type { CuratedModel } from '../types/model';
 
-export const EXTRA_MODELS: ModelEntry[] = [
+export const EXTRA_MODELS: CuratedModel[] = [
   // ================= OPENAI VARIANTS =================
   {
     id: 'gpt-5-6-terra',
@@ -51,7 +51,6 @@ export const EXTRA_MODELS: ModelEntry[] = [
     benchmarks: {
       gpqaDiamond: 92.9,
       sweBench: 63.4,
-      sweBenchVariant: 'Pro'
     },
     strengths: ['Great API pricing', 'High reliability'],
     weaknesses: ['Not as capable at extreme multi-day tasks as Sol'],
@@ -107,7 +106,6 @@ export const EXTRA_MODELS: ModelEntry[] = [
     benchmarks: {
       gpqaDiamond: 92.3,
       sweBench: 62.7,
-      sweBenchVariant: 'Pro'
     },
     strengths: ['Instant speed', 'Free for consumers'],
     weaknesses: ['Poor at complex math'],

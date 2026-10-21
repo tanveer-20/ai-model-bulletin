@@ -72,11 +72,16 @@ entry, then the synced catalogue, then the curated entry. The merge is
 
 ### Where the numbers come from
 
-Every figure in the interface carries its provenance: which first-party
-source published it, when it was read, and whether it was read live or
-restored from a cache. **A measurement nobody published is shown as a dash,
-never as a zero or an estimate** — see
-[ADR 0002](docs/adr/0002-unpublished-numbers-are-unknown.md).
+Every figure in the interface is a *reading*: a value, the form of the
+benchmark it belongs to, who published it, when it was read and where to
+check it. Hover any number and it says so — "SWE-bench Verified · Source:
+Anthropic · Read 2026-10-21 · https://…".
+
+**A measurement nobody published is shown as a dash, never as a zero or an
+estimate** — see
+[ADR 0002](docs/adr/0002-unpublished-numbers-are-unknown.md). A curated figure
+with no source behind it is not shown at all, so the catalogue cannot drift
+away from its sources without it being noticed.
 
 The curated catalogue was checked against primary sources in October 2026;
 the findings, the sources, and the corrections that followed are in

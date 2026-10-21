@@ -24,6 +24,8 @@ import {
   DEFAULT_FILTER,
   type RadarFilter,
 } from '../domain/catalog/filter';
+import { measurementValue } from '../domain/measurements';
+import { MeasurementValue } from './MeasurementValue';
 import { RadarToolbar } from './RadarToolbar';
 import './RadarToolbar.css';
 
@@ -78,18 +80,19 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
     allModels.forEach((m) => {
       if (m.pricing.isFreeTier) freeTierCount++;
 
-      const swe = m.benchmarks.sweBench;
+      const swe = measurementValue(m.benchmarks.sweBench);
       if (swe !== undefined && (topSwe.score === null || swe > topSwe.score)) {
         topSwe = { score: swe, model: m.name };
       }
 
-      const elo = m.benchmarks.chatbotArenaElo;
+      const elo = measurementValue(m.benchmarks.chatbotArenaElo);
       if (elo !== undefined && (topElo.score === null || elo > topElo.score)) {
         topElo = { score: elo, model: m.name };
       }
 
       if (m.categories.includes('open-weight')) {
-        const bench = m.benchmarks.sweBench ?? m.benchmarks.math500;
+        const bench =
+          measurementValue(m.benchmarks.sweBench) ?? measurementValue(m.benchmarks.math500);
         if (bench !== undefined && (topOpenWeight.score === null || bench > topOpenWeight.score)) {
           topOpenWeight = { score: bench, model: m.name };
         }
@@ -332,24 +335,23 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 <div className="model-telemetry-matrix">
                   {/* Cell 1: SWE-bench */}
                   <div className="telemetry-cell">
-                    <span className="telemetry-cell-label">SWE-bench</span>
-                    <span
-                      className="telemetry-cell-value mono tabular-nums"
-                      style={{ color: model.benchmarks.sweBench ? 'var(--accent-emerald)' : 'var(--text-secondary)' }}
-                    >
-                      {model.benchmarks.sweBench ? `${model.benchmarks.sweBench}%` : '—'}
+                    <span className="telemetry-cell-label">
+                      {model.benchmarks.sweBench?.label ?? 'SWE-bench'}
                     </span>
+                    <MeasurementValue
+                      measurement={model.benchmarks.sweBench}
+                      format={(value) => `${value}%`}
+                      className="telemetry-cell-value mono tabular-nums"
+                    />
                   </div>
 
                   {/* Cell 2: Arena Elo */}
                   <div className="telemetry-cell">
                     <span className="telemetry-cell-label">Arena Elo</span>
-                    <span
+                    <MeasurementValue
+                      measurement={model.benchmarks.chatbotArenaElo}
                       className="telemetry-cell-value mono tabular-nums"
-                      style={{ color: model.benchmarks.chatbotArenaElo ? 'var(--accent-amber)' : 'var(--text-muted)' }}
-                    >
-                      {model.benchmarks.chatbotArenaElo || '—'}
-                    </span>
+                    />
                   </div>
 
                   {/* Cell 3: Context */}
@@ -505,22 +507,19 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
                     {/* SWE-bench */}
                     <td>
-                      <span
+                      <MeasurementValue
+                        measurement={model.benchmarks.sweBench}
+                        format={(value) => `${value}%`}
                         className="mono tabular-nums u-bold"
-                         style={{ color: model.benchmarks.sweBench ? 'var(--accent-emerald)' : 'var(--text-muted)' }}
-                      >
-                        {model.benchmarks.sweBench ? `${model.benchmarks.sweBench}%` : '—'}
-                      </span>
+                      />
                     </td>
 
                     {/* Arena Elo */}
                     <td>
-                      <span
+                      <MeasurementValue
+                        measurement={model.benchmarks.chatbotArenaElo}
                         className="mono tabular-nums u-bold"
-                         style={{ color: model.benchmarks.chatbotArenaElo ? 'var(--accent-amber)' : 'var(--text-muted)' }}
-                      >
-                        {model.benchmarks.chatbotArenaElo || '—'}
-                      </span>
+                      />
                     </td>
 
                     {/* Context */}
@@ -554,9 +553,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
                     {/* Speed */}
                     <td>
-                      <span className="mono tabular-nums u-muted" >
-                        {model.benchmarks.tokensPerSecond ? `${model.benchmarks.tokensPerSecond} t/s` : '—'}
-                      </span>
+                      <MeasurementValue
+                        measurement={model.benchmarks.tokensPerSecond}
+                        format={(value) => `${value} t/s`}
+                        className="mono tabular-nums u-muted"
+                      />
                     </td>
 
                     {/* Actions */}

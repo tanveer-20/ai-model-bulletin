@@ -1,7 +1,41 @@
 import type { ModelEntry } from '../../types/model';
-import type { CatalogEntry } from '../types';
+import type { CatalogEntry, Measurement, Observation } from '../types';
 import { getCreator } from '../creators';
 import { formatTokenPrice } from '../../utils/formatters';
+
+/**
+ * The name of the source, as a reader would recognise it.
+ *
+ * The pipeline's own names ("external-benchmarks", "bundled-snapshot") are
+ * for the code; these are for the screen.
+ */
+const MEASUREMENT_SOURCES: Record<string, string> = {
+  openrouter: 'OpenRouter',
+  huggingface: 'Hugging Face',
+  'external-benchmarks': 'a published benchmark',
+  'bundled-snapshot': 'the offline snapshot',
+  curated: 'the curated catalogue',
+};
+
+/**
+ * An observation as a measurement the interface can show.
+ *
+ * The reading keeps its source, its date and its label; an observation with
+ * no value stays absent, because a measurement nobody published is not a
+ * measurement.
+ */
+export function toMeasurement(observation?: Observation): Measurement | undefined {
+  if (!observation || observation.value === null) return undefined;
+
+  return {
+    value: observation.value,
+    label: observation.label,
+    source: MEASUREMENT_SOURCES[observation.source] ?? observation.source,
+    sourceId: observation.sourceId,
+    observedAt: observation.observedAt,
+    method: observation.method,
+  };
+}
 
 /**
  * The identity of a catalog entry.
@@ -141,16 +175,18 @@ export function toLegacyModel(
       isFreeTier: !!freeTier,
       freeTierDetails: freeTier?.note ?? '',
     },
-    // Only sourced measurements. A benchmark nobody published stays absent
-    // and renders as "—" rather than as a fabricated number.
+    // Only sourced measurements, and the reading behind each one. A
+    // benchmark nobody published stays absent and renders as "—" rather than
+    // as a fabricated number; a benchmark that was published keeps its
+    // source, its date and its variant all the way to the screen.
     benchmarks: {
-      sweBench: benchmarks.sweBench?.value ?? undefined,
-      math500: benchmarks.math500?.value ?? undefined,
-      gpqaDiamond: benchmarks.gpqaDiamond?.value ?? undefined,
-      mmluPro: benchmarks.mmluPro?.value ?? undefined,
-      humanEval: benchmarks.humanEval?.value ?? undefined,
-      chatbotArenaElo: benchmarks.chatbotArenaElo?.value ?? undefined,
-      tokensPerSecond: benchmarks.tokensPerSecond?.value ?? undefined,
+      sweBench: toMeasurement(benchmarks.sweBench),
+      math500: toMeasurement(benchmarks.math500),
+      gpqaDiamond: toMeasurement(benchmarks.gpqaDiamond),
+      mmluPro: toMeasurement(benchmarks.mmluPro),
+      humanEval: toMeasurement(benchmarks.humanEval),
+      chatbotArenaElo: toMeasurement(benchmarks.chatbotArenaElo),
+      tokensPerSecond: toMeasurement(benchmarks.tokensPerSecond),
     },
     strengths: [],
     weaknesses: [],

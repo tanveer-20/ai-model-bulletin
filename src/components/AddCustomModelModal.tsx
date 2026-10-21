@@ -86,10 +86,13 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
         freeTierDetails: freeDetails
       },
       benchmarks: {
-        sweBench: sweBench ? parseFloat(sweBench) : undefined,
-        math500: math500 ? parseFloat(math500) : undefined,
-        chatbotArenaElo: elo ? parseInt(elo) : undefined,
-        tokensPerSecond: 80
+        // The reader's own figures. There is no source to point at, so the
+        // reading says who it came from — and nothing is invented: the form
+        // used to give every added model an output speed of 80 tokens per
+        // second, which was a guess presented as a measurement.
+        sweBench: sweBench ? { value: parseFloat(sweBench), source: 'Your own figure' } : undefined,
+        math500: math500 ? { value: parseFloat(math500), source: 'Your own figure' } : undefined,
+        chatbotArenaElo: elo ? { value: parseInt(elo), source: 'Your own figure' } : undefined,
       },
       strengths: ['High performance', 'Cost-effective'],
       weaknesses: ['Recently launched - community evaluations ongoing'],
