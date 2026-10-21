@@ -349,11 +349,10 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
         {/* Sort Select */}
         <select
-          className="select-control"
+          className="select-control sort-control"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
           aria-label="Sort models"
-          style={{ minWidth: '180px' }}
         >
           <option value="latest">Launch Date (Newest)</option>
           <option value="sweBench">SWE-bench (High to Low)</option>

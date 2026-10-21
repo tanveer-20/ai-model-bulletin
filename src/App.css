@@ -60,6 +60,14 @@ body {
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
 }
 
@@ -67,66 +75,257 @@ body {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0 16px 80px 16px; /* Space for bottom nav and side margins */
+  /* Room for the navigation dock, and for the home indicator on a notched
+     phone, so the last row is never trapped underneath them. */
+  padding: 0 16px calc(96px + env(safe-area-inset-bottom)) 16px;
   box-sizing: border-box;
   animation: slideInUp var(--transition-smooth);
 }
 
 /* ----------------------------------
-   Modern Floating Navigation Dock
+   Narrow screens
 ---------------------------------- */
-.bottom-nav {
+@media (max-width: 640px) {
+  /* A header that puts its title and its actions on one line clips the
+     action off the edge of a phone. */
+  .feed-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .feed-header .topbar-actions {
+    width: 100%;
+  }
+
+  .feed-header > div > div {
+    flex-wrap: wrap;
+  }
+}
+
+/* ----------------------------------
+   Navigation — a rail on a wide screen, a dock on a narrow one
+---------------------------------- */
+.app-nav {
   position: fixed;
-  bottom: 20px;
   left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: calc(100% - 32px);
   max-width: 500px;
   height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
   background-color: var(--bg-glass);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-full);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 1000;
-  padding: 0 8px;
   box-shadow: var(--shadow-lg);
+  z-index: 1000;
 }
 
-.bottom-nav-item {
+.app-nav-brand {
+  display: none;
+}
+
+.app-nav-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  width: 100%;
+}
+
+.app-nav-item-wrap {
   flex: 1;
+  min-width: 0;
+}
+
+.app-nav-item {
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
   color: var(--text-muted);
-  text-decoration: none;
   font-size: 0.75rem;
   font-weight: 500;
   padding: 6px 4px;
   border-radius: var(--radius-full);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   cursor: pointer;
-  min-height: 42px;
+  /* A button centres its text by default, which is wrong for the rail. */
+  text-align: left;
 }
 
-.bottom-nav-item:hover {
+.app-nav-item:hover {
   color: var(--text-primary);
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-.bottom-nav-item.active {
+.app-nav-item.active {
   color: var(--text-primary);
   background-color: rgba(255, 255, 255, 0.08);
   font-weight: 600;
 }
 
-[data-theme='light'] .bottom-nav-item.active {
+[data-theme='light'] .app-nav-item.active {
   background-color: rgba(0, 0, 0, 0.06);
+}
+
+.app-nav-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.app-nav-count {
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--accent-blue);
+  color: #04121c;
+  font-size: 0.6rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The wide-screen presentation comes after the base rules, because a media
+   query adds no specificity: a later plain rule would otherwise win. */
+@media (min-width: 1024px) {
+  .app-nav {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: none;
+    width: 248px;
+    max-width: none;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 28px;
+    padding: 22px 14px;
+    border-radius: 0;
+    border: none;
+    border-right: 1px solid var(--border-subtle);
+    background-color: var(--bg-secondary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .app-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px;
+  }
+
+  .app-nav-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-blue);
+    flex-shrink: 0;
+  }
+
+  .app-nav-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .app-nav-title {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .app-nav-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .app-nav-items {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .app-nav-item-wrap {
+    flex: none;
+  }
+
+  .app-nav-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    height: auto;
+    padding: 9px 10px;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+  }
+
+  .app-nav-item.active {
+    box-shadow: inset 2px 0 0 var(--accent-blue);
+  }
+
+  .app-nav-icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .app-nav-item.active .app-nav-icon {
+    color: var(--accent-blue);
+  }
+
+  .app-nav-label {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  .app-nav-count {
+    position: static;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    font-size: 0.7rem;
+  }
+
+  .app-main {
+    margin-left: 248px;
+  }
 }
 
 /* ----------------------------------
@@ -552,9 +751,18 @@ body {
 
 .compare-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(var(--compare-columns, 1), minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
+  margin-bottom: 32px;
+}
+
+/* Below the tablet width the showdown stacks, one model after another,
+   rather than squeezing three columns into a phone. */
+@media (max-width: 900px) {
+  .compare-columns {
+    grid-template-columns: 1fr;
+  }
 }
 
 .compare-col {
@@ -981,36 +1189,6 @@ body {
   line-height: 1.6;
 }
 
-/* Bottom Nav Badge */
-.bottom-nav-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bottom-nav-badge {
-  position: absolute;
-  top: -4px;
-  right: -8px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  min-width: 16px;
-  height: 16px;
-  border-radius: var(--radius-full);
-  background: var(--accent-blue);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-}
-
-.bottom-nav-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 /* Spin Animation */
 @keyframes spin {
   from { transform: rotate(0deg); }
@@ -1176,6 +1354,12 @@ body {
 
 
 
+/* A control in a toolbar is sized to its content, not to the toolbar. */
+.sort-control {
+  min-width: 180px;
+  max-width: 260px;
+}
+
 .telemetry-beacon {
   display: inline-flex;
   align-items: center;
@@ -1188,6 +1372,7 @@ body {
   font-weight: 600;
   color: var(--accent-emerald);
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .topbar-actions {
@@ -1233,6 +1418,21 @@ body {
 }
 
 @media (max-width: 520px) {
+  .telemetry-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .telemetry-card {
+    padding: 12px;
+  }
+
+  .telemetry-card-value {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 360px) {
   .telemetry-strip {
     grid-template-columns: 1fr;
   }
@@ -1377,6 +1577,9 @@ body {
   overflow-x: auto;
   padding-bottom: 6px;
   margin-bottom: 16px;
+  /* A soft edge, so the row reads as continuing past the viewport. */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
 }
 
 .provider-chip {

@@ -283,14 +283,8 @@ export const ComparePage: React.FC<ComparePageProps> = ({
       {/* Comparison Grid */}
       {selectedModels.length > 0 ? (
         <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${selectedModels.length}, 1fr)`,
-            gap: '16px',
-            alignItems: 'stretch',
-            marginBottom: '32px',
-          }}
           className="compare-columns"
+          style={{ '--compare-columns': selectedModels.length } as React.CSSProperties}
         >
           {selectedModels.map((model) => (
             <div

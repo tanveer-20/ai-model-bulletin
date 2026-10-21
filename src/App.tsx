@@ -6,7 +6,7 @@ import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services
 import { useSession } from './services/session';
 import { INITIAL_MODELS } from './data/modelsData';
 import { composeCatalog } from './domain/catalog/compose';
-import { BottomNav } from './components/BottomNav';
+import { AppNav } from './components/AppNav';
 import { ModelsPage } from './components/ModelsPage';
 import { KnowledgeFeed } from './components/KnowledgeFeed';
 import { ModelDetailPage } from './components/ModelDetailPage';
@@ -227,13 +227,22 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Auto-Sync Toast Notification */}
-      {syncToast && (
-        <div className="sync-toast-banner">
-          <Sparkles size={14} style={{ color: 'var(--accent-blue)' }} />
-          <span>{syncToast}</span>
-        </div>
-      )}
+      {/* One navigation, presented as a rail on a wide screen and a dock on
+          a narrow one. */}
+      <AppNav
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        compareCount={comparingIds.length}
+      />
+
+      <div className="app-main">
+        {/* Auto-Sync Toast Notification */}
+        {syncToast && (
+          <div className="sync-toast-banner">
+            <Sparkles size={14} style={{ color: 'var(--accent-blue)' }} />
+            <span>{syncToast}</span>
+          </div>
+        )}
 
       {/* If a model is selected, show its detail page */}
       {selectedModel ? (
@@ -333,13 +342,7 @@ export function App() {
           )}
         </div>
       )}
-
-      {/* Bottom Navigation */}
-      <BottomNav
-        activePage={activePage}
-        onNavigate={handleNavigate}
-        compareCount={comparingIds.length}
-      />
+      </div>
 
       {/* Modals */}
       {isAddModalOpen && (
