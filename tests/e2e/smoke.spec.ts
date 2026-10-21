@@ -1,4 +1,4 @@
-import { blockExternalOrigins, enterApp, expect, isExpectedNoise, ROUTES, test } from './fixtures';
+import { blockExternalOrigins, enterApp, expect, isExpectedNoise, RELEASE, ROUTES, test } from './fixtures';
 
 test.describe('smoke', () => {
   test('shows the guest entry screen on a cold visit', async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe('smoke', () => {
     // The header says how many models are tracked and what state the
     // catalogue is in. There is no separate strip of figures.
     await expect(page.locator('.feed-header p').first()).toContainText(/\d+ models · /);
-    await expect(page.locator('.model-intel-card').first()).toBeVisible();
+    await expect(page.locator(RELEASE).first()).toBeVisible();
 
     for (const route of ROUTES.slice(1)) {
       await page.getByRole('navigation').getByRole('button', { name: route.nav, exact: true }).click();
@@ -35,7 +35,7 @@ test.describe('smoke', () => {
     await enterApp(page);
     await page.goto('/');
 
-    await page.locator('.model-intel-card').first().click();
+    await page.locator(RELEASE).first().click();
 
     await expect(page.locator('.detail-page')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
@@ -63,8 +63,8 @@ test.describe('smoke', () => {
     await enterApp(page);
     await page.goto('/');
 
-    await expect(page.locator('.model-intel-card').first()).toBeVisible();
-    const count = await page.locator('.model-intel-card').count();
+    await expect(page.locator(RELEASE).first()).toBeVisible();
+    const count = await page.locator(RELEASE).count();
     expect(count).toBeGreaterThan(0);
   });
 });

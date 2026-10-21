@@ -5,6 +5,7 @@ import {
   enterApp,
   expect,
   freezeClock,
+  RELEASE,
   test,
   waitForCatalogToSettle
 } from './fixtures';
@@ -79,7 +80,8 @@ test.describe('visual', () => {
   test('models grid', async ({ page }) => {
     await open(page);
     await page.goto('/');
-    await page.locator('.model-intel-card').first().waitFor();
+    await page.locator(RELEASE).first().waitFor();
+    await page.getByRole('button', { name: 'Card view' }).click();
     await page.waitForTimeout(500);
 
     await shot(page, 'models-grid.png');
@@ -90,7 +92,8 @@ test.describe('visual', () => {
 
     await open(page);
     await page.goto('/');
-    await page.locator('.model-intel-card').first().waitFor();
+    await page.locator(RELEASE).first().waitFor();
+    await page.getByRole('button', { name: 'Card view' }).click();
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
     await page.waitForTimeout(500);
 
@@ -100,8 +103,8 @@ test.describe('visual', () => {
   test('models table', async ({ page }) => {
     await open(page);
     await page.goto('/');
-    await page.locator('.model-intel-card').first().waitFor();
-    await page.getByRole('button', { name: 'Table' }).click();
+    await page.locator(RELEASE).first().waitFor();
+    await page.getByRole('button', { name: 'Table view' }).click();
     await page.waitForTimeout(400);
 
     await shot(page, 'models-table.png');
@@ -110,8 +113,8 @@ test.describe('visual', () => {
   test('model detail', async ({ page }) => {
     await open(page);
     await page.goto('/');
-    await page.locator('.model-intel-card').first().waitFor();
-    await page.locator('.model-intel-card').first().click();
+    await page.locator(RELEASE).first().waitFor();
+    await page.locator(RELEASE).first().click();
     await page.locator('.detail-page').waitFor();
     await page.waitForTimeout(400);
 

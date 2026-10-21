@@ -1,4 +1,4 @@
-import { blockExternalOrigins, enterApp, expect, test } from './fixtures';
+import { blockExternalOrigins, enterApp, expect, RELEASE, test } from './fixtures';
 
 test.describe('routing and the command palette', () => {
   test('opens a model from the radar and puts it in the address', async ({ page }) => {
@@ -6,7 +6,7 @@ test.describe('routing and the command palette', () => {
     await enterApp(page);
     await page.goto('/');
 
-    await page.locator('.model-intel-card').first().click();
+    await page.locator(RELEASE).first().click();
     await expect(page.locator('.detail-page')).toBeVisible();
     expect(page.url()).toContain('#/models/');
   });
@@ -16,12 +16,12 @@ test.describe('routing and the command palette', () => {
     await enterApp(page);
     await page.goto('/');
 
-    await page.locator('.model-intel-card').first().click();
+    await page.locator(RELEASE).first().click();
     await expect(page.locator('.detail-page')).toBeVisible();
 
     await page.goBack();
     await expect(page.locator('.detail-page')).toHaveCount(0);
-    await expect(page.locator('.model-intel-card').first()).toBeVisible();
+    await expect(page.locator(RELEASE).first()).toBeVisible();
   });
 
   test('opens a model directly from a link', async ({ page }) => {
@@ -48,7 +48,7 @@ test.describe('routing and the command palette', () => {
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
-    await page.locator('.model-intel-card').first().waitFor();
+    await page.locator(RELEASE).first().waitFor();
 
     await page.keyboard.press('Control+k');
     await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
@@ -64,7 +64,7 @@ test.describe('routing and the command palette', () => {
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
-    await page.locator('.model-intel-card').first().waitFor();
+    await page.locator(RELEASE).first().waitFor();
 
     await page.keyboard.press('Control+k');
     await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();

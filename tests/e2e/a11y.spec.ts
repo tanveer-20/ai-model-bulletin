@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { blockExternalOrigins, enterApp, expect, ROUTES, test } from './fixtures';
+import { blockExternalOrigins, enterApp, expect, RELEASE, ROUTES, test } from './fixtures';
 
 /**
  * Accessibility gate.
@@ -31,7 +31,7 @@ test.describe('accessibility', () => {
           await page.getByRole('navigation').getByRole('button', { name: route.nav, exact: true }).click();
           await expect(page.getByRole('heading', { name: route.heading }).first()).toBeVisible();
         } else {
-          await page.locator('.model-intel-card').first().waitFor();
+          await page.locator(RELEASE).first().waitFor();
         }
 
         // Wait for the route to finish rendering its content before scanning,

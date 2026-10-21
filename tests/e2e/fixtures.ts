@@ -51,8 +51,16 @@ const BLOCKED_ORIGINS = [
  * run against a half-rendered page and report a different violation count on
  * every run.
  */
+/**
+ * A release in the list, whichever view is showing.
+ *
+ * The radar is a table on a wide screen and cards on a narrow one, so a test
+ * that wants "a release" must not name a view.
+ */
+export const RELEASE = '[data-release-id]';
+
 export const ROUTES = [
-  { name: 'models', nav: 'Models', heading: 'Frontier Radar', ready: '.model-intel-card' },
+  { name: 'models', nav: 'Models', heading: 'Frontier Radar', ready: RELEASE },
   { name: 'feed', nav: 'Feed', heading: 'Feed', ready: 'article' },
   { name: 'compare', nav: 'Compare', heading: 'Model Showdown', ready: '.pill-btn' },
   { name: 'live', nav: 'Live', heading: 'Live Wire', ready: '.news-item-card' },

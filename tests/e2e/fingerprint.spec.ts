@@ -19,6 +19,9 @@ test('fingerprint', async ({ page }) => {
   const fingerprint: Record<string, unknown> = {};
 
   // --- models / radar ---
+  // The radar is a table on a wide screen; this fingerprint reads the card's
+  // structure, so it asks for the card view.
+  await page.getByRole('button', { name: 'Card view' }).click();
   await page.locator('.model-intel-card').first().waitFor();
   await page.waitForTimeout(600);
 

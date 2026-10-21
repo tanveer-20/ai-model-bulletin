@@ -6,7 +6,6 @@ import {
   Sun,
   Moon,
   Plus,
-  ChevronRight,
   Sparkles,
   Star,
   GitCompare,
@@ -22,6 +21,11 @@ import {
   type RadarFilter,
 } from '../domain/catalog/filter';
 import { catalogueStatus, showsFreshnessBadge } from '../domain/catalog/status';
+import {
+  BENCHMARK_COLUMNS,
+  columnsWithValues,
+  hiddenColumnsNote
+} from '../domain/catalog/columns';
 import { displayName } from '../domain/catalog/legacy';
 import { MeasurementValue } from './MeasurementValue';
 import { RadarToolbar } from './RadarToolbar';
@@ -61,7 +65,14 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   onNavigateToCompare,
 }) => {
   const [filter, setFilter] = useState<RadarFilter>(DEFAULT_FILTER);
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  // The table is the better surface for a wide screen: it aligns the values,
+  // and it can hide the columns that have nothing in them. The cards are the
+  // mobile surface. An explicit choice by the reader sticks.
+  const [viewMode, setViewMode] = useState<ViewMode>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
+      ? 'table'
+      : 'grid'
+  );
   const [displayLimit, setDisplayLimit] = useState(36);
 
   // The state of the catalogue, said once at the top of the list.
@@ -79,6 +90,22 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         now: new Date(),
       }),
     [allModels, filter, userData.bookmarks]
+  );
+
+  // The benchmark columns worth showing: a column in which every release on
+  // screen is a dash says nothing that the dash does not already say.
+  const shownColumns = useMemo(() => {
+    const visible = filteredModels.slice(0, displayLimit);
+    const withValues = columnsWithValues(
+      visible,
+      BENCHMARK_COLUMNS.map((column) => column.key)
+    );
+    return BENCHMARK_COLUMNS.filter((column) => withValues.includes(column.key));
+  }, [filteredModels, displayLimit]);
+
+  const hiddenColumns = useMemo(
+    () => BENCHMARK_COLUMNS.filter((column) => !shownColumns.includes(column)),
+    [shownColumns]
   );
 
   const getDaysAgo = (dateStr: string) => {
@@ -169,6 +196,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
             return (
               <div
                 key={model.id}
+                data-release-id={model.id}
                 className={`model-intel-card animate-fade-in ${isComparing ? 'is-comparing' : ''}`}
                 style={{ animationDelay: `${(idx % 12) * 35}ms` }}
                 onClick={() => onOpenModel(model.id)}
@@ -234,30 +262,30 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   </div>
                 </div>
 
-                {/* 4-Cell Telemetry Matrix */}
+                {/* The figures this release has. A cell with nothing in it is
+                    left out: a row of dashes is not information. */}
                 <div className="model-telemetry-matrix">
-                  {/* Cell 1: SWE-bench */}
-                  <div className="telemetry-cell">
-                    <span className="telemetry-cell-label">
-                      {model.benchmarks.sweBench?.label ?? 'SWE-bench'}
-                    </span>
-                    <MeasurementValue
-                      measurement={model.benchmarks.sweBench}
-                      format={(value) => `${value}%`}
-                      className="telemetry-cell-value mono tabular-nums"
-                    />
-                  </div>
+                  {model.benchmarks.sweBench && (
+                    <div className="telemetry-cell">
+                      <span className="telemetry-cell-label">SWE</span>
+                      <MeasurementValue
+                        measurement={model.benchmarks.sweBench}
+                        format={(value) => `${value}%`}
+                        className="telemetry-cell-value mono tabular-nums"
+                      />
+                    </div>
+                  )}
 
-                  {/* Cell 2: Arena Elo */}
-                  <div className="telemetry-cell">
-                    <span className="telemetry-cell-label">Arena Elo</span>
-                    <MeasurementValue
-                      measurement={model.benchmarks.chatbotArenaElo}
-                      className="telemetry-cell-value mono tabular-nums"
-                    />
-                  </div>
+                  {model.benchmarks.chatbotArenaElo && (
+                    <div className="telemetry-cell">
+                      <span className="telemetry-cell-label">Elo</span>
+                      <MeasurementValue
+                        measurement={model.benchmarks.chatbotArenaElo}
+                        className="telemetry-cell-value mono tabular-nums"
+                      />
+                    </div>
+                  )}
 
-                  {/* Cell 3: Context */}
                   <div className="telemetry-cell">
                     <span className="telemetry-cell-label">Context</span>
                     <span className="telemetry-cell-value mono tabular-nums">
@@ -265,7 +293,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     </span>
                   </div>
 
-                  {/* Cell 4: Pricing */}
                   <div className="telemetry-cell">
                     <span className="telemetry-cell-label">1M In/Out</span>
                     <span
@@ -313,6 +340,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                       className={`card-star-btn ${isBookmarked ? 'bookmarked' : ''}`}
                       onClick={() => onToggleBookmark(model.id)}
                       title={isBookmarked ? 'Remove bookmark' : 'Bookmark model'}
+                      aria-label={isBookmarked ? `Remove bookmark for ${model.name}` : `Bookmark ${model.name}`}
                     >
                       <Star
                         size={13}
@@ -322,16 +350,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                       />
                     </button>
                   </div>
-
-                  <button
-                    type="button"
-                    className="card-inspect-link"
-                    onClick={() => onOpenModel(model.id)}
-                    aria-label={`Open the details of ${model.name}`}
-                  >
-                    <span>Details</span>
-                    <ChevronRight size={13} />
-                  </button>
                 </div>
               </div>
             );
@@ -350,11 +368,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 <th className="u-center-text" style={{ width: '40px' }}>Compare</th>
                 <th>Model</th>
                 <th>Creator</th>
-                <th>SWE-bench</th>
-                <th>Arena Elo</th>
+                {shownColumns.map((column) => (
+                  <th key={column.key}>{column.label}</th>
+                ))}
                 <th>Context</th>
                 <th>Pricing (In / Out)</th>
-                <th>Speed</th>
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
@@ -366,6 +384,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 return (
                   <tr
                     key={model.id}
+                    data-release-id={model.id}
                     onClick={() => onOpenModel(model.id)}
                     className="u-cursor-pointer"
                   >
@@ -380,6 +399,15 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                       <button
                         className={`card-compare-btn ${isComparing ? 'active' : ''}`}
                         style={{ padding: '4px 7px' }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onToggleCompare) onToggleCompare(model.id);
+                        }}
+                        aria-label={
+                          isComparing
+                            ? `Remove ${displayName(model)} from the comparison`
+                            : `Add ${displayName(model)} to the comparison`
+                        }
                       >
                         {isComparing ? <Check size={12} /> : <GitCompare size={12} />}
                       </button>
@@ -412,22 +440,21 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                       </div>
                     </td>
 
-                    {/* SWE-bench */}
-                    <td>
-                      <MeasurementValue
-                        measurement={model.benchmarks.sweBench}
-                        format={(value) => `${value}%`}
-                        className="mono tabular-nums u-bold"
-                      />
-                    </td>
-
-                    {/* Arena Elo */}
-                    <td>
-                      <MeasurementValue
-                        measurement={model.benchmarks.chatbotArenaElo}
-                        className="mono tabular-nums u-bold"
-                      />
-                    </td>
+                    {shownColumns.map((column) => (
+                      <td key={column.key}>
+                        <MeasurementValue
+                          measurement={model.benchmarks[column.key]}
+                          format={(value) =>
+                            column.key === 'chatbotArenaElo'
+                              ? value
+                              : column.key === 'tokensPerSecond'
+                                ? `${value} t/s`
+                                : `${value}%`
+                          }
+                          className="mono tabular-nums u-bold"
+                        />
+                      </td>
+                    ))}
 
                     {/* Context */}
                     <td>
@@ -458,15 +485,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                       </span>
                     </td>
 
-                    {/* Speed */}
-                    <td>
-                      <MeasurementValue
-                        measurement={model.benchmarks.tokensPerSecond}
-                        format={(value) => `${value} t/s`}
-                        className="mono tabular-nums u-muted"
-                      />
-                    </td>
-
                     {/* Actions */}
                     <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
                       <div className="u-inline-flex u-items-center u-gap-6px">
@@ -490,6 +508,13 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
               })}
             </tbody>
           </table>
+
+          {/* The columns that were left out, and why. */}
+          {hiddenColumnsNote(hiddenColumns) && (
+            <p className="u-text-xs u-muted" style={{ padding: '0.5rem 0.25rem 0' }}>
+              {hiddenColumnsNote(hiddenColumns)}
+            </p>
+          )}
         </div>
       )}
 
