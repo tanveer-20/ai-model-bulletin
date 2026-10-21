@@ -82,7 +82,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
           <span className="detail-hero-dot">·</span>
           <span className="tag-badge badge-pill u-text-xs" >{model.badge}</span>
         </p>
-        <p className="detail-hero-headline">{model.headline}</p>
+        {model.headline && <p className="detail-hero-headline">{model.headline}</p>}
 
         {/* Action Bar */}
         <div className="detail-hero-actions">

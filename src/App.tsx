@@ -279,7 +279,7 @@ export function App() {
       {/* If a model is selected, show its detail page */}
       {selectedModel ? (
         <div className="page-transition" key={selectedModel.id}>
-          <Suspense fallback={<PageLoading label="Opening the dossier" />}>
+          <Suspense fallback={<PageLoading label="Opening the details" />}>
             <ModelDetailPage
               model={selectedModel}
               allModels={allModels}

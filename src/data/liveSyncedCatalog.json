@@ -14,12 +14,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0 input / $0 output per 1M tokens",
-      "Free endpoint on OpenRouter"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -72,12 +68,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.15 input / $0.60 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -130,12 +122,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $0.60 input / $3 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -188,12 +176,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $0 input / $0 output per 1M tokens",
-      "Free endpoint on OpenRouter"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -246,12 +230,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.30 input / $1 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -304,12 +284,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.10 input / $0.35 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -362,12 +338,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $1.25 input / $4.25 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -420,12 +392,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.15 input / $0.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -478,12 +446,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0 input / $0 output per 1M tokens",
-      "Free endpoint on OpenRouter"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -536,12 +500,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.80 input / $3.20 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -594,12 +554,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.80 input / $3.20 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -652,12 +608,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $2.50 input / $7.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -710,12 +662,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 128k tokens",
-      "Token Rate: $0.05 input / $0.70 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -768,12 +716,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $2 input / $10 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -826,12 +770,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $1 input / $5 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -884,12 +824,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.04 input / $0 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -942,12 +878,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.04 input / $0 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1000,12 +932,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $4 input / $20 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1058,12 +986,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $1 input / $2.70 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1116,12 +1040,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.10 input / $0.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1174,12 +1094,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $0.05 input / $0.25 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1232,12 +1148,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 66k tokens",
-      "Token Rate: $1.50 input / $7.50 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1290,12 +1202,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $1.36 input / $4.18 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1348,12 +1256,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 262k tokens",
-      "Token Rate: $0.075 input / $0.225 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1406,12 +1310,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $2 input / $10 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1464,12 +1364,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $1 input / $5 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1522,12 +1418,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $2 input / $10 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1580,12 +1472,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1.1 Million tokens (1M)",
-      "Token Rate: $1 input / $5 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1638,12 +1526,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $2 input / $10 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],
@@ -1696,12 +1580,8 @@
     "isNew": true,
     "isTrending": true,
     "categories": [],
-    "headline": "Live release tracked from OpenRouter.",
-    "summaryPoints": [
-      "Context Length: 1 Million tokens (1M)",
-      "Token Rate: $1 input / $5 output per 1M tokens",
-      "Direct pay-per-token API endpoint"
-    ],
+    "headline": "",
+    "summaryPoints": [],
     "beatsPredecessor": {
       "highlight": "No editorial comparison has been written for this release.",
       "keyGains": [],

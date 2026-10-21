@@ -10,10 +10,7 @@ import {
   Sparkles,
   Star,
   GitCompare,
-  Check,
-  Zap,
-  Award,
-  Layers,
+  Check,
   ArrowRight
 } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
@@ -24,7 +21,8 @@ import {
   DEFAULT_FILTER,
   type RadarFilter,
 } from '../domain/catalog/filter';
-import { measurementValue } from '../domain/measurements';
+import { catalogueStatus, showsFreshnessBadge } from '../domain/catalog/status';
+import { displayName } from '../domain/catalog/legacy';
 import { MeasurementValue } from './MeasurementValue';
 import { RadarToolbar } from './RadarToolbar';
 import './RadarToolbar.css';
@@ -66,41 +64,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [displayLimit, setDisplayLimit] = useState(36);
 
-  // Compute live telemetry metrics.
-  //
-  // A measurement nobody published is not a zero. When no model has a score
-  // for a metric, the tile says so instead of crowning a leader with a
-  // number that was never measured.
-  const telemetryKpis = useMemo(() => {
-    let topSwe: { score: number | null; model: string } = { score: null, model: '' };
-    let topElo: { score: number | null; model: string } = { score: null, model: '' };
-    let topOpenWeight: { score: number | null; model: string } = { score: null, model: '' };
-    let freeTierCount = 0;
-
-    allModels.forEach((m) => {
-      if (m.pricing.isFreeTier) freeTierCount++;
-
-      const swe = measurementValue(m.benchmarks.sweBench);
-      if (swe !== undefined && (topSwe.score === null || swe > topSwe.score)) {
-        topSwe = { score: swe, model: m.name };
-      }
-
-      const elo = measurementValue(m.benchmarks.chatbotArenaElo);
-      if (elo !== undefined && (topElo.score === null || elo > topElo.score)) {
-        topElo = { score: elo, model: m.name };
-      }
-
-      if (m.categories.includes('open-weight')) {
-        const bench =
-          measurementValue(m.benchmarks.sweBench) ?? measurementValue(m.benchmarks.math500);
-        if (bench !== undefined && (topOpenWeight.score === null || bench > topOpenWeight.score)) {
-          topOpenWeight = { score: bench, model: m.name };
-        }
-      }
-    });
-
-    return { topSwe, topElo, topOpenWeight, freeTierCount };
-  }, [allModels]);
+  // The state of the catalogue, said once at the top of the list.
+  const catalogue = useMemo(
+    () => catalogueStatus(allModels, lastSyncTime),
+    [allModels, lastSyncTime]
+  );
 
   // Filtering & Sorting — the rules live in the domain layer, so they are the
   // same rules the facet counts are computed from.
@@ -132,14 +100,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
             <h1 className="u-text-4xl u-heavy u-ls-tighter">
               Frontier Radar
             </h1>
-            <span className="telemetry-beacon">
-              <span className="pulsing-dot" />
-              <span>LIVE TELEMETRY</span>
-            </span>
           </div>
           <p className="u-muted" style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
-            Tracking {allModels.length} foundation architectures · Sync verified{' '}
-            <span className="sync-time">{lastSyncTime || 'now'}</span>
+            {allModels.length} models · {catalogue.label}
           </p>
         </div>
 
@@ -176,69 +139,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-        </div>
-      </div>
-
-      {/* Executive Telemetry KPI Strip */}
-      <div className="telemetry-strip">
-        <div className="telemetry-card">
-          <div className="telemetry-card-label">
-            <span>SOTA SWE-bench</span>
-            <Award size={14} className="u-emerald" />
-          </div>
-          <div className="telemetry-card-value mono tabular-nums u-emerald" >
-            {telemetryKpis.topSwe.score === null ? '—' : `${telemetryKpis.topSwe.score}%`}
-          </div>
-          <div className="telemetry-card-sub">
-            <span className="truncate">
-              {telemetryKpis.topSwe.model || 'No published SWE-bench score'}
-            </span>
-          </div>
-        </div>
-
-        <div className="telemetry-card">
-          <div className="telemetry-card-label">
-            <span>Peak Arena Elo</span>
-            <Zap size={14} className="u-amber" />
-          </div>
-          <div className="telemetry-card-value mono tabular-nums u-amber" >
-            {telemetryKpis.topElo.score === null ? '—' : telemetryKpis.topElo.score}
-          </div>
-          <div className="telemetry-card-sub">
-            <span className="truncate">
-              {telemetryKpis.topElo.model || 'No published Arena score'}
-            </span>
-          </div>
-        </div>
-
-        <div className="telemetry-card">
-          <div className="telemetry-card-label">
-            <span>Open Weights SWE-bench</span>
-            <Layers size={14} className="u-indigo" />
-          </div>
-          <div className="telemetry-card-value mono tabular-nums u-indigo" >
-            {telemetryKpis.topOpenWeight.score === null
-              ? '—'
-              : `${telemetryKpis.topOpenWeight.score}%`}
-          </div>
-          <div className="telemetry-card-sub">
-            <span className="truncate">
-              {telemetryKpis.topOpenWeight.model || 'No published score for an open-weights model'}
-            </span>
-          </div>
-        </div>
-
-        <div className="telemetry-card">
-          <div className="telemetry-card-label">
-            <span>Free Tier Endpoints</span>
-            <Sparkles size={14} className="u-accent" />
-          </div>
-          <div className="telemetry-card-value mono tabular-nums u-accent" >
-            {telemetryKpis.freeTierCount} Active
-          </div>
-          <div className="telemetry-card-sub">
-            <span>Models with a published free tier</span>
-          </div>
         </div>
       </div>
 
@@ -287,9 +187,12 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     <span className="u-text-xs u-muted">
                       {getDaysAgo(model.releaseDate)}
                     </span>
-                    {syncState(model) !== 'none' && (
+                    {/* The catalogue's state is stated once, at the top of the
+                        list. A badge on every card would say the same thing
+                        forty-eight times. */}
+                    {showsFreshnessBadge(model, catalogue.state) && (
                       <span className="tag-badge new u-text-xs"  style={{ padding: '2px 7px' }}>
-                        {syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
+                        {syncState(model) === 'live' ? 'Live' : 'Cached'}
                       </span>
                     )}
                     {model.pricing.isFreeTier && (
@@ -310,15 +213,15 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   <div className="model-card-title-row">
                     {/* The name is the card's real control. The card itself
                         is only a mouse convenience, so a keyboard user has
-                        the same path to the dossier. */}
+                        the same path to the details. */}
                     <h3 className="model-card-name">
                       <button type="button" className="model-card-open" onClick={() => onOpenModel(model.id)}>
-                        {model.name}
+                        {displayName(model)}
                       </button>
                     </h3>
                   </div>
 
-                  <p className="model-card-headline">{model.headline}</p>
+                  {model.headline && <p className="model-card-headline">{model.headline}</p>}
 
                   <div className="u-flex u-items-center u-gap-6px u-wrap" style={{ marginTop: '2px' }}>
                     <span className="u-text-xs u-muted">
@@ -424,9 +327,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     type="button"
                     className="card-inspect-link"
                     onClick={() => onOpenModel(model.id)}
-                    aria-label={`Open the ${model.name} dossier`}
+                    aria-label={`Open the details of ${model.name}`}
                   >
-                    <span>Dossier</span>
+                    <span>Details</span>
                     <ChevronRight size={13} />
                   </button>
                 </div>
@@ -444,7 +347,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
           <table className="telemetry-table">
             <thead>
               <tr>
-                <th className="u-center-text" style={{ width: '40px' }}>Showdown</th>
+                <th className="u-center-text" style={{ width: '40px' }}>Compare</th>
                 <th>Model</th>
                 <th>Creator</th>
                 <th>SWE-bench</th>
@@ -486,11 +389,15 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     <td>
                       <div className="u-flex u-column" style={{ gap: '2px' }}>
                         <span className="u-bold u-primary">
-                          {model.name}
+                          {displayName(model)}
                         </span>
-                        <span className="u-text-xs" style={{ color: syncState(model) === 'none' ? 'var(--text-muted)' : 'var(--accent-blue)' }}>
-                          {syncState(model) === 'none' ? model.badge : syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
-                        </span>
+                        {showsFreshnessBadge(model, catalogue.state) ? (
+                          <span className="u-text-xs" style={{ color: 'var(--accent-blue)' }}>
+                            {syncState(model) === 'live' ? 'Live' : 'Cached'}
+                          </span>
+                        ) : model.badge && !model.id.startsWith('synced-') ? (
+                          <span className="u-text-xs u-muted">{model.badge}</span>
+                        ) : null}
                       </div>
                     </td>
 
@@ -567,6 +474,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                           className={`card-star-btn ${isBookmarked ? 'bookmarked' : ''}`}
                           onClick={() => onToggleBookmark(model.id)}
                           title={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
+                          aria-label={isBookmarked ? `Remove bookmark for ${model.name}` : `Bookmark ${model.name}`}
                         >
                           <Star
                             size={12}
@@ -574,13 +482,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                               fill: isBookmarked ? 'var(--accent-amber)' : 'none',
                             }}
                           />
-                        </button>
-                        <button
-                          className="action-icon-btn"
-                          onClick={() => onOpenModel(model.id)}
-                          title="Inspect details"
-                        >
-                          <ChevronRight size={14} />
                         </button>
                       </div>
                     </td>

@@ -114,7 +114,17 @@ export async function runDailySync(
       toLegacyModel(entry, now, 'live')
     );
     const refreshedIds = new Set(refreshed.map((model) => model.id));
-    const retained = cached.filter((model) => !refreshedIds.has(model.id));
+    // The cached entries carry a stable identity, and so do the refreshed
+    // ones. Comparing the two lists by the display-era id alone let the same
+    // release appear twice: once from the cache, and once from the reading
+    // that had just replaced it.
+    const refreshedStableIds = new Set(
+      refreshed.map((model) => model.stableId).filter((id): id is string => Boolean(id))
+    );
+    const retained = cached.filter(
+      (model) =>
+        !refreshedIds.has(model.id) && !(model.stableId && refreshedStableIds.has(model.stableId))
+    );
     const combined = [...refreshed, ...retained];
 
     if (typeof localStorage !== 'undefined') {

@@ -426,13 +426,13 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                 </div>
               </div>
 
-              {/* View Full Dossier */}
+              {/* View the full details */}
               <button
                 className="btn-primary u-full u-center u-gap-6px"
                  style={{ marginTop: 'auto' }}
                 onClick={() => onOpenModel(model.id)}
               >
-                <span>Full Architectural Dossier</span>
+                <span>Full details</span>
                 <ChevronRight size={14} />
               </button>
             </div>

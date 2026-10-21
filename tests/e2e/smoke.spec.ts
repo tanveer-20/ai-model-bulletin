@@ -16,7 +16,9 @@ test.describe('smoke', () => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'Frontier Radar' })).toBeVisible();
-    await expect(page.locator('.telemetry-strip')).toBeVisible();
+    // The header says how many models are tracked and what state the
+    // catalogue is in. There is no separate strip of figures.
+    await expect(page.locator('.feed-header p').first()).toContainText(/\d+ models · /);
     await expect(page.locator('.model-intel-card').first()).toBeVisible();
 
     for (const route of ROUTES.slice(1)) {

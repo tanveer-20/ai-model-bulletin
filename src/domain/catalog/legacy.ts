@@ -1,7 +1,6 @@
 import type { ModelEntry } from '../../types/model';
 import type { CatalogEntry, Measurement, Observation } from '../types';
 import { getCreator } from '../creators';
-import { formatTokenPrice } from '../../utils/formatters';
 
 /**
  * The name of the source, as a reader would recognise it.
@@ -35,6 +34,20 @@ export function toMeasurement(observation?: Observation): Measurement | undefine
     observedAt: observation.observedAt,
     method: observation.method,
   };
+}
+
+/**
+ * The name as it should be read.
+ *
+ * The tracked catalogue carried the maker's name in the name itself — "DeepSeek:
+ * DeepSeek V4.1 Flash" — which repeated the creator column on every row and
+ * pushed the name onto two lines. The creator has a column of its own, so
+ * the prefix goes.
+ */
+export function displayName(model: ModelEntry): string {
+  const name = model.name.trim();
+  const prefix = `${model.creator}: `;
+  return name.startsWith(prefix) ? name.slice(prefix.length) : name;
 }
 
 /**
@@ -140,14 +153,12 @@ export function toLegacyModel(
     isNew: isRecentRelease(record.releaseDate, now),
     isTrending: true,
     categories: [],
-    headline: `Live release tracked from ${sourceLabel(record.source)}.`,
-    summaryPoints: [
-      `Context Length: ${contextDisplay}`,
-      `Token Rate: $${formatTokenPrice(record.pricing.inputPer1M)} input / $${formatTokenPrice(
-        record.pricing.outputPer1M
-      )} output per 1M tokens`,
-      freeTier ? freeTier.note : 'Direct pay-per-token API endpoint',
-    ],
+    // A machine-ingested release has no editorial line, and the interface
+    // says so by showing nothing. The old line — "Live release tracked from
+    // OpenRouter." — appeared on every tracked card in the list, which is
+    // the sound of a placeholder rather than a fact.
+    headline: '',
+    summaryPoints: [],
     beatsPredecessor: {
       highlight: 'No editorial comparison has been written for this release.',
       keyGains: [],
