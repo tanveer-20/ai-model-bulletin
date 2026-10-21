@@ -63,7 +63,7 @@ The rules moved to `src/domain/catalog/filter.ts` as pure functions, so the face
 - `tests/e2e/radar.spec.ts` *(new)*: 5 tests at both viewports.
 
 ### Verification & Testing
-- [x] Unit tests — 166 passed
+- [x] Unit tests — 151 passed
 - [x] End-to-end — 70 passed
 - [x] Typecheck, lint and production build pass
 - [x] The radar was reviewed by hand at both widths
