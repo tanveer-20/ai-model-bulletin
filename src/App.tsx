@@ -4,6 +4,7 @@ import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
 import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services/dailySync';
 import { useSession } from './services/session';
+import { useRoute, type AppPage } from './services/router';
 import { INITIAL_MODELS } from './data/modelsData';
 import { composeCatalog } from './domain/catalog/compose';
 import { AppNav } from './components/AppNav';
@@ -15,17 +16,17 @@ import { LiveWireFeed } from './components/LiveWireFeed';
 import { SettingsPage } from './components/SettingsPage';
 import { AddCustomModelModal } from './components/AddCustomModelModal';
 import { ExportImportModal } from './components/ExportImportModal';
+import { CommandPalette } from './components/CommandPalette';
 import { LoginPage } from './components/LoginPage';
 import { Sparkles } from 'lucide-react';
 import './App.css';
-
-type AppPage = 'models' | 'feed' | 'compare' | 'live' | 'settings';
 
 export function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     return (localStorage.getItem('frontier_radar_theme') as 'dark' | 'light') || 'dark';
   });
-  const [activePage, setActivePage] = useState<AppPage>('models');
+  const { route, navigate } = useRoute();
+  const activePage: AppPage = route.kind === 'page' ? route.page : 'models';
   const [userData, setUserData] = useState<UserPersonalData>(() => loadUserData());
   const [syncedModels, setSyncedModels] = useState<ModelEntry[]>(() => loadSavedSyncedModels());
   const [dbModels, setDbModels] = useState<ModelEntry[]>([]);
@@ -43,15 +44,25 @@ export function App() {
     if (session) setHasEnteredApp(true);
   }, [session]);
 
-  // Detail page state
-  const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
-
   // Comparison state
   const [comparingIds, setComparingIds] = useState<string[]>([]);
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+
+  // The command palette answers to the one keystroke every tool shares.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Theme and Scroll Restoration
   useEffect(() => {
@@ -156,9 +167,8 @@ export function App() {
   }, [autoSyncEnabled, autoSyncInterval, triggerDailySync]);
 
   // Selected model for detail page
-  const selectedModel = selectedModelId
-    ? allModels.find((m) => m.id === selectedModelId) || null
-    : null;
+  const selectedModel =
+    route.kind === 'model' ? allModels.find((m) => m.id === route.modelId) || null : null;
 
   // Handlers
   const handleToggleBookmark = (id: string) => {
@@ -193,20 +203,19 @@ export function App() {
       ...prev,
       customModels: [newModel, ...prev.customModels]
     }));
-    setSelectedModelId(newModel.id);
+    navigate({ kind: 'model', modelId: newModel.id });
   };
 
   const handleOpenModel = (id: string) => {
-    setSelectedModelId(id);
+    navigate({ kind: 'model', modelId: id });
   };
 
   const handleBackToFeed = () => {
-    setSelectedModelId(null);
+    navigate({ kind: 'page', page: 'models' });
   };
 
   const handleNavigate = (page: AppPage) => {
-    setSelectedModelId(null);
-    setActivePage(page);
+    navigate({ kind: 'page', page });
   };
 
   // Show login page if user hasn't entered the app yet
@@ -345,6 +354,17 @@ export function App() {
       </div>
 
       {/* Modals */}
+      {isPaletteOpen && (
+        <CommandPalette
+          open={isPaletteOpen}
+          onClose={() => setIsPaletteOpen(false)}
+          models={allModels}
+          onOpenModel={handleOpenModel}
+          onNavigate={handleNavigate}
+          onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          onRunSync={() => triggerDailySync(false)}
+        />
+      )}
       {isAddModalOpen && (
         <AddCustomModelModal
           onClose={() => setIsAddModalOpen(false)}

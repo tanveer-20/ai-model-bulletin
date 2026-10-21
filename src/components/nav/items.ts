@@ -1,6 +1,7 @@
 import { Cpu, GitCompare, Newspaper, Radio, Settings, type LucideIcon } from 'lucide-react';
+import type { AppPage } from '../../services/router';
 
-export type AppPage = 'models' | 'feed' | 'compare' | 'live' | 'settings';
+export type { AppPage };
 
 export interface NavItem {
   id: AppPage;
