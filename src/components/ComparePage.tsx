@@ -100,16 +100,16 @@ export const ComparePage: React.FC<ComparePageProps> = ({
       <div className="feed-header">
         <div>
           <div className="u-flex u-items-center" style={{ gap: '0.6rem' }}>
-            <GitCompare size={22} className="u-indigo" />
+            <GitCompare size={22} />
             <h1 className="u-text-4xl u-heavy u-ls-tighter">
               Model Showdown
             </h1>
             <span className="telemetry-beacon" style={{ color: 'var(--accent-indigo-text)', background: 'var(--accent-indigo-subtle)', borderColor: 'rgba(99, 102, 241, 0.25)' }}>
-              <span>{selectedModels.length}/3 ARCHITECTURES</span>
+              <span>{selectedModels.length}/3 RELEASES</span>
             </span>
           </div>
           <p className="u-muted" style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
-            Direct architectural showdown across coding benchmarks, reasoning limits, and cost efficiency.
+            A side-by-side of coding scores, reasoning limits and cost.
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             onClick={() => handleApplyPreset(['gpt-5-6-sol', 'claude-fable-5', 'gemini-3-7-flash'])}
             
           >
-            <Sparkles size={14} className="u-amber" />
+            <Sparkles size={14} />
             <span>2026 Frontier Titans</span>
           </button>
 
@@ -142,7 +142,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             onClick={() => handleApplyPreset(['kimi-k3', 'qwen-3-8-max', 'deepseek-r2'])}
             
           >
-            <Layers size={14} className="u-indigo" />
+            <Layers size={14} />
             <span>Open Weights Giants</span>
           </button>
 
@@ -151,7 +151,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             onClick={() => handleApplyPreset(['claude-3-7-sonnet', 'deepseek-v3', 'gpt-4-5'])}
             
           >
-            <Code size={14} className="u-emerald" />
+            <Code size={14} />
             <span>Autonomous Code SOTA</span>
           </button>
 
@@ -160,7 +160,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             onClick={() => handleApplyPreset(['gemini-2-0-flash', 'gpt-4o-mini', 'deepseek-v3'])}
             
           >
-            <Zap size={14} className="u-accent" />
+            <Zap size={14} />
             <span>Speed & Cost Optimizers</span>
           </button>
         </div>
@@ -442,9 +442,9 @@ export const ComparePage: React.FC<ComparePageProps> = ({
         </>
       ) : (
         <div className="empty-state u-center-text"  style={{ padding: '4rem 1.5rem' }}>
-          <Sparkles size={40} className="u-indigo" style={{ margin: '0 auto 1rem' }} />
+          <Sparkles size={40} style={{ margin: '0 auto 1rem' }} />
           <h3 className="u-text-2xl u-heavy" style={{ marginBottom: '0.4rem' }}>
-            No Architectures Staged for Showdown
+            No releases staged for comparison
           </h3>
           <p className="u-secondary u-text-s" style={{ maxWidth: '380px', margin: '0 auto 1.5rem' }}>
             Select models from the Frontier Radar using "+ Compare", or click one of the quick showdown presets below to see a side-by-side benchmark breakdown.

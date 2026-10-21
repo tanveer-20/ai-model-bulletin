@@ -137,7 +137,10 @@ test.describe('visual', () => {
     await page.goto('/');
     await page.getByRole('navigation').getByRole('button', { name: 'Feed', exact: true }).click();
     await page.getByRole('heading', { name: 'Feed' }).waitFor();
-    await page.waitForTimeout(600);
+    // The article library is fetched when the feed opens, so wait for an
+    // article rather than for a moment.
+    await page.locator('article').first().waitFor();
+    await page.waitForTimeout(400);
 
     await shot(page, 'feed.png');
   });

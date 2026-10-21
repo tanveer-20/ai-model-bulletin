@@ -7,7 +7,6 @@ import {
   MessageSquare,
   ArrowUpRight,
   Globe,
-  AlertTriangle,
   ChevronDown
 } from 'lucide-react';
 import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
@@ -173,12 +172,6 @@ export const LiveWireFeed: React.FC = () => {
       {/* Main Tab 1: AI News Wire */}
       {activeFeedTab === 'news' && (
         <div className="u-flex u-column u-gap-4">
-          {activeStatus.illustrative && (
-            <div className="u-flex u-items-center u-gap-2 u-radius-md u-primary u-semibold" style={{ padding: '0.6rem 0.85rem', background: 'var(--accent-amber-subtle)', border: '1px solid rgba(245, 158, 11, 0.25)', fontSize: '0.78rem' }}>
-              <AlertTriangle size={14} className="u-amber u-shrink-0" />
-              <span>Sample stories — the live feed could not be reached, so these are illustrative rather than current.</span>
-            </div>
-          )}
           <div className="u-flex u-wrap" style={{ gap: '0.4rem' }}>
             {['all', 'Model Drop', 'Open Source', 'Benchmark', 'Research', 'Ecosystem'].map((tag) => (
               <button

@@ -24,7 +24,7 @@ export const AppNav: React.FC<AppNavProps> = ({ activePage, onNavigate, compareC
         </span>
         <span className="app-nav-name">
           <span className="app-nav-title">Frontier Radar</span>
-          <span className="app-nav-subtitle">Model intelligence</span>
+          <span className="app-nav-subtitle">Models, measured</span>
         </span>
       </div>
 

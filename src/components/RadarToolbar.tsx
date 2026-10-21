@@ -76,7 +76,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
         <input
           type="text"
           className="radar-search-input"
-          placeholder="Search models, creators, architectures…"
+          placeholder="Search models and creators"
           value={filter.query}
           onChange={(event) => onFilterChange({ ...filter, query: event.target.value })}
           aria-label="Search the catalogue"

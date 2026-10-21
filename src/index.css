@@ -266,11 +266,4 @@ a {
   animation: slideInUp 0.3s var(--transition-smooth) forwards;
 }
 
-.pulsing-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--accent-emerald);
-  animation: pulseGlow 2.5s infinite ease-in-out;
-}
+

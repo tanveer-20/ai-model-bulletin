@@ -3,7 +3,6 @@ import { BookOpen, ThumbsUp, Share2, ChevronUp, Loader, Bookmark, Sparkles, Shie
 import { supabase } from '../supabaseClient';
 import { loadCurriculum } from '../domain/feed/curriculum';
 import { generateEnterpriseArticle, type EnterpriseSource } from '../services/articleGenerator';
-import { readableBackground } from '../utils/color';
 import { describeProvenance, type FeedPost } from '../domain/feed/provenance';
 import './KnowledgeFeed.css';
 
@@ -386,7 +385,7 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
             <div className="u-flex u-items-center u-gap-3 u-mb-3">
               <div
                 aria-hidden="true"
-                className="u-flex u-items-center u-center u-bold u-text-s u-shrink-0" style={{ backgroundColor: readableBackground(post.avatarColor), width: 36, height: 36, borderRadius: '50%', color: '#fff' }}
+                className="u-flex u-items-center u-center u-bold u-text-s u-shrink-0" style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)', width: 36, height: 36, borderRadius: '50%' }}
               >
                 {provenance.byline.split(' ').map(n => n[0]).join('').slice(0, 2)}
               </div>
@@ -412,13 +411,13 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
             </h2>
 
             {/* Summary hook */}
-            <p className="u-secondary u-mb-3 u-italic u-lh-15" style={{ fontSize: '0.88rem' }}>
+            <p className="u-secondary u-mb-3 u-italic u-lh-15" style={{ fontSize: '0.95rem' }}>
               {post.summary}
             </p>
 
             {/* Paragraphs */}
             {post.paragraphs.map((para, i) => (
-              <p key={i} className="u-primary u-mb-3" style={{ fontSize: '0.88rem', lineHeight: 1.65 }}>
+              <p key={i} className="u-primary u-mb-3" style={{ fontSize: '1rem', lineHeight: 1.7 }}>
                 {para}
               </p>
             ))}

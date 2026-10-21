@@ -24,6 +24,9 @@ test.describe('smoke', () => {
     for (const route of ROUTES.slice(1)) {
       await page.getByRole('navigation').getByRole('button', { name: route.nav, exact: true }).click();
       await expect(page.getByRole('heading', { name: route.heading }).first()).toBeVisible();
+      // The route's own content, so a route that renders an empty shell does
+      // not pass for a route that works.
+      await page.locator(route.ready).first().waitFor();
     }
 
     const unexpected = consoleErrors.filter((message) => !isExpectedNoise(message));

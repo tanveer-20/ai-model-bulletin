@@ -541,7 +541,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 className="u-amber" style={{ margin: '0 auto 0.75rem', fill: 'var(--accent-amber)' }}
               />
               <h3 className="u-text-xl u-heavy" style={{ marginBottom: '0.35rem' }}>
-                No bookmarked architectures yet
+                No bookmarked releases yet
               </h3>
               <p
                 className="u-text-s u-muted u-mx-auto u-lh-15" style={{ maxWidth: '360px' }}
