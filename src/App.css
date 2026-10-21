@@ -2220,3 +2220,35 @@ body {
 
 
 
+
+/* ==========================================================================
+   Chunk loading
+   ==========================================================================
+   The pages other than the radar are fetched when the reader arrives on
+   them. This is what is on screen while the chunk is on its way.
+   ========================================================================== */
+.page-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.page-loading-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  animation: page-loading-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes page-loading-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loading-dot { animation: none; opacity: 0.8; }
+}

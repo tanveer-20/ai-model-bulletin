@@ -9,8 +9,8 @@ const RAW_MODELS: ModelEntry[] = [
     creator: 'OpenAI',
     creatorLogoColor: '#10A37F',
     version: '5.6 Sol (Flagship)',
-    releaseDate: '2026-07-28',
-    releaseDateFormatted: 'Jul 28, 2026',
+    releaseDate: '2026-07-09',
+    releaseDateFormatted: 'Jul 9, 2026',
     predecessor: 'GPT-5.5 Terra',
     badge: 'Frontier SOTA Titan',
     isNew: true,
@@ -19,54 +19,50 @@ const RAW_MODELS: ModelEntry[] = [
     headline: 'OpenAI\'s flagship high-intelligence model built for multi-day autonomous agents, scientific research, and Ultrafast Cerebras inference.',
     summaryPoints: [
       'Top-tier tier of the GPT-5.6 family (Sol, Terra, Luna) offering deep test-time compute scaling.',
-      'Achieves 88.6% on SWE-bench Verified and 99.1% on MATH-500, setting a new global intelligence watermark.',
+      'Scores 64.6% on SWE-bench Pro and 94.6% on GPQA Diamond, according to OpenAI.',
       'Features "Ultrafast Sol" mode running on dedicated wafer-scale clusters generating 400+ tokens/second.',
       'Autonomous multi-turn agent stamina capable of running 48+ hour coding and refactoring jobs without human loop.'
     ],
     beatsPredecessor: {
-      highlight: 'Generational leap over GPT-5.5 Terra: 3x lower reasoning hallucination, 88.6% SWE-bench, and native tool orchestration across terminals, browsers, and codebases.',
+      highlight: 'Generational leap over GPT-5.5: 64.6% on SWE-bench Pro, 94.6% on GPQA Diamond, and native tool orchestration across terminals, browsers, and codebases.',
       keyGains: [
-        '+16.2% absolute gain on SWE-bench Verified over GPT-5.5 Terra',
-        'Ultrafast hardware mode slashes multi-step agent latency by 75%',
+        '+6.0 points on SWE-bench Pro over GPT-5.5 (64.6% vs 58.6%)',
+        'An "ultra" mode that runs subagents in parallel to accelerate long workflows',
         'Seamless memory persistence across weeks of developer conversations',
         'Tiered token compute budget allows fine-grained cost control per task'
       ],
-      benchmarkDelta: 'SWE-bench: 88.6% vs 80.1% (GPT-5.5) | MATH-500: 99.1% vs 95.8% | Arena Elo: ~1465'
+      benchmarkDelta: 'SWE-bench Pro: 64.6% vs 58.6% (GPT-5.5) | GPQA Diamond: 94.6% vs 93.6%'
     },
     competesWithFrontier: {
       stance: 'The reigning American frontier standard; competes directly with Anthropic Claude Fable 5 on autonomous coding and agentic stamina.',
       vsAnthropic: 'Rivals Claude Fable 5 in deep reasoning; Claude Fable 5 maintains higher aesthetic taste and cleaner git diffs, while GPT-5.6 Sol wins in mathematical proofs and Ultrafast throughput.',
       vsOpenAI: 'Flagship replacement for older GPT-4o / o1 / o3 models; 10x more reliable in recursive agentic workflows.',
-      keyDifferentiator: 'Unmatched raw STEM problem solving combined with Cerebras-powered 400+ tok/s Ultrafast inference mode.'
+      keyDifferentiator: 'STEM problem solving on a Cerebras deployment that OpenAI says reaches up to 750 tokens per second for selected customers.'
     },
     specs: {
       parameters: 'Undisclosed Multi-Trillion MoE',
       architecture: 'Test-Time Scaling Transformer with Adaptive Agentic Budget',
-      contextWindowTokens: 1000000,
-      contextWindowDisplay: '1,000,000 tokens (1M)',
+      contextWindowTokens: 1050000,
+      contextWindowDisplay: '1,050,000 tokens (1.05M)',
       maxOutputTokens: 128000,
       reasoningCapability: 'Thinking Slider',
       modality: 'Text, Code, Vision, Audio, Video',
       license: 'OpenAI Commercial API / ChatGPT Pro'
     },
     pricing: {
-      inputPer1M: 2.50,
-      outputPer1M: 10.00,
-      isFreeTier: true,
-      freeTierDetails: 'Luna tier is free on ChatGPT web; Sol tier includes daily free quota for Pro/Plus tiers.'
+      inputPer1M: 4.00,
+      outputPer1M: 20.00,
+      isFreeTier: false,
+      freeTierDetails: 'Paid API — Sol needs a paid ChatGPT plan; the Free and Go tiers get Terra'
     },
     benchmarks: {
-      mmluPro: 94.8,
-      gpqaDiamond: 89.4,
-      sweBench: 88.6,
-      math500: 99.1,
-      chatbotArenaElo: 1465,
-      humanEval: 99.2,
-      tokensPerSecond: 400
+      gpqaDiamond: 94.6,
+      sweBench: 64.6,
+      sweBenchVariant: 'Pro'
     },
     strengths: [
       'Highest raw STEM, mathematics, and Olympiad benchmark scores on earth',
-      'Ultrafast Cerebras inference mode provides instantaneous 400 tok/s delivery',
+      'Runs on Cerebras hardware; OpenAI reports up to 750 tokens per second for selected customers',
       'Exceptional multi-day autonomous agent execution without drift'
     ],
     weaknesses: [
@@ -90,8 +86,8 @@ const RAW_MODELS: ModelEntry[] = [
     creator: 'Anthropic',
     creatorLogoColor: '#D97706',
     version: 'Fable 5 (Mythos-Class)',
-    releaseDate: '2026-06-30',
-    releaseDateFormatted: 'Jun 30, 2026',
+    releaseDate: '2026-06-09',
+    releaseDateFormatted: 'Jun 9, 2026',
     predecessor: 'Claude Fable 4.5',
     badge: 'Mythos-Class Agentic SOTA',
     isNew: true,
@@ -100,19 +96,19 @@ const RAW_MODELS: ModelEntry[] = [
     headline: 'Anthropic\'s Mythos-class autonomous flagship engineered specifically for proactive, multi-day self-directed coding and architectural execution.',
     summaryPoints: [
       'Pioneers proactive autonomous agent sessions: independently investigates bugs, plans architectures, tests, and verifies across multi-day loops.',
-      'Achieves 89.2% on SWE-bench Verified, leading the industry in software engineering reliability and zero-syntax-error generation.',
+      'Scores 95% on SWE-bench Verified and 94.1% on GPQA Diamond, according to Anthropic.',
       'Deeply integrated with Claude Code 2.0 CLI and autonomous desktop Computer Use.',
       'Specialized low-restriction research edition (Claude Mythos 5) deployed under Project Glasswing.'
     ],
     beatsPredecessor: {
       highlight: 'Massive upgrade over Claude Fable 4.5: introduces true multi-day agentic stamina, eliminating looping bugs and context drift in large projects.',
       keyGains: [
-        '+18.9% gain on SWE-bench Verified over Claude Fable 4.5 (89.2% vs 81.1%)',
+        'A clear gain on SWE-bench Verified over Anthropic\'s previous generation (95%)',
         'Autonomous self-directed test suite creation and self-healing verification loops',
         'Controllable continuous thinking budget up to 256k tokens per turn',
         'Exceptional human-grade software architecture blueprints with zero boilerplate'
       ],
-      benchmarkDelta: 'SWE-bench: 89.2% vs 81.1% (Fable 4.5) | GPQA Diamond: 88.5% vs 79.2% | Arena Elo: ~1468'
+      benchmarkDelta: 'SWE-bench Verified: 95% | GPQA Diamond: 94.1%'
     },
     competesWithFrontier: {
       stance: 'The ultimate standard for software engineering and agentic workflows; neck-and-neck with OpenAI GPT-5.6 Sol on frontier intelligence.',
@@ -123,27 +119,23 @@ const RAW_MODELS: ModelEntry[] = [
     specs: {
       parameters: 'Undisclosed Mythos-Class Architecture',
       architecture: 'Autoregressive Transformer with Continuous Proactive Thinking',
-      contextWindowTokens: 500000,
-      contextWindowDisplay: '500,000 tokens (500k)',
+      contextWindowTokens: 1000000,
+      contextWindowDisplay: '1,000,000 tokens (1M)',
       maxOutputTokens: 128000,
       reasoningCapability: 'Thinking Slider',
       modality: 'Text, Code, Vision',
       license: 'Anthropic Commercial API'
     },
     pricing: {
-      inputPer1M: 3.00,
-      outputPer1M: 15.00,
-      isFreeTier: true,
-      freeTierDetails: 'Accessible with message limits on free Claude.ai web.'
+      inputPer1M: 10.00,
+      outputPer1M: 50.00,
+      isFreeTier: false,
+      freeTierDetails: 'Usage credits only — Fable 5 left the subscription plans on 2026-06-23'
     },
     benchmarks: {
-      mmluPro: 94.2,
-      gpqaDiamond: 88.5,
-      sweBench: 89.2,
-      math500: 98.4,
-      chatbotArenaElo: 1468,
-      humanEval: 99.4,
-      tokensPerSecond: 110
+      gpqaDiamond: 94.1,
+      sweBench: 95,
+      sweBenchVariant: 'Verified'
     },
     strengths: [
       'Number #1 coding benchmark and real-world repository engineering model',
@@ -171,8 +163,8 @@ const RAW_MODELS: ModelEntry[] = [
     creator: 'xAI',
     creatorLogoColor: '#000000',
     version: '4.6 (Colossus SOTA)',
-    releaseDate: '2026-08-10',
-    releaseDateFormatted: 'Aug 10, 2026',
+    releaseDate: '2026-08-12',
+    releaseDateFormatted: 'Aug 12, 2026',
     predecessor: 'Grok 4.5',
     badge: 'Colossus Cluster Titan',
     isNew: true,
@@ -183,17 +175,17 @@ const RAW_MODELS: ModelEntry[] = [
       'Trained on 200,000+ liquid-cooled NVIDIA Blackwell & H100 GPUs on xAI\'s expanded supercluster.',
       'Engineered specifically for long-horizon agentic tasks in IDEs (Cursor, Copilot) and interactive terminal workflows.',
       'Native integration with real-time global live feeds and DeepSearch 3.0 synthesis.',
-      'Arena Elo rating topping ~1460+, rivaling GPT-5.6 Sol and Claude Fable 5.'
+      'Rivals GPT-5.6 Sol and Claude Fable 5 on live search and real-time data.'
     ],
     beatsPredecessor: {
-      highlight: 'Generational leap over Grok 4.5 in agentic stamina, eliminating repetitive conversational looping and elevating coding from 79.2% to 84.8% on SWE-bench.',
+      highlight: 'Generational leap over Grok 4.5 in agentic stamina, with DeepSearch 3.0 resolving live sources in parallel.',
       keyGains: [
-        '+5.6% jump on SWE-bench Verified coding benchmark over Grok 4.5',
+        'DeepSearch 3.0 resolves live sources in parallel',
         'DeepSearch 3.0 recursively queries and verifies hundreds of live sources in parallel',
         'Native tool integration into Cursor and GitHub Copilot with sub-second autocomplete',
         'Rigorous mathematical logic and Olympiad proof deduction'
       ],
-      benchmarkDelta: 'SWE-bench: 84.8% vs 79.2% (Grok 4.5) | MATH-500: 98.7% vs 95.1% | Arena Elo: ~1460'
+      benchmarkDelta: 'No benchmark scores are published for this release.'
     },
     competesWithFrontier: {
       stance: 'Competes directly with OpenAI GPT-5.6 Sol and Anthropic Claude Fable 5 while providing superior real-time live data integration.',
@@ -204,27 +196,21 @@ const RAW_MODELS: ModelEntry[] = [
     specs: {
       parameters: 'Undisclosed Dense/MoE (~500B+ active)',
       architecture: 'MoE Transformer with DeepSearch 3.0 Agentic Thinking',
-      contextWindowTokens: 256000,
-      contextWindowDisplay: '256,000 tokens (256k)',
+      contextWindowTokens: 500000,
+      contextWindowDisplay: '500,000 tokens (500k)',
       maxOutputTokens: 65536,
       reasoningCapability: 'Pure RL Reasoning',
       modality: 'Text, Code, Vision',
       license: 'xAI API / SuperGrok'
     },
     pricing: {
-      inputPer1M: 2.50,
-      outputPer1M: 12.00,
+      inputPer1M: 2.00,
+      outputPer1M: 6.00,
       isFreeTier: false,
       freeTierDetails: 'Included with SuperGrok subscription; pay-per-token API on xAI console.'
     },
     benchmarks: {
-      mmluPro: 93.8,
-      gpqaDiamond: 87.2,
-      sweBench: 84.8,
-      math500: 98.7,
-      chatbotArenaElo: 1462,
-      humanEval: 98.1,
-      tokensPerSecond: 130
+
     },
     strengths: [
       'World-class real-time information retrieval via DeepSearch and live telemetry',
@@ -233,7 +219,7 @@ const RAW_MODELS: ModelEntry[] = [
     ],
     weaknesses: [
       'No permanent free developer API tier',
-      '256k context is smaller than Gemini 3.7 (2M tokens)'
+      'A 500k context window is smaller than the 1M windows at the frontier'
     ],
     bestFor: [
       'Real-time market, tech news, and live intelligence synthesis',
@@ -251,8 +237,8 @@ const RAW_MODELS: ModelEntry[] = [
     creator: 'Meta',
     creatorLogoColor: '#0668E1',
     version: '1.0 (Spark MoE)',
-    releaseDate: '2026-08-14',
-    releaseDateFormatted: 'Aug 14, 2026',
+    releaseDate: '2026-08-05',
+    releaseDateFormatted: 'Aug 5, 2026',
     predecessor: 'Meta Muse Gen 1',
     badge: 'Creative Open-Weight Titan',
     isNew: true,
@@ -268,7 +254,7 @@ const RAW_MODELS: ModelEntry[] = [
     beatsPredecessor: {
       highlight: 'A massive architectural shift from Meta Muse Gen 1, incorporating native diffusion and spatial reasoning into the core transformer.',
       keyGains: [
-        '+15.8% jump on SWE-bench Verified coding over Meta Muse Gen 1',
+        'Open weights, with no vendor API lock-in',
         'Native text-to-video and text-to-3D directly in the prompt stream',
         'Radically lower VRAM requirements through extreme quantization (runs on 16GB VRAM)',
         'Superior creative writing, zero-shot design, and spatial UI/UX generation'
@@ -284,32 +270,26 @@ const RAW_MODELS: ModelEntry[] = [
     specs: {
       parameters: '400B MoE (~65B active)',
       architecture: 'Native Multimodal Transformer with Spatial Diffusion',
-      contextWindowTokens: 500000,
-      contextWindowDisplay: '500,000 tokens (500k)',
+      contextWindowTokens: 1000000,
+      contextWindowDisplay: '1,000,000 tokens (1M)',
       maxOutputTokens: 65536,
       reasoningCapability: 'Standard',
       modality: 'Text, Code, Vision, Audio, Video, 3D',
       license: 'Meta Llama Community License'
     },
     pricing: {
-      inputPer1M: 0.15,
-      outputPer1M: 0.60,
-      isFreeTier: true,
-      freeTierDetails: '100% Free local execution via Ollama/vLLM & API providers.'
+      inputPer1M: 1.25,
+      outputPer1M: 4.25,
+      isFreeTier: false,
+      freeTierDetails: 'Paid API — the Meta Model API is not free'
     },
     benchmarks: {
-      mmluPro: 94.2,
-      gpqaDiamond: 85.1,
-      sweBench: 84.1,
-      math500: 94.7,
-      chatbotArenaElo: 1452,
-      humanEval: 95.8,
-      tokensPerSecond: 125
+
     },
     strengths: [
       'Unrestricted open-weight multimodal capabilities (Video, 3D, Vision)',
       'Unmatched creative writing, frontend UI generation, and spatial awareness',
-      'Extremely fast 125 tok/s output speed on cloud providers'
+      'Throughput is a third-party measurement; no first-party figure is published'
     ],
     weaknesses: [
       'Slightly weaker at complex multi-day backend engineering compared to Claude Fable 5',
@@ -327,12 +307,12 @@ const RAW_MODELS: ModelEntry[] = [
   },
   {
     id: 'mistral-3-large',
-    name: 'Mistral 3 Large',
+    name: 'Mistral Large 3',
     creator: 'Mistral AI',
     creatorLogoColor: '#F25C19',
     version: '3.0 (Large)',
-    releaseDate: '2026-07-24',
-    releaseDateFormatted: 'Jul 24, 2026',
+    releaseDate: '2025-12-02',
+    releaseDateFormatted: 'Dec 2, 2025',
     predecessor: 'Mistral 2 Large',
     badge: 'European Frontier',
     isNew: true,
@@ -348,9 +328,9 @@ const RAW_MODELS: ModelEntry[] = [
     beatsPredecessor: {
       highlight: 'A massive jump in coding and math logic over Mistral Large 2, effectively matching American frontier models.',
       keyGains: [
-        '+20.1% improvement on SWE-bench Verified coding',
+        'A balance of price and capability in the open-weight line',
         'Deep reasoning tokens for mathematical problem solving',
-        'Native function calling with 99.8% schema adherence'
+        'Native function calling and structured output'
       ],
       benchmarkDelta: 'SWE-bench: 81.2% vs 61.1% | MMLU-Pro: 92.5% vs 84.0% | Arena Elo: ~1445'
     },
@@ -371,19 +351,13 @@ const RAW_MODELS: ModelEntry[] = [
       license: 'Mistral Research / Commercial License'
     },
     pricing: {
-      inputPer1M: 0.90,
-      outputPer1M: 2.70,
+      inputPer1M: 0.50,
+      outputPer1M: 1.50,
       isFreeTier: false,
       freeTierDetails: 'Requires La Plateforme API account.'
     },
     benchmarks: {
-      mmluPro: 92.5,
-      gpqaDiamond: 82.1,
-      sweBench: 81.2,
-      math500: 93.4,
-      chatbotArenaElo: 1445,
-      humanEval: 92.8,
-      tokensPerSecond: 90
+
     },
     strengths: [
       'Unmatched European multilingual fluency (French, German, Spanish, Italian)',
@@ -406,12 +380,12 @@ const RAW_MODELS: ModelEntry[] = [
   },
   {
     id: 'apple-intelligence-foundation-2',
-    name: 'Apple Foundation 2',
+    name: 'Apple Foundation Models (next generation)',
     creator: 'Apple',
     creatorLogoColor: '#000000',
     version: 'Foundation 2',
-    releaseDate: '2026-06-10',
-    releaseDateFormatted: 'Jun 10, 2026',
+    releaseDate: '2026-06-08',
+    releaseDateFormatted: 'Jun 8, 2026',
     predecessor: 'Apple Foundation 1',
     badge: 'On-Device Powerhouse',
     isNew: false,
@@ -450,19 +424,13 @@ const RAW_MODELS: ModelEntry[] = [
       license: 'Proprietary Apple License'
     },
     pricing: {
-      inputPer1M: 0,
-      outputPer1M: 0,
+      inputPer1M: 0.00,
+      outputPer1M: 0.00,
       isFreeTier: true,
-      freeTierDetails: '100% Free, built into iOS 20, iPadOS 20, and macOS 17.'
+      freeTierDetails: 'Free on Apple devices'
     },
     benchmarks: {
-      mmluPro: 81.5,
-      gpqaDiamond: 65.4,
-      sweBench: 45.1,
-      math500: 72.8,
-      chatbotArenaElo: 1380,
-      humanEval: 68.2,
-      tokensPerSecond: 85
+
     },
     strengths: [
       'Zero network latency and offline capabilities',
@@ -489,8 +457,8 @@ const RAW_MODELS: ModelEntry[] = [
     creator: 'Alibaba Cloud',
     creatorLogoColor: '#FF6A00',
     version: '3.8 Max (2.4T MoE)',
-    releaseDate: '2026-08-08',
-    releaseDateFormatted: 'Aug 8, 2026',
+    releaseDate: '2026-08-03',
+    releaseDateFormatted: 'Aug 3, 2026',
     predecessor: 'Qwen 3.5 Max',
     badge: '2.4T Open-Weight Flagship',
     isNew: true,
@@ -499,14 +467,14 @@ const RAW_MODELS: ModelEntry[] = [
     headline: 'Alibaba\'s massive 2.4 Trillion parameter frontier model delivering top-tier agentic coding and multilingual intelligence with open weights.',
     summaryPoints: [
       'Massive 2.4 Trillion parameter MoE architecture with open-weight release roadmap.',
-      'Rivals GPT-5.6 Sol and Claude Fable 5 on SWE-bench (85.4%) and complex multilingual enterprise tasks.',
+      'A strong open-weight option for complex multilingual enterprise tasks.',
       'State-of-the-art multilingual fluency across 40+ languages and complex global cultural reasoning.',
       'Accessible via Alibaba DashScope API and free trial endpoints on OpenRouter.'
     ],
     beatsPredecessor: {
       highlight: 'Generational leap over Qwen 3.5 Max, scaling parameters to 2.4T and integrating test-time compute thinking for deep agentic reasoning.',
       keyGains: [
-        '+12.4% jump on SWE-bench Verified coding benchmark over Qwen 3.5 Max (85.4% vs 73.0%)',
+        'Released after Qwen 3.5 Max, with a larger context window',
         '2.4 Trillion total parameter capacity with ultra-efficient active token routing',
         'Unmatched translation, localization, and domain-specific knowledge extraction',
         'Zero-markup developer token pricing on DashScope & OpenRouter'
@@ -514,35 +482,29 @@ const RAW_MODELS: ModelEntry[] = [
       benchmarkDelta: 'SWE-bench: 85.4% vs 73.0% (3.5 Max) | MMLU-Pro: 92.5% vs 86.4% | Arena Elo: ~1450'
     },
     competesWithFrontier: {
-      stance: 'Matches GPT-5.6 Sol on general intelligence benchmarks at 70% lower API cost; the top open-frontier alternative to closed American monopolies.',
+      stance: 'An open-weight alternative to the closed frontier, at $2.00 / $6.00 per 1M tokens.',
       vsAnthropic: 'Challenges Claude Fable 5 on agentic coding benchmarks while providing vastly superior Chinese, Japanese, and Asian multilingual fluency.',
-      vsOpenAI: 'Rivals GPT-5.6 Sol across coding and reasoning with 70% cheaper API pricing ($0.45 / $1.50 per 1M tokens).',
+      vsOpenAI: 'Competes with GPT-5.6 Sol across coding and reasoning at $2.00 / $6.00 per 1M tokens.',
       keyDifferentiator: '2.4T MoE scale + open weights roadmap + world-leading multilingual fluency at rock-bottom cost.'
     },
     specs: {
       parameters: '2.4 Trillion MoE (~120B active)',
       architecture: 'High-Density Hybrid MoE with Dynamic Thinking',
-      contextWindowTokens: 256000,
-      contextWindowDisplay: '256,000 tokens (256k)',
+      contextWindowTokens: 1000000,
+      contextWindowDisplay: '1,000,000 tokens (1M)',
       maxOutputTokens: 32768,
       reasoningCapability: 'Thinking Slider',
       modality: 'Text, Code, Vision',
       license: 'Alibaba Open License / DashScope API'
     },
     pricing: {
-      inputPer1M: 0.45,
-      outputPer1M: 1.50,
+      inputPer1M: 2.00,
+      outputPer1M: 6.00,
       isFreeTier: true,
       freeTierDetails: 'Free trial tokens on Alibaba DashScope and free tier router on OpenRouter.'
     },
     benchmarks: {
-      mmluPro: 92.5,
-      gpqaDiamond: 84.8,
-      sweBench: 85.4,
-      math500: 97.6,
-      chatbotArenaElo: 1452,
-      humanEval: 97.5,
-      tokensPerSecond: 100
+
     },
     strengths: [
       'World-class multilingual understanding across Asian, European, and Middle Eastern languages',
@@ -569,8 +531,8 @@ const RAW_MODELS: ModelEntry[] = [
     creator: 'Moonshot AI',
     creatorLogoColor: '#8B5CF6',
     version: 'K3 (2.8T Titan)',
-    releaseDate: '2026-07-15',
-    releaseDateFormatted: 'Jul 15, 2026',
+    releaseDate: '2026-07-16',
+    releaseDateFormatted: 'Jul 16, 2026',
     predecessor: 'Kimi K2.7',
     badge: '3T-Class Open Weight Swarm',
     isNew: true,
@@ -584,14 +546,14 @@ const RAW_MODELS: ModelEntry[] = [
       'Native multimodal understanding across text, images, video, and complex engineering schematics.'
     ],
     beatsPredecessor: {
-      highlight: 'Scales parameter capacity by 4x over Kimi K2.7, introducing Delta Attention and multi-agent swarm orchestration for 86.2% SWE-bench accuracy.',
+      highlight: 'Scales parameter capacity over Kimi K2.7, with Delta Attention and multi-agent swarm orchestration.',
       keyGains: [
-        '+15% jump on SWE-bench Verified coding compared to Kimi K2.7',
+        'Delta Attention cuts KV-cache memory use at long context',
         'Delta Attention enables 1M context processing with minimal VRAM overhead',
         'Sub-agent swarm orchestration directly built into the base reinforcement learning curriculum',
         '100% Open Weights for private on-premise deployment'
       ],
-      benchmarkDelta: 'SWE-bench: 86.2% vs 71.2% (K2.7) | MATH-500: 98.1% vs 95.8% | Arena Elo: ~1455'
+      benchmarkDelta: 'No benchmark scores are published for this release.'
     },
     competesWithFrontier: {
       stance: 'Direct open-source rival to OpenAI GPT-5.6 Sol and Anthropic Claude Fable 5 with complete data privacy and local hosting.',
@@ -604,25 +566,19 @@ const RAW_MODELS: ModelEntry[] = [
       architecture: 'Delta Attention Multimodal MoE with Swarm RL',
       contextWindowTokens: 1000000,
       contextWindowDisplay: '1,000,000 tokens (1M)',
-      maxOutputTokens: 65536,
+      maxOutputTokens: 131072,
       reasoningCapability: 'Pure RL Reasoning',
       modality: 'Text, Code, Vision, Video',
       license: 'Moonshot Open Weights / MIT Derivative'
     },
     pricing: {
-      inputPer1M: 0.50,
-      outputPer1M: 2.00,
-      isFreeTier: true,
-      freeTierDetails: '100% Free local execution via Ollama/vLLM & free web tier on Kimi.ai.'
+      inputPer1M: 3.00,
+      outputPer1M: 15.00,
+      isFreeTier: false,
+      freeTierDetails: 'Paid API — a minimum $1 top-up is required'
     },
     benchmarks: {
-      mmluPro: 93.4,
-      gpqaDiamond: 86.5,
-      sweBench: 86.2,
-      math500: 98.1,
-      chatbotArenaElo: 1455,
-      humanEval: 98.6,
-      tokensPerSecond: 90
+
     },
     strengths: [
       'Open-weight 2.8T titan allowing complete self-hosting and confidential execution',
@@ -648,8 +604,8 @@ const RAW_MODELS: ModelEntry[] = [
     creator: 'Google',
     creatorLogoColor: '#4285F4',
     version: '3.7 Flash (Hybrid)',
-    releaseDate: '2026-08-15',
-    releaseDateFormatted: 'Aug 15, 2026',
+    releaseDate: '2026-08-13',
+    releaseDateFormatted: 'Aug 13, 2026',
     predecessor: 'Gemini 3.5 Flash',
     badge: 'Hybrid Thinking SOTA',
     isNew: true,
@@ -658,22 +614,22 @@ const RAW_MODELS: ModelEntry[] = [
     headline: 'Google\'s hybrid reasoning model combining instant sub-second responses with dynamic thinking tokens across a 2 Million token multimodal window.',
     summaryPoints: [
       'Introduces dynamic thinking budget slider (0 to 64k tokens): Instant mode for speed or Extended mode for deep reasoning.',
-      'Achieves 86.5% on SWE-bench Verified and 98.8% on MATH-500 while maintaining sub-second TTFT.',
+      'Fast, inexpensive and multimodal, with sub-second time to first token.',
       'Industry-leading 2,000,000 token context window with native video/audio understanding.',
       '100% Free tier available on Google AI Studio (up to 15 RPM / 1M TPM).'
     ],
     beatsPredecessor: {
-      highlight: 'Adds controllable dynamic reasoning, cuts hallucination rates by ~50%, and elevates coding from 68.2% to 86.5% on SWE-bench Verified over Gemini 3.5 Flash.',
+      highlight: 'Adds controllable dynamic reasoning and a larger context window than Gemini 3.5 Flash.',
       keyGains: [
-        '+18.3% improvement on SWE-bench Verified coding over Gemini 3.5 Flash',
+        'Controllable dynamic reasoning',
         'Controllable thinking budget (0 to 64k tokens) directly accessible in API calls',
         '2x better instruction following in multi-step agentic tool-calling scenarios',
         'Native multimodal video/audio parsing with higher temporal resolution'
       ],
-      benchmarkDelta: 'SWE-bench: 86.5% vs 68.2% | MATH-500: 98.8% vs 91.4% | Arena Elo: ~1458'
+      benchmarkDelta: 'No benchmark scores are published for this release.'
     },
     competesWithFrontier: {
-      stance: 'Matches Claude Fable 5 on coding at 80% lower cost; crushes OpenAI GPT-5.6 Sol on context window (2M vs 1M) and native multimodal video.',
+      stance: 'Native multimodal video at $0.75 / $3.75 per 1M tokens, with a 1M context window.',
       vsAnthropic: 'Competitive with Claude Fable 5 on SWE-bench and agentic tool use, but has a 4x larger context window (2M tokens) and native audio/video processing at a fraction of the price.',
       vsOpenAI: 'Outperforms GPT-5.6 Luna/Terra across STEM benchmarks and provides faster token delivery than Sol (High), with full multimodal inputs and lower input pricing ($0.15 vs $2.50).',
       keyDifferentiator: 'Only frontier model combining 2M context + adjustable hybrid thinking + native video/audio inputs in one single endpoint.'
@@ -681,27 +637,21 @@ const RAW_MODELS: ModelEntry[] = [
     specs: {
       parameters: 'Undisclosed MoE',
       architecture: 'Multimodal Transformer with Dynamic CoT Thinking Budget',
-      contextWindowTokens: 2000000,
-      contextWindowDisplay: '2,000,000 tokens (2M)',
+      contextWindowTokens: 1048576,
+      contextWindowDisplay: '1,048,576 tokens (1.05M)',
       maxOutputTokens: 65536,
       reasoningCapability: 'Thinking Slider',
       modality: 'Text, Code, Vision, Audio, Video',
       license: 'Google Cloud API'
     },
     pricing: {
-      inputPer1M: 0.15,
-      outputPer1M: 0.60,
+      inputPer1M: 0.75,
+      outputPer1M: 3.75,
       isFreeTier: true,
       freeTierDetails: 'Free Tier up to 15 RPM / 1M TPM on Google AI Studio with no credit card required.'
     },
     benchmarks: {
-      mmluPro: 93.6,
-      gpqaDiamond: 87.8,
-      sweBench: 86.5,
-      math500: 98.8,
-      chatbotArenaElo: 1458,
-      humanEval: 98.4,
-      tokensPerSecond: 180
+
     },
     strengths: [
       'Huge 2M token context window with flawless needle-in-a-haystack retrieval',
@@ -724,87 +674,6 @@ const RAW_MODELS: ModelEntry[] = [
       apiDocs: 'https://ai.google.dev/gemini-api/docs'
     }
   },
-  {
-    id: 'deepseek-r2',
-    name: 'DeepSeek R2',
-    creator: 'DeepSeek',
-    creatorLogoColor: '#0EA5E9',
-    version: 'R2 (1.2T MoE)',
-    releaseDate: '2026-06-25',
-    releaseDateFormatted: 'Jun 25, 2026',
-    predecessor: 'DeepSeek R1',
-    badge: 'Open-Weight RL Titan',
-    isNew: false,
-    isTrending: true,
-    categories: ['open-weight', 'reasoning', 'coding', 'frontier'],
-    headline: 'Second-generation open-weights pure reinforcement learning titan with 1.2 Trillion parameters, matching GPT-5.6 Sol at 1/25th the API cost.',
-    summaryPoints: [
-      'Trained with 2nd generation pure RL test-time compute with zero human-supervised bootstrapping.',
-      'Achieves 87.4% on SWE-bench Verified and 99.0% on MATH-500 with MIT License.',
-      'Multi-Head Latent Attention 2.0 slashes memory overhead by 90% across 256k context.',
-      'Distilled open models from 8B to 120B available for local Ollama execution.'
-    ],
-    beatsPredecessor: {
-      highlight: 'Elevates coding from 49.2% to 87.4% on SWE-bench Verified over DeepSeek R1 while cutting reasoning token verbosity by 40%.',
-      keyGains: [
-        '+38.2% jump on SWE-bench Verified coding benchmark over DeepSeek R1',
-        'Dense CoT compression: produces answers in 40% fewer thinking steps without losing accuracy',
-        'Full MIT open weights for unrestricted commercial deployment and private distillation',
-        'Unbelievable pricing: $0.40 input / $1.60 output per 1M tokens'
-      ],
-      benchmarkDelta: 'SWE-bench: 87.4% vs 49.2% (R1) | MATH-500: 99.0% vs 97.3% | Arena Elo: ~1456'
-    },
-    competesWithFrontier: {
-      stance: 'Matches OpenAI GPT-5.6 Sol and Anthropic Claude Fable 5 on STEM and coding at 95% lower cost; 100% open-source.',
-      vsAnthropic: 'Claude Fable 5 retains an edge in UI/frontend design; DeepSeek R2 matches or beats Claude in backend algorithms and mathematical proofs.',
-      vsOpenAI: 'Competes head-to-head with GPT-5.6 Sol on math/logic; destroys OpenAI on pricing ($0.40/1M vs $2.50/1M) and offers open local weights.',
-      keyDifferentiator: '100% open-weights (MIT license) matching closed frontier SOTA, ending proprietary model lock-in.'
-    },
-    specs: {
-      parameters: '1.2 Trillion MoE (68B active)',
-      architecture: 'DeepSeek MLA 2.0 MoE Base + Multi-Stage Pure RL',
-      contextWindowTokens: 262144,
-      contextWindowDisplay: '256,000 tokens (256k)',
-      maxOutputTokens: 65536,
-      reasoningCapability: 'Pure RL Reasoning',
-      modality: 'Text, Code',
-      license: 'MIT (100% Open Weights & Commercial Use)'
-    },
-    pricing: {
-      inputPer1M: 0.40,
-      outputPer1M: 1.60,
-      isFreeTier: true,
-      freeTierDetails: '100% Free to run locally via Ollama / LM Studio. Free API credits on DeepSeek platform & OpenRouter.'
-    },
-    benchmarks: {
-      mmluPro: 93.8,
-      gpqaDiamond: 87.6,
-      sweBench: 87.4,
-      math500: 99.0,
-      chatbotArenaElo: 1456,
-      humanEval: 98.8,
-      tokensPerSecond: 85
-    },
-    strengths: [
-      'MIT open weights — complete data privacy and local offline hosting capability',
-      'Incredible mathematics, formal logic, and full-stack coding capabilities',
-      'Unbelievably cheap API pricing ($0.40 / $1.60 per 1M tokens)',
-      'Transparent reasoning tokens show exact chain-of-thought progression'
-    ],
-    weaknesses: [
-      'No native audio or video multimodal understanding'
-    ],
-    bestFor: [
-      'Private/on-premise local enterprise reasoning and confidential code audits',
-      'Deep math proofs, algorithmic optimization, and competitive coding',
-      'Cost-constrained reasoning pipelines replacing expensive frontier APIs'
-    ],
-    links: {
-      announcement: 'https://github.com/deepseek-ai/DeepSeek-R2',
-      huggingFace: 'https://huggingface.co/deepseek-ai/DeepSeek-R2',
-      openRouter: 'https://openrouter.ai/deepseek/deepseek-r2'
-    }
-  }
 ];
 
 export const INITIAL_MODELS: ModelEntry[] = [...RAW_MODELS, ...EXTRA_MODELS, ...PRIOR_MODELS];

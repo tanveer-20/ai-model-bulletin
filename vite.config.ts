@@ -8,5 +8,13 @@ export default defineConfig({
     port: 5173,
     host: true,
     strictPort: true
+  },
+  build: {
+    // The manifest names every chunk and what pulls it in, which is what the
+    // bundle budget is measured against: the entry chunk and everything it
+    // pulls in statically is what a reader waits for.
+    manifest: true,
+    // A chunk above this size is worth splitting by hand.
+    chunkSizeWarningLimit: 300
   }
 });

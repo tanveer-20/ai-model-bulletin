@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { BookOpen, ThumbsUp, Share2, ChevronUp, Loader, Bookmark, Sparkles, Shield, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
-import { feedPostsPool } from '../data/feedPosts';
+import { loadCurriculum } from '../domain/feed/curriculum';
 import { generateEnterpriseArticle, type EnterpriseSource } from '../services/articleGenerator';
 import { readableBackground } from '../utils/color';
 import { describeProvenance, type FeedPost } from '../domain/feed/provenance';
@@ -24,8 +24,10 @@ function shuffle<T>(arr: T[]): T[] {
 const BATCH_SIZE = 5;
 
 export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false }) => {
-  const [dbPosts, setDbPosts] = useState<FeedPost[]>(() => feedPostsPool);
-  const [shuffled, setShuffled] = useState<FeedPost[]>(() => shuffle(feedPostsPool));
+  // The pool is fetched when the Feed is opened, not with the first paint.
+  const [dbPosts, setDbPosts] = useState<FeedPost[]>([]);
+  const [shuffled, setShuffled] = useState<FeedPost[]>([]);
+  const [isLoadingPool, setIsLoadingPool] = useState(true);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [isLoading, setIsLoading] = useState(false);
   const [likedPosts, setLikedPosts] = useState<Set<string>>(() => {
@@ -52,10 +54,15 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
   const sentinelRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Fetch from Supabase and merge with full curriculum pool
+  // Fetch from Supabase and merge with the full curriculum pool
   const fetchPosts = useCallback(async () => {
     const postMap = new Map<string, FeedPost>();
-    feedPostsPool.forEach(p => postMap.set(p.title, p));
+
+    // The pool is fetched on demand; it is the largest thing the application
+    // ships and a reader who never opens the Feed should not pay for it.
+    const pool = await loadCurriculum();
+    pool.forEach(p => postMap.set(p.title, p));
+    setIsLoadingPool(false);
 
     try {
       const { data, error } = await supabase.from('knowledge_posts').select('*').order('created_at', { ascending: false });
@@ -111,41 +118,27 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
     ? shuffled.filter(p => p.tags.includes(activeTag))
     : shuffled;
 
-  // When we run out of the current shuffled set, reshuffle and append more
-  // This gives truly infinite content
-  const [extraPosts, setExtraPosts] = useState<FeedPost[]>([]);
-  const allPosts = activeTag === 'saved'
-    ? filtered
-    : [...filtered, ...extraPosts.filter(p => !activeTag || p.tags.includes(activeTag))];
+  // When we run out of the current shuffled set, stop.
+  //
+  // This used to reshuffle the whole pool and append it again with new ids,
+  // so the same articles came round a second time as though they were new —
+  // and the list grew for as long as the reader kept scrolling. The feed
+  // says how many articles there are; it should also end.
+  const allPosts = filtered;
+
+  const hasReachedTheEnd = allPosts.length > 0 && visibleCount >= allPosts.length;
 
   const loadMore = useCallback(() => {
-    if (isLoading || dbPosts.length === 0) return;
+    if (isLoading || dbPosts.length === 0 || hasReachedTheEnd) return;
     setIsLoading(true);
 
-    // Simulate a slight network delay for natural feel
+    // A short delay so the arrival of the next batch is visible rather than
+    // instantaneous.
     setTimeout(() => {
-      setVisibleCount(prev => {
-        const next = prev + BATCH_SIZE;
-        // If we're about to exhaust current pool, generate more by reshuffling dbPosts
-        if (next >= allPosts.length) {
-          // Prevent infinite looping of the same post if the filter has very few matches
-          const matchingInDb = dbPosts.filter(p => !activeTag || p.tags.includes(activeTag));
-          if (matchingInDb.length > 0 && matchingInDb.length < 3) {
-            // We have too few posts to do a satisfying infinite scroll loop, so we stop here.
-            return prev;
-          }
-          
-          const newBatch = shuffle(dbPosts).map((p, i) => ({
-            ...p,
-            id: `${p.id}-gen-${Date.now()}-${i}`,
-          }));
-          setExtraPosts(prev => [...prev, ...newBatch]);
-        }
-        return next;
-      });
+      setVisibleCount(prev => Math.min(prev + BATCH_SIZE, allPosts.length));
       setIsLoading(false);
     }, 300);
-  }, [isLoading, allPosts.length, dbPosts, activeTag]);
+  }, [isLoading, allPosts.length, dbPosts.length, hasReachedTheEnd]);
 
   // Intersection Observer for infinite scroll
   useEffect(() => {
@@ -286,7 +279,7 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
         </div>
         <div className="u-flex u-items-center u-gap-2">
           <span className="u-text-xs u-muted">
-            {dbPosts.length}+ articles
+            {isLoadingPool ? 'Loading articles…' : `${dbPosts.length} articles`}
           </span>
         </div>
       </div>
@@ -443,7 +436,16 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
 
             {/* Code snippet */}
             {post.codeSnippet && (
-              <pre className="u-p-4 u-lh-15 u-overflow-x u-mb-3 u-primary" style={{ background: 'var(--bg-tertiary, var(--bg-secondary))', borderRadius: '8px', fontSize: '0.78rem', border: '1px solid var(--border-light)', fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
+              // A code block that scrolls sideways has to be reachable with the
+              // keyboard: without the tab stop, a reader who cannot drag a
+              // scrollbar cannot see the end of the line.
+              <pre
+                tabIndex={0}
+                role="group"
+                aria-label="Code sample, scrollable"
+                className="u-p-4 u-lh-15 u-overflow-x u-mb-3 u-primary"
+                style={{ background: 'var(--bg-tertiary, var(--bg-secondary))', borderRadius: '8px', fontSize: '0.78rem', border: '1px solid var(--border-light)', fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}
+              >
                 <code>{post.codeSnippet}</code>
               </pre>
             )}
@@ -499,7 +501,19 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
           );
         })}
 
-        {allPosts.length === 0 && (
+        {isLoadingPool && (
+          <div className="u-flex u-column u-gap-5" aria-busy="true" aria-label="Loading articles">
+            {[0, 1, 2].map((index) => (
+              <div
+                key={index}
+                className="feed-skeleton"
+                style={{ height: index === 0 ? 260 : 180 }}
+              />
+            ))}
+          </div>
+        )}
+
+        {allPosts.length === 0 && !isLoadingPool && (
           <div className="empty-state u-center-text"  style={{ padding: '3rem 1.5rem' }}>
             <Bookmark size={32} className="u-muted" style={{ margin: '0 auto 0.75rem' }} />
             <h3 className="u-bold" style={{ fontSize: '1.1rem', marginBottom: '0.35rem' }}>No saved articles</h3>
@@ -510,7 +524,15 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
         )}
 
         {/* Infinite scroll sentinel */}
-        {allPosts.length > 0 && <div ref={sentinelRef} style={{ height: '1px' }} />}
+        {allPosts.length > 0 && !hasReachedTheEnd && <div ref={sentinelRef} style={{ height: '1px' }} />}
+
+        {/* The end of the feed. There is nothing more to show, and pretending
+            otherwise is what made the list grow forever. */}
+        {hasReachedTheEnd && (
+          <p className="u-text-sm u-muted u-center-text" style={{ padding: '1.5rem 0 0.5rem' }}>
+            That is all {allPosts.length} articles.
+          </p>
+        )}
 
         {/* Loading indicator */}
         {isLoading && (

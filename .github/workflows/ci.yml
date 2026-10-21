@@ -38,6 +38,9 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Bundle budget
+        run: npm run bundle:budget
+
   e2e:
     name: End-to-end, accessibility
     runs-on: ubuntu-latest

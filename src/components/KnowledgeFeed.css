@@ -23,3 +23,40 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* Articles below the fold are not painted until they are close to it. The
+   browser still keeps them in the document, so the scrollbar stays honest,
+   but the work of laying them out is not done until they are needed. */
+article.model-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+.feed-skeleton {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background-image: linear-gradient(
+    90deg,
+    var(--bg-secondary) 0%,
+    var(--bg-tertiary) 50%,
+    var(--bg-secondary) 100%
+  );
+  background-size: 200% 100%;
+  animation: feed-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes feed-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-skeleton {
+    animation: none;
+  }
+}

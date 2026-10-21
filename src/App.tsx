@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { supabase } from './supabaseClient';
 import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
@@ -9,18 +9,39 @@ import { INITIAL_MODELS } from './data/modelsData';
 import { composeCatalog } from './domain/catalog/compose';
 import { AppNav } from './components/AppNav';
 import { ModelsPage } from './components/ModelsPage';
-import { KnowledgeFeed } from './components/KnowledgeFeed';
-import { ModelDetailPage } from './components/ModelDetailPage';
-import { ComparePage } from './components/ComparePage';
-import { LiveWireFeed } from './components/LiveWireFeed';
-import { SettingsPage } from './components/SettingsPage';
-import { AddCustomModelModal } from './components/AddCustomModelModal';
-import { ExportImportModal } from './components/ExportImportModal';
 import { CommandPalette } from './components/CommandPalette';
 import { LoginPage } from './components/LoginPage';
 import { Sparkles } from 'lucide-react';
 import './App.css';
 import './styles/utilities.css';
+
+/**
+ * Everything the reader does not arrive on is fetched when they arrive on it.
+ *
+ * The radar is the landing route and stays in the first bundle. The feed,
+ * the comparison, the live wire, the settings and the detail page are each
+ * their own chunk, and the hundred and forty-six articles behind the feed
+ * are fetched when the feed opens.
+ */
+const KnowledgeFeed = lazy(() => import('./components/KnowledgeFeed').then((m) => ({ default: m.KnowledgeFeed })));
+const ModelDetailPage = lazy(() => import('./components/ModelDetailPage').then((m) => ({ default: m.ModelDetailPage })));
+const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({ default: m.ComparePage })));
+const LiveWireFeed = lazy(() => import('./components/LiveWireFeed').then((m) => ({ default: m.LiveWireFeed })));
+const SettingsPage = lazy(() => import('./components/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const AddCustomModelModal = lazy(() => import('./components/AddCustomModelModal').then((m) => ({ default: m.AddCustomModelModal })));
+const ExportImportModal = lazy(() => import('./components/ExportImportModal').then((m) => ({ default: m.ExportImportModal })));
+
+/** What the reader sees while a chunk is on its way. */
+const PageLoading: React.FC<{ label: string }> = ({ label }) => (
+  <div
+    className="page-loading"
+    role="status"
+    aria-live="polite"
+  >
+    <span className="page-loading-dot" />
+    <span>{label}</span>
+  </div>
+);
 
 export function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -257,24 +278,26 @@ export function App() {
       {/* If a model is selected, show its detail page */}
       {selectedModel ? (
         <div className="page-transition" key={selectedModel.id}>
-          <ModelDetailPage
-            model={selectedModel}
-            allModels={allModels}
-            isBookmarked={userData.bookmarks.includes(selectedModel.id)}
-            isComparing={comparingIds.includes(selectedModel.id)}
-            userNote={userData.notes[selectedModel.id]}
-            onBack={handleBackToFeed}
-            onToggleBookmark={handleToggleBookmark}
-            onToggleCompare={(id) => {
-              handleToggleCompare(id);
-              if (!comparingIds.includes(id)) {
-                // If it was just added to compare, navigate to compare page
-                handleNavigate('compare');
-              }
-            }}
-            onSaveNote={handleSaveNote}
-            onOpenModel={handleOpenModel}
-          />
+          <Suspense fallback={<PageLoading label="Opening the dossier" />}>
+            <ModelDetailPage
+              model={selectedModel}
+              allModels={allModels}
+              isBookmarked={userData.bookmarks.includes(selectedModel.id)}
+              isComparing={comparingIds.includes(selectedModel.id)}
+              userNote={userData.notes[selectedModel.id]}
+              onBack={handleBackToFeed}
+              onToggleBookmark={handleToggleBookmark}
+              onToggleCompare={(id) => {
+                handleToggleCompare(id);
+                if (!comparingIds.includes(id)) {
+                  // If it was just added to compare, navigate to compare page
+                  handleNavigate('compare');
+                }
+              }}
+              onSaveNote={handleSaveNote}
+              onOpenModel={handleOpenModel}
+            />
+          </Suspense>
         </div>
       ) : (
         <div className="page-transition" key={activePage}>
@@ -297,17 +320,21 @@ export function App() {
           )}
 
           {activePage === 'feed' && (
-            <KnowledgeFeed isAdmin={isAdmin} />
+            <Suspense fallback={<PageLoading label="Opening the feed" />}>
+              <KnowledgeFeed isAdmin={isAdmin} />
+            </Suspense>
           )}
 
           {activePage === 'compare' && (
-            <ComparePage
-              allModels={allModels}
-              comparingIds={comparingIds}
-              onToggleCompare={handleToggleCompare}
-              onClearCompare={() => setComparingIds([])}
-              onOpenModel={handleOpenModel}
-            />
+            <Suspense fallback={<PageLoading label="Setting up the showdown" />}>
+              <ComparePage
+                allModels={allModels}
+                comparingIds={comparingIds}
+                onToggleCompare={handleToggleCompare}
+                onClearCompare={() => setComparingIds([])}
+                onOpenModel={handleOpenModel}
+              />
+            </Suspense>
           )}
 
           {activePage === 'live' && (
@@ -318,37 +345,41 @@ export function App() {
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>AI release news from Hacker News, ArXiv, and more</p>
                 </div>
               </div>
-              <LiveWireFeed />
+              <Suspense fallback={<PageLoading label="Reading the wire" />}>
+                <LiveWireFeed />
+              </Suspense>
             </div>
           )}
 
           {activePage === 'settings' && (
-            <SettingsPage
-              theme={theme}
-              setTheme={setTheme}
-              userData={userData}
-              allModels={allModels}
-              onOpenExportModal={() => setIsExportModalOpen(true)}
-              onOpenAddModal={() => setIsAddModalOpen(true)}
-              onToggleBookmark={handleToggleBookmark}
-              onOpenModel={handleOpenModel}
-              onSaveNote={handleSaveNote}
-              isAdmin={isAdmin}
-              autoSyncEnabled={autoSyncEnabled}
-              setAutoSyncEnabled={setAutoSyncEnabled}
-              autoSyncInterval={autoSyncInterval}
-              setAutoSyncInterval={setAutoSyncInterval}
-              lastSyncTime={lastSyncTime}
-              isSyncing={isSyncing}
-              onRunSync={() => triggerDailySync(false)}
-              onLogout={async () => {
-                if (session) {
-                  await supabase.auth.signOut();
-                }
-                setHasEnteredApp(false);
-                localStorage.removeItem('aimb_entered');
-              }}
-            />
+            <Suspense fallback={<PageLoading label="Opening the settings" />}>
+              <SettingsPage
+                theme={theme}
+                setTheme={setTheme}
+                userData={userData}
+                allModels={allModels}
+                onOpenExportModal={() => setIsExportModalOpen(true)}
+                onOpenAddModal={() => setIsAddModalOpen(true)}
+                onToggleBookmark={handleToggleBookmark}
+                onOpenModel={handleOpenModel}
+                onSaveNote={handleSaveNote}
+                isAdmin={isAdmin}
+                autoSyncEnabled={autoSyncEnabled}
+                setAutoSyncEnabled={setAutoSyncEnabled}
+                autoSyncInterval={autoSyncInterval}
+                setAutoSyncInterval={setAutoSyncInterval}
+                lastSyncTime={lastSyncTime}
+                isSyncing={isSyncing}
+                onRunSync={() => triggerDailySync(false)}
+                onLogout={async () => {
+                  if (session) {
+                    await supabase.auth.signOut();
+                  }
+                  setHasEnteredApp(false);
+                  localStorage.removeItem('aimb_entered');
+                }}
+              />
+            </Suspense>
           )}
         </div>
       )}
@@ -367,18 +398,22 @@ export function App() {
         />
       )}
       {isAddModalOpen && (
-        <AddCustomModelModal
-          onClose={() => setIsAddModalOpen(false)}
-          onAddModel={handleAddCustomModel}
-        />
+        <Suspense fallback={null}>
+          <AddCustomModelModal
+            onClose={() => setIsAddModalOpen(false)}
+            onAddModel={handleAddCustomModel}
+          />
+        </Suspense>
       )}
       {isExportModalOpen && (
-        <ExportImportModal
-          onClose={() => setIsExportModalOpen(false)}
-          userData={userData}
-          allModels={allModels}
-          onImportSuccess={(imported) => setUserData(imported)}
-        />
+        <Suspense fallback={null}>
+          <ExportImportModal
+            onClose={() => setIsExportModalOpen(false)}
+            userData={userData}
+            allModels={allModels}
+            onImportSuccess={(imported) => setUserData(imported)}
+          />
+        </Suspense>
       )}
     </div>
   );
