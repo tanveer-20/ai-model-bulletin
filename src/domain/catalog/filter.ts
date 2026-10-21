@@ -1,0 +1,200 @@
+import type { ModelEntry } from '../../types/model';
+import { syncState } from '../catalog/legacy';
+
+/**
+ * What the reader can narrow the catalogue by.
+ *
+ * The old toolbar mixed four different kinds of question into one row of
+ * chips: what a model *is* (a category), who made it (a creator), how old
+ * it is (new), and whether the reader has saved it. They are separate facets
+ * now, because they answer separate questions.
+ */
+
+export type CategoryFacet =
+  | 'all'
+  | 'new'
+  | 'saved'
+  | 'frontier'
+  | 'open-weight'
+  | 'reasoning'
+  | 'coding'
+  | 'multimodal'
+  | 'free';
+
+export type SortOption = 'latest' | 'sweBench' | 'elo' | 'oldest' | 'price' | 'context';
+
+export interface RadarFilter {
+  query: string;
+  category: CategoryFacet;
+  creator: string;
+  sort: SortOption;
+}
+
+export const DEFAULT_FILTER: RadarFilter = {
+  query: '',
+  category: 'all',
+  creator: 'all',
+  sort: 'latest',
+};
+
+export const CATEGORY_LABELS: Record<CategoryFacet, string> = {
+  all: 'All releases',
+  new: 'New drops',
+  saved: 'Saved',
+  frontier: 'Frontier',
+  'open-weight': 'Open weight',
+  reasoning: 'Reasoning',
+  coding: 'Coding',
+  multimodal: 'Multimodal',
+  free: 'Free access',
+};
+
+export const SORT_LABELS: Record<SortOption, string> = {
+  latest: 'Launch date (newest)',
+  sweBench: 'SWE-bench (high to low)',
+  elo: 'Arena Elo (high to low)',
+  oldest: 'Launch date (oldest)',
+  price: 'Price (low to high)',
+  context: 'Context window (largest)',
+};
+
+const CATEGORY_MATCHERS: Record<Exclude<CategoryFacet, 'all' | 'new' | 'saved'>, (model: ModelEntry) => boolean> = {
+  frontier: (model) => model.categories.includes('frontier'),
+  'open-weight': (model) => model.categories.includes('open-weight'),
+  reasoning: (model) => model.categories.includes('reasoning'),
+  coding: (model) => model.categories.includes('coding'),
+  multimodal: (model) => model.categories.includes('multimodal'),
+  free: (model) => model.pricing.isFreeTier,
+};
+
+export interface FilterContext {
+  /** The model ids the reader has saved. */
+  savedIds: string[];
+  /** Today, so "new" means the same thing all day. */
+  now: Date;
+}
+
+/** A release counts as new for 30 days. */
+export function isNewRelease(releaseDate: string, now: Date): boolean {
+  const released = new Date(releaseDate).getTime();
+  if (Number.isNaN(released)) return false;
+  return now.getTime() - released <= 30 * 86_400_000;
+}
+
+export function matchesQuery(model: ModelEntry, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+
+  return (
+    model.name.toLowerCase().includes(q) ||
+    model.creator.toLowerCase().includes(q) ||
+    model.badge.toLowerCase().includes(q) ||
+    model.headline.toLowerCase().includes(q) ||
+    model.specs.architecture.toLowerCase().includes(q) ||
+    model.specs.license.toLowerCase().includes(q)
+  );
+}
+
+export function matchesFilter(
+  model: ModelEntry,
+  filter: RadarFilter,
+  context: FilterContext
+): boolean {
+  if (!matchesQuery(model, filter.query)) return false;
+
+  if (filter.creator !== 'all' && model.creator !== filter.creator) return false;
+
+  switch (filter.category) {
+    case 'all':
+      return true;
+    case 'new':
+      return isNewRelease(model.releaseDate, context.now);
+    case 'saved':
+      return context.savedIds.includes(model.id);
+    default:
+      return CATEGORY_MATCHERS[filter.category](model);
+  }
+}
+
+export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[] {
+  const sorted = [...models];
+
+  switch (sort) {
+    case 'latest':
+      return sorted.sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
+    case 'oldest':
+      return sorted.sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
+    case 'sweBench':
+      return sorted.sort((a, b) => (b.benchmarks.sweBench ?? 0) - (a.benchmarks.sweBench ?? 0));
+    case 'elo':
+      return sorted.sort((a, b) => (b.benchmarks.chatbotArenaElo ?? 0) - (a.benchmarks.chatbotArenaElo ?? 0));
+    case 'price':
+      return sorted.sort((a, b) => a.pricing.inputPer1M - b.pricing.inputPer1M);
+    case 'context':
+      return sorted.sort((a, b) => b.specs.contextWindowTokens - a.specs.contextWindowTokens);
+    default:
+      return sorted;
+  }
+}
+
+export function applyFilter(
+  models: ModelEntry[],
+  filter: RadarFilter,
+  context: FilterContext
+): ModelEntry[] {
+  return sortModels(
+    models.filter((model) => matchesFilter(model, filter, context)),
+    filter.sort
+  );
+}
+
+export interface CreatorFacet {
+  creator: string;
+  count: number;
+  color: string;
+}
+
+export function creatorFacets(models: ModelEntry[]): CreatorFacet[] {
+  const counts = new Map<string, { count: number; color: string }>();
+
+  for (const model of models) {
+    const existing = counts.get(model.creator);
+    if (existing) existing.count++;
+    else counts.set(model.creator, { count: 1, color: model.creatorLogoColor });
+  }
+
+  return [...counts.entries()]
+    .map(([creator, info]) => ({ creator, count: info.count, color: info.color }))
+    .sort((a, b) => b.count - a.count || a.creator.localeCompare(b.creator));
+}
+
+/** How many releases each category holds, for the facet list. */
+export function categoryFacets(
+  models: ModelEntry[],
+  context: FilterContext
+): { category: CategoryFacet; count: number }[] {
+  const categories: CategoryFacet[] = [
+    'all',
+    'new',
+    'saved',
+    'frontier',
+    'open-weight',
+    'reasoning',
+    'coding',
+    'multimodal',
+    'free',
+  ];
+
+  return categories.map((category) => ({
+    category,
+    count: models.filter((model) => matchesFilter(model, { ...DEFAULT_FILTER, category }, context)).length,
+  }));
+}
+
+/** Where a release's reading came from, for the badge on its row. */
+export function provenanceLabel(model: ModelEntry): string {
+  const state = syncState(model);
+  if (state === 'live') return 'Live';
+  if (state === 'cached') return 'Cached';
+  return 'Curated';
+}

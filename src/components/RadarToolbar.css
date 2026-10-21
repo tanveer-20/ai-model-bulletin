@@ -1,0 +1,218 @@
+/* ==========================================================================
+   Radar toolbar
+   ==========================================================================
+   One row of controls: search, filters, sort, view, and the count of what is
+   showing. The four stacked bands it replaces are gone.
+   ========================================================================== */
+.radar-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.radar-search-container {
+  position: relative;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.radar-search-input {
+  width: 100%;
+  padding: 9px 38px 9px 40px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.radar-search-input:focus {
+  border-color: var(--accent-blue);
+  background: var(--bg-primary);
+}
+
+.radar-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.radar-search-clear {
+  position: absolute;
+  right: 12px;
+  padding: 4px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+}
+
+.radar-search-clear:hover {
+  color: var(--text-primary);
+}
+
+.radar-filter-wrap {
+  position: relative;
+}
+
+.radar-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.radar-filter-button:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.radar-filter-button.active {
+  color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-subtle);
+}
+
+.radar-filter-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--accent-blue);
+  color: #04121c;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 300px;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.radar-popover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.radar-popover-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 6px;
+}
+
+.radar-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.radar-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.radar-popover-item:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.radar-popover-item.active {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.radar-popover-creator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radar-popover-count {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-popover-clear {
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: none;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.radar-popover-clear:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.radar-count {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.radar-count strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}

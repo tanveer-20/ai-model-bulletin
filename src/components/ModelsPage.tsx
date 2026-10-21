@@ -10,8 +10,6 @@ import {
   Sparkles,
   Star,
   GitCompare,
-  LayoutGrid,
-  Table as TableIcon,
   Check,
   Zap,
   Award,
@@ -21,9 +19,14 @@ import {
 import type { ModelEntry, UserPersonalData } from '../types/model';
 import { formatTokenPrice, formatPricingPair, formatContextWindow } from '../utils/formatters';
 import { syncState } from '../domain/catalog/legacy';
+import {
+  applyFilter,
+  DEFAULT_FILTER,
+  type RadarFilter,
+} from '../domain/catalog/filter';
+import { RadarToolbar } from './RadarToolbar';
+import './RadarToolbar.css';
 
-type CategoryFilter = 'all' | 'new-drops' | 'saved' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'azure';
-type SortOption = 'latest' | 'sweBench' | 'elo' | 'oldest' | 'price' | 'context';
 type ViewMode = 'grid' | 'table';
 
 interface ModelsPageProps {
@@ -57,10 +60,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   onToggleCompare,
   onNavigateToCompare,
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [category, setCategory] = useState<CategoryFilter>('all');
-  const [selectedCreator, setSelectedCreator] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('latest');
+  const [filter, setFilter] = useState<RadarFilter>(DEFAULT_FILTER);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [displayLimit, setDisplayLimit] = useState(36);
 
@@ -95,91 +95,16 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
     return { topSwe, topElo, topOpenWeight, freeTierCount };
   }, [allModels]);
 
-  // Unique creators list with counts and colors
-  const creatorList = useMemo(() => {
-    const map = new Map<string, { count: number; color: string }>();
-    allModels.forEach((m) => {
-      const cur = map.get(m.creator) || { count: 0, color: m.creatorLogoColor };
-      cur.count++;
-      map.set(m.creator, cur);
-    });
-    return Array.from(map.entries())
-      .map(([creator, info]) => ({ creator, count: info.count, color: info.color }))
-      .sort((a, b) => b.count - a.count);
-  }, [allModels]);
-
-  // Category counts
-  const categoryCounts = useMemo(() => {
-    const counts: Record<CategoryFilter, number> = {
-      all: allModels.length,
-      'new-drops': allModels.filter((m) => m.isNew).length,
-      saved: userData.bookmarks.length,
-      azure: allModels.filter((m) => ['OpenAI', 'Meta', 'Mistral AI', 'Anthropic'].includes(m.creator)).length,
-      frontier: allModels.filter((m) => m.categories.includes('frontier')).length,
-      'open-weight': allModels.filter((m) => m.categories.includes('open-weight')).length,
-      reasoning: allModels.filter((m) => m.categories.includes('reasoning')).length,
-      coding: allModels.filter((m) => m.categories.includes('coding')).length,
-      multimodal: allModels.filter((m) => m.categories.includes('multimodal')).length,
-    };
-    return counts;
-  }, [allModels, userData.bookmarks]);
-
-  // Filtering & Sorting
-  const filteredModels = useMemo(() => {
-    return allModels
-      .filter((model) => {
-        // Category filter
-        if (category === 'new-drops') {
-          if (!model.isNew) return false;
-        } else if (category === 'saved') {
-          if (!userData.bookmarks.includes(model.id)) return false;
-        } else if (category === 'azure') {
-          const azureCreators = ['OpenAI', 'Meta', 'Mistral AI', 'Anthropic'];
-          if (!azureCreators.includes(model.creator)) return false;
-        } else if (category !== 'all' && !model.categories.includes(category as any)) {
-          return false;
-        }
-
-        // Creator filter
-        if (selectedCreator !== 'all' && model.creator !== selectedCreator) {
-          return false;
-        }
-
-        // Search query
-        if (searchTerm.trim()) {
-          const q = searchTerm.toLowerCase();
-          return (
-            model.name.toLowerCase().includes(q) ||
-            model.creator.toLowerCase().includes(q) ||
-            model.badge.toLowerCase().includes(q) ||
-            model.headline.toLowerCase().includes(q) ||
-            model.specs.architecture.toLowerCase().includes(q)
-          );
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'latest') return new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime();
-        if (sortBy === 'sweBench') return (b.benchmarks.sweBench || 0) - (a.benchmarks.sweBench || 0);
-        if (sortBy === 'elo') return (b.benchmarks.chatbotArenaElo || 0) - (a.benchmarks.chatbotArenaElo || 0);
-        if (sortBy === 'oldest') return new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime();
-        if (sortBy === 'price') return a.pricing.inputPer1M - b.pricing.inputPer1M;
-        if (sortBy === 'context') return b.specs.contextWindowTokens - a.specs.contextWindowTokens;
-        return 0;
-      });
-  }, [allModels, searchTerm, category, selectedCreator, sortBy, userData.bookmarks]);
-
-  const categories: { id: CategoryFilter; label: string }[] = [
-    { id: 'all', label: `All (${categoryCounts.all})` },
-    { id: 'new-drops', label: `⚡ New Drops (${categoryCounts['new-drops']})` },
-    { id: 'saved', label: `★ Saved (${categoryCounts.saved})` },
-    { id: 'frontier', label: `Frontier (${categoryCounts.frontier})` },
-    { id: 'open-weight', label: `Open Weight (${categoryCounts['open-weight']})` },
-    { id: 'reasoning', label: `Reasoning (${categoryCounts.reasoning})` },
-    { id: 'coding', label: `Coding (${categoryCounts.coding})` },
-    { id: 'multimodal', label: `Multimodal (${categoryCounts.multimodal})` },
-    { id: 'azure', label: `Azure Foundry (${categoryCounts.azure})` },
-  ];
+  // Filtering & Sorting — the rules live in the domain layer, so they are the
+  // same rules the facet counts are computed from.
+  const filteredModels = useMemo(
+    () =>
+      applyFilter(allModels, filter, {
+        savedIds: userData.bookmarks,
+        now: new Date(),
+      }),
+    [allModels, filter, userData.bookmarks]
+  );
 
   const getDaysAgo = (dateStr: string) => {
     const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));
@@ -301,104 +226,20 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         </div>
       </div>
 
-      {/* Radar Controls Bar */}
-      <div className="radar-controls-bar">
-        {/* Search */}
-        <div className="radar-search-container">
-          <Search size={16} className="radar-search-icon" />
-          <input
-            type="text"
-            className="radar-search-input"
-            placeholder="Search models, creators, architectures, benchmarks..."
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setDisplayLimit(24);
-            }}
-          />
-          {searchTerm && (
-            <button
-              className="radar-search-clear"
-              onClick={() => setSearchTerm('')}
-              aria-label="Clear search"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        {/* View Mode Toggle */}
-        <div className="view-mode-toggle">
-          <button
-            className={`view-mode-btn ${viewMode === 'grid' ? 'active' : ''}`}
-            onClick={() => setViewMode('grid')}
-            title="Card dossier view"
-          >
-            <LayoutGrid size={15} />
-            <span>Grid</span>
-          </button>
-          <button
-            className={`view-mode-btn ${viewMode === 'table' ? 'active' : ''}`}
-            onClick={() => setViewMode('table')}
-            title="Dense data table view"
-          >
-            <TableIcon size={15} />
-            <span>Table</span>
-          </button>
-        </div>
-
-        {/* Sort Select */}
-        <select
-          className="select-control sort-control"
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as SortOption)}
-          aria-label="Sort models"
-        >
-          <option value="latest">Launch Date (Newest)</option>
-          <option value="sweBench">SWE-bench (High to Low)</option>
-          <option value="elo">Arena Elo (High to Low)</option>
-          <option value="price">Lowest Cost (In/Out)</option>
-          <option value="context">Context Window (Largest)</option>
-          <option value="oldest">Launch Date (Oldest)</option>
-        </select>
-      </div>
-
-      {/* Provider Filter Chips */}
-      <div className="provider-chips-row hide-scrollbar">
-        <button
-          className={`provider-chip ${selectedCreator === 'all' ? 'active' : ''}`}
-          onClick={() => setSelectedCreator('all')}
-        >
-          <span>All Creators ({allModels.length})</span>
-        </button>
-        {creatorList.map((c) => (
-          <button
-            key={c.creator}
-            className={`provider-chip ${selectedCreator === c.creator ? 'active' : ''}`}
-            onClick={() => setSelectedCreator(c.creator === selectedCreator ? 'all' : c.creator)}
-          >
-            <span className="provider-dot" style={{ backgroundColor: c.color }} />
-            <span>{c.creator} ({c.count})</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Category Pills Row */}
-      <div className="feed-filter-row hide-scrollbar u-mb-5" >
-        {categories.map((cat) => (
-          <button
-            key={cat.id}
-            className={`pill-btn ${category === cat.id ? 'active' : ''} u-nowrap`}
-            onClick={() => {
-              setCategory(cat.id);
-              setDisplayLimit(24);
-            }}
-            
-          >
-            {cat.label}
-          </button>
-        ))}
-      </div>
+      {/* One row of controls: search, filters, sort, view, and the count. */}
+      <RadarToolbar
+        filter={filter}
+        onFilterChange={(next) => {
+          setFilter(next);
+          setDisplayLimit(36);
+        }}
+        models={allModels}
+        savedIds={userData.bookmarks}
+        now={new Date()}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        resultCount={filteredModels.length}
+      />
 
       {/* ====================================================================
           View 1: Grid View (Rich Intelligence Cards)
@@ -749,7 +590,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       {/* Empty State */}
       {filteredModels.length === 0 && (
         <div className="empty-state u-center-text"  style={{ padding: '3.5rem 1.5rem' }}>
-          {category === 'saved' ? (
+          {filter.category === 'saved' ? (
             <>
               <Star
                 size={36}
@@ -771,16 +612,13 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 No matching models found
               </h3>
               <p className="u-text-s u-muted">
-                Try adjusting your search query, clearing creator filters, or switching category tags.
+                Try a different search, or clear the filters to see the whole catalogue.
               </p>
               <button
                 className="btn-secondary u-mt-4"
                 onClick={() => {
-                  setSearchTerm('');
-                  setCategory('all');
-                  setSelectedCreator('all');
+                  setFilter({ ...DEFAULT_FILTER, sort: filter.sort });
                 }}
-                
               >
                 Reset Filters
               </button>

@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { makeModel } from '../../../test/factories';
+import {
+  applyFilter,
+  categoryFacets,
+  creatorFacets,
+  DEFAULT_FILTER,
+  isNewRelease,
+  matchesQuery,
+  provenanceLabel,
+  sortModels,
+} from '../filter';
+
+const NOW = new Date('2026-10-21T12:00:00.000Z');
+
+const models = [
+  makeModel('a', {
+    creator: 'Alpha',
+    name: 'Alpha One',
+    releaseDate: '2026-10-01',
+    categories: ['frontier', 'reasoning'],
+    pricing: { inputPer1M: 3, outputPer1M: 6, isFreeTier: false, freeTierDetails: '' },
+    benchmarks: { sweBench: 80, chatbotArenaElo: 1400 },
+  }),
+  makeModel('b', {
+    creator: 'Beta',
+    name: 'Beta Two',
+    releaseDate: '2026-01-05',
+    categories: ['open-weight'],
+    pricing: { inputPer1M: 1, outputPer1M: 2, isFreeTier: true, freeTierDetails: 'Free tier' },
+    benchmarks: { sweBench: 95, chatbotArenaElo: 1500 },
+  }),
+  makeModel('c', {
+    creator: 'Alpha',
+    name: 'Alpha Three',
+    releaseDate: '2026-10-18',
+    categories: ['coding'],
+    pricing: { inputPer1M: 2, outputPer1M: 4, isFreeTier: false, freeTierDetails: '' },
+    benchmarks: { sweBench: 60, chatbotArenaElo: 1200 },
+  }),
+];
+
+const context = { savedIds: ['b'], now: NOW };
+
+describe('isNewRelease', () => {
+  it('counts a release as new for thirty days', () => {
+    expect(isNewRelease('2026-10-01', NOW)).toBe(true);
+    expect(isNewRelease('2026-09-01', NOW)).toBe(false);
+  });
+});
+
+describe('matchesQuery', () => {
+  it('matches on the name, the creator and the architecture', () => {
+    expect(matchesQuery(models[0], 'alpha one')).toBe(true);
+    expect(matchesQuery(models[0], 'alpha')).toBe(true);
+    expect(matchesQuery(models[0], 'nothing here')).toBe(false);
+  });
+
+  it('matches everything for an empty query', () => {
+    expect(matchesQuery(models[0], '   ')).toBe(true);
+  });
+});
+
+describe('applyFilter', () => {
+  it('returns everything with the default filter', () => {
+    expect(applyFilter(models, DEFAULT_FILTER, context)).toHaveLength(3);
+  });
+
+  it('narrows by creator', () => {
+    const result = applyFilter(models, { ...DEFAULT_FILTER, creator: 'Alpha' }, context);
+
+    expect(result.map((m) => m.id)).toEqual(['c', 'a']);
+  });
+
+  it('narrows by category', () => {
+    const result = applyFilter(models, { ...DEFAULT_FILTER, category: 'open-weight' }, context);
+
+    expect(result.map((m) => m.id)).toEqual(['b']);
+  });
+
+  it('narrows to the releases the reader has saved', () => {
+    const result = applyFilter(models, { ...DEFAULT_FILTER, category: 'saved' }, context);
+
+    expect(result.map((m) => m.id)).toEqual(['b']);
+  });
+
+  it('narrows to the recent releases', () => {
+    const result = applyFilter(models, { ...DEFAULT_FILTER, category: 'new' }, context);
+
+    expect(result.map((m) => m.id)).toEqual(['c', 'a']);
+  });
+
+  it('narrows to the releases with free access', () => {
+    const result = applyFilter(models, { ...DEFAULT_FILTER, category: 'free' }, context);
+
+    expect(result.map((m) => m.id)).toEqual(['b']);
+  });
+
+  it('combines the query with the facets', () => {
+    const result = applyFilter(models, { ...DEFAULT_FILTER, query: 'alpha' }, context);
+
+    expect(result.map((m) => m.id)).toEqual(['c', 'a']);
+  });
+});
+
+describe('sortModels', () => {
+  it('sorts by launch date, newest first', () => {
+    expect(sortModels(models, 'latest').map((m) => m.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('sorts by benchmark, highest first', () => {
+    expect(sortModels(models, 'sweBench').map((m) => m.id)).toEqual(['b', 'a', 'c']);
+  });
+
+  it('sorts by price, lowest first', () => {
+    expect(sortModels(models, 'price').map((m) => m.id)).toEqual(['b', 'c', 'a']);
+  });
+});
+
+describe('creatorFacets', () => {
+  it('counts the releases per lab, most first', () => {
+    const facets = creatorFacets(models);
+
+    expect(facets[0]).toMatchObject({ creator: 'Alpha', count: 2 });
+    expect(facets[1]).toMatchObject({ creator: 'Beta', count: 1 });
+  });
+});
+
+describe('categoryFacets', () => {
+  it('counts what each facet would show', () => {
+    const facets = categoryFacets(models, context);
+    const byCategory = Object.fromEntries(facets.map((f) => [f.category, f.count]));
+
+    expect(byCategory.all).toBe(3);
+    expect(byCategory.new).toBe(2);
+    expect(byCategory.saved).toBe(1);
+    expect(byCategory['open-weight']).toBe(1);
+    expect(byCategory.free).toBe(1);
+  });
+});
+
+describe('provenanceLabel', () => {
+  it('names where a reading came from', () => {
+    expect(provenanceLabel(models[0])).toBe('Curated');
+  });
+});
