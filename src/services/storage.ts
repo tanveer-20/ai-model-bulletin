@@ -45,7 +45,14 @@ export function isUsableModel(value: unknown): value is ModelEntry {
   if (typeof model.name !== 'string') return false;
 
   const pricing = model.pricing as Partial<ModelEntry['pricing']> | undefined;
-  if (!pricing || typeof pricing.inputPer1M !== 'number' || typeof pricing.outputPer1M !== 'number') {
+  // A price may be absent: `null` means the release has no published price,
+  // which is different from a price of zero.
+  const priceIsUsable = (value: unknown) => value === null || typeof value === 'number';
+  if (
+    !pricing ||
+    !priceIsUsable(pricing.inputPer1M) ||
+    !priceIsUsable(pricing.outputPer1M)
+  ) {
     return false;
   }
 

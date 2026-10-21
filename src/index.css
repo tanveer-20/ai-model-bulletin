@@ -123,6 +123,11 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* The delay matters as much as the duration. The feed staggers its
+       articles with a delay of up to a fifth of a second; without this, a
+       reader who asked for less motion gets articles that stay invisible
+       until their turn comes, rather than articles that simply appear. */
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

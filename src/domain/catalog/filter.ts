@@ -128,8 +128,19 @@ export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[]
       return sorted.sort((a, b) => (b.benchmarks.sweBench ?? 0) - (a.benchmarks.sweBench ?? 0));
     case 'elo':
       return sorted.sort((a, b) => (b.benchmarks.chatbotArenaElo ?? 0) - (a.benchmarks.chatbotArenaElo ?? 0));
-    case 'price':
-      return sorted.sort((a, b) => a.pricing.inputPer1M - b.pricing.inputPer1M);
+    case 'price': {
+      // A release with no published price sorts last. It is not free, and it
+      // is not the cheapest either.
+      const price = (model: ModelEntry) => model.pricing.inputPer1M;
+      return sorted.sort((a, b) => {
+        const left = price(a);
+        const right = price(b);
+        if (left === null && right === null) return 0;
+        if (left === null) return 1;
+        if (right === null) return -1;
+        return left - right;
+      });
+    }
     case 'context':
       return sorted.sort((a, b) => b.specs.contextWindowTokens - a.specs.contextWindowTokens);
     default:

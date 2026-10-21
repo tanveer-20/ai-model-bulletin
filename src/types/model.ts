@@ -1,8 +1,14 @@
 export type ModelCategory = 'frontier' | 'reasoning' | 'open-weight' | 'coding' | 'multimodal' | 'ultra-fast';
 
 export interface ModelPricing {
-  inputPer1M: number; // in USD
-  outputPer1M: number; // in USD
+  /**
+   * USD per 1M input tokens. `null` means no price is published for this
+   * release — not that it is free. A retired model with no price left is
+   * unknown, and unknown is not zero.
+   */
+  inputPer1M: number | null;
+  /** USD per 1M output tokens. `null` means no price is published. */
+  outputPer1M: number | null;
   isFreeTier: boolean;
   freeTierDetails: string;
 }
@@ -10,7 +16,15 @@ export interface ModelPricing {
 export interface ModelBenchmarks {
   mmluPro?: number; // 0-100
   gpqaDiamond?: number; // 0-100
-  sweBench?: number; // 0-100 (Verified or Lite)
+  sweBench?: number; // 0-100
+  /**
+   * Which SWE-bench the number is from.
+   *
+   * The variants are not interchangeable: SWE-bench Verified and SWE-bench Pro
+   * score the same models on different task sets, and a table that shows one
+   * label for two different benchmarks is lying about the comparison.
+   */
+  sweBenchVariant?: 'Verified' | 'Pro';
   math500?: number; // 0-100
   chatbotArenaElo?: number; // Elo score e.g. 1380
   humanEval?: number; // 0-100

@@ -15,6 +15,16 @@ test.describe('accessibility', () => {
       test(`${route.name} (${theme}) has no accessibility violations`, async ({ page }) => {
         await blockExternalOrigins(page);
         await enterApp(page);
+
+        // The theme is set before the application loads, so the page is
+        // rendered in it from the start. Switching the theme afterwards is a
+        // different question — it is a change the reader makes while the page
+        // is open — and scanning the page half-way through that change tests
+        // the change rather than the theme.
+        await page.addInitScript((t) => {
+          window.localStorage.setItem('frontier_radar_theme', t);
+        }, theme);
+
         await page.goto('/');
 
         if (route.nav !== 'Models') {
@@ -27,9 +37,6 @@ test.describe('accessibility', () => {
         // Wait for the route to finish rendering its content before scanning,
         // so the violation count does not depend on fetch timing.
         await page.locator(route.ready).first().waitFor();
-
-        await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
-        await page.waitForTimeout(300);
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

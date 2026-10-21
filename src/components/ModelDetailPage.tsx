@@ -4,7 +4,7 @@ import {
   Zap, Shield, Brain, Code, DollarSign, Target, AlertTriangle, MessageSquare
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
-import { formatTokenPrice } from '../utils/formatters';
+import { formatPublishedPrice } from '../utils/formatters';
 
 type DetailTab = 'overview' | 'benchmarks' | 'showdown' | 'specs';
 
@@ -538,13 +538,13 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                 <div className="u-center-text u-p-4 u-radius-md" style={{ background: 'var(--bg-primary)' }}>
                   <span className="u-text-xs u-muted u-uppercase u-bold">Input / 1M tokens</span>
                   <span className="mono u-block u-heavy u-mt-1"  style={{ fontSize: '1.75rem' }}>
-                    ${formatTokenPrice(model.pricing.inputPer1M)}
+                    {formatPublishedPrice(model.pricing.inputPer1M)}
                   </span>
                 </div>
                 <div className="u-center-text u-p-4 u-radius-md" style={{ background: 'var(--bg-primary)' }}>
                   <span className="u-text-xs u-muted u-uppercase u-bold">Output / 1M tokens</span>
                   <span className="mono u-block u-heavy u-mt-1"  style={{ fontSize: '1.75rem' }}>
-                    ${formatTokenPrice(model.pricing.outputPer1M)}
+                    {formatPublishedPrice(model.pricing.outputPer1M)}
                   </span>
                 </div>
               </div>

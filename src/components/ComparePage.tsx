@@ -13,7 +13,7 @@ import {
   X
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
-import { formatTokenPrice, formatPricingPair } from '../utils/formatters';
+import { formatTokenPrice, formatPublishedPricePair } from '../utils/formatters';
 import { CompareMatrix } from './CompareMatrix';
 import './CompareMatrix.css';
 
@@ -383,12 +383,14 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                     title={
                       model.pricing.isFreeTier
                         ? '100% Free Endpoint'
-                        : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
+                        : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
+                          ? 'No published price for this release.'
+                          : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
                     }
                   >
                     {model.pricing.isFreeTier
                       ? 'Free Endpoint Available'
-                      : formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}
+                      : formatPublishedPricePair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}
                   </span>
                 </div>
 

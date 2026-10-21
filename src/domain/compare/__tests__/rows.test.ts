@@ -5,17 +5,17 @@ import { makeModel } from '../../../test/factories';
 const models = [
   makeModel('a', {
     creator: 'Alpha',
-    benchmarks: { sweBench: 80, math500: 90, chatbotArenaElo: 1400 },
+    benchmarks: { sweBench: 80, sweBenchVariant: 'Verified', math500: 90, chatbotArenaElo: 1400 },
     pricing: { inputPer1M: 1, outputPer1M: 2, isFreeTier: false, freeTierDetails: '' },
   }),
   makeModel('b', {
     creator: 'Beta',
-    benchmarks: { sweBench: 90, math500: 70, chatbotArenaElo: 1500 },
+    benchmarks: { sweBench: 90, sweBenchVariant: 'Verified', math500: 70, chatbotArenaElo: 1500 },
     pricing: { inputPer1M: 3, outputPer1M: 4, isFreeTier: false, freeTierDetails: '' },
   }),
   makeModel('c', {
     creator: 'Gamma',
-    benchmarks: { sweBench: 60 },
+    benchmarks: { sweBench: 60, sweBenchVariant: 'Verified' },
     pricing: { inputPer1M: 0.5, outputPer1M: 1, isFreeTier: true, freeTierDetails: 'Free tier' },
   }),
 ];
@@ -55,10 +55,27 @@ describe('buildCells', () => {
   const row = (key: string) => buildCompareRows().find((r) => r.key === key)!;
 
   it('marks the winner of a benchmark row', () => {
-    const cells = buildCells(row('sweBench'), models);
+    const cells = buildCells(row('sweBenchVerified'), models);
 
     expect(cells.map((cell) => cell.winner)).toEqual([false, true, false]);
     expect(cells[1].text).toBe('90');
+  });
+
+  it('keeps the two SWE-bench variants in separate rows', () => {
+    // SWE-bench Verified and SWE-bench Pro are different benchmarks. A model
+    // measured on one of them has no number in the row for the other, and a
+    // score with no stated variant has no number in either.
+    const withoutAVariant = makeModel('d', { benchmarks: { sweBench: 70 } });
+    const pro = makeModel('e', { benchmarks: { sweBench: 64.6, sweBenchVariant: 'Pro' } });
+
+    const verified = buildCells(row('sweBenchVerified'), [...models, withoutAVariant, pro]);
+    const proRow = buildCells(row('sweBenchPro'), [...models, withoutAVariant, pro]);
+
+    expect(verified[3].text).toBe('—');
+    expect(verified[4].text).toBe('—');
+    expect(proRow[3].text).toBe('—');
+    expect(proRow[4].text).toBe('64.6');
+    expect(proRow[0].text).toBe('—');
   });
 
   it('shows an unknown value as a dash and never as a winner', () => {
@@ -76,7 +93,7 @@ describe('buildCells', () => {
   });
 
   it('scales a bar against the best value in the row, not a fixed maximum', () => {
-    const cells = buildCells(row('sweBench'), models);
+    const cells = buildCells(row('sweBenchVerified'), models);
 
     // The best score fills the bar; the others are in proportion to it.
     expect(cells[1].fill).toBe(1);

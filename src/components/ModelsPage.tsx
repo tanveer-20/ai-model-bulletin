@@ -17,7 +17,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
-import { formatTokenPrice, formatPricingPair, formatContextWindow } from '../utils/formatters';
+import { formatTokenPrice, formatPublishedPricePair, formatContextWindow } from '../utils/formatters';
 import { syncState } from '../domain/catalog/legacy';
 import {
   applyFilter,
@@ -64,29 +64,33 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [displayLimit, setDisplayLimit] = useState(36);
 
-  // Compute live telemetry metrics
+  // Compute live telemetry metrics.
+  //
+  // A measurement nobody published is not a zero. When no model has a score
+  // for a metric, the tile says so instead of crowning a leader with a
+  // number that was never measured.
   const telemetryKpis = useMemo(() => {
-    let topSwe = { score: 0, model: '' };
-    let topElo = { score: 0, model: '' };
-    let topOpenWeight = { score: 0, model: '' };
+    let topSwe: { score: number | null; model: string } = { score: null, model: '' };
+    let topElo: { score: number | null; model: string } = { score: null, model: '' };
+    let topOpenWeight: { score: number | null; model: string } = { score: null, model: '' };
     let freeTierCount = 0;
 
     allModels.forEach((m) => {
       if (m.pricing.isFreeTier) freeTierCount++;
 
-      const swe = m.benchmarks.sweBench || 0;
-      if (swe > topSwe.score) {
+      const swe = m.benchmarks.sweBench;
+      if (swe !== undefined && (topSwe.score === null || swe > topSwe.score)) {
         topSwe = { score: swe, model: m.name };
       }
 
-      const elo = m.benchmarks.chatbotArenaElo || 0;
-      if (elo > topElo.score) {
+      const elo = m.benchmarks.chatbotArenaElo;
+      if (elo !== undefined && (topElo.score === null || elo > topElo.score)) {
         topElo = { score: elo, model: m.name };
       }
 
       if (m.categories.includes('open-weight')) {
-        const bench = m.benchmarks.sweBench || m.benchmarks.math500 || 0;
-        if (bench > topOpenWeight.score) {
+        const bench = m.benchmarks.sweBench ?? m.benchmarks.math500;
+        if (bench !== undefined && (topOpenWeight.score === null || bench > topOpenWeight.score)) {
           topOpenWeight = { score: bench, model: m.name };
         }
       }
@@ -180,10 +184,12 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
             <Award size={14} className="u-emerald" />
           </div>
           <div className="telemetry-card-value mono tabular-nums u-emerald" >
-            {telemetryKpis.topSwe.score}%
+            {telemetryKpis.topSwe.score === null ? '—' : `${telemetryKpis.topSwe.score}%`}
           </div>
           <div className="telemetry-card-sub">
-            <span className="truncate">{telemetryKpis.topSwe.model || 'Autonomous Coding'}</span>
+            <span className="truncate">
+              {telemetryKpis.topSwe.model || 'No published SWE-bench score'}
+            </span>
           </div>
         </div>
 
@@ -193,23 +199,29 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
             <Zap size={14} className="u-amber" />
           </div>
           <div className="telemetry-card-value mono tabular-nums u-amber" >
-            {telemetryKpis.topElo.score}
+            {telemetryKpis.topElo.score === null ? '—' : telemetryKpis.topElo.score}
           </div>
           <div className="telemetry-card-sub">
-            <span className="truncate">{telemetryKpis.topElo.model || 'Human Preference Leader'}</span>
+            <span className="truncate">
+              {telemetryKpis.topElo.model || 'No published Arena score'}
+            </span>
           </div>
         </div>
 
         <div className="telemetry-card">
           <div className="telemetry-card-label">
-            <span>Open Weights SOTA</span>
+            <span>Open Weights SWE-bench</span>
             <Layers size={14} className="u-indigo" />
           </div>
           <div className="telemetry-card-value mono tabular-nums u-indigo" >
-            {telemetryKpis.topOpenWeight.score}%
+            {telemetryKpis.topOpenWeight.score === null
+              ? '—'
+              : `${telemetryKpis.topOpenWeight.score}%`}
           </div>
           <div className="telemetry-card-sub">
-            <span className="truncate">{telemetryKpis.topOpenWeight.model || 'Weights Unshackled'}</span>
+            <span className="truncate">
+              {telemetryKpis.topOpenWeight.model || 'No published score for an open-weights model'}
+            </span>
           </div>
         </div>
 
@@ -222,7 +234,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
             {telemetryKpis.freeTierCount} Active
           </div>
           <div className="telemetry-card-sub">
-            <span>Zero-Cost Testing APIs</span>
+            <span>Models with a published free tier</span>
           </div>
         </div>
       </div>
@@ -357,12 +369,14 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                       title={
                         model.pricing.isFreeTier
                           ? '100% Free Endpoint'
-                          : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
+                          : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
+                            ? 'No published price for this release.'
+                            : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
                       }
                     >
                       {model.pricing.isFreeTier
                         ? 'Free'
-                        : formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, '/')}
+                        : formatPublishedPricePair(model.pricing.inputPer1M, model.pricing.outputPer1M, '/')}
                     </span>
                   </div>
                 </div>
@@ -527,12 +541,14 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                         title={
                           model.pricing.isFreeTier
                             ? '100% Free Endpoint'
-                            : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
+                            : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
+                              ? 'No published price for this release.'
+                              : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
                         }
                       >
                         {model.pricing.isFreeTier
                           ? 'Free Tier'
-                          : formatPricingPair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}
+                          : formatPublishedPricePair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}
                       </span>
                     </td>
 

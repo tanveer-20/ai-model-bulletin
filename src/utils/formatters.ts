@@ -72,6 +72,31 @@ export function formatPricingPair(
 }
 
 /**
+ * Formats a token price that may not have been published.
+ *
+ * A model whose price is not published has no price. Writing `$0` for it
+ * would say the model is free, which is a different claim, and a wrong one.
+ */
+export function formatPublishedPrice(price: number | undefined | null): string {
+  if (price == null || isNaN(price)) return '—';
+  return `$${formatTokenPrice(price)}`;
+}
+
+/**
+ * Formats a pair of token prices, or says plainly that there is no price.
+ */
+export function formatPublishedPricePair(
+  inputPer1M: number | undefined | null,
+  outputPer1M: number | undefined | null,
+  separator: string = '/'
+): string {
+  if (inputPer1M == null || outputPer1M == null || isNaN(inputPer1M) || isNaN(outputPer1M)) {
+    return '—';
+  }
+  return formatPricingPair(inputPer1M, outputPer1M, separator);
+}
+
+/**
  * Formats a context window as a compact label.
  *
  * The card cell used to take the first word of the display string, which

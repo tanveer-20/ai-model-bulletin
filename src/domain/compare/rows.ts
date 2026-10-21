@@ -107,8 +107,9 @@ export function buildCompareRows(): CompareRow[] {
       label: 'Input / 1M tokens',
       kind: 'price',
       higherIsBetter: false,
-      value: (model) => model.pricing.inputPer1M,
+      value: (model) => model.pricing.inputPer1M ?? null,
       format: (value) => `$${formatTokenPrice(value)}`,
+      unknownNote: 'No published price for this release.',
     },
     {
       key: 'priceOut',
@@ -116,8 +117,9 @@ export function buildCompareRows(): CompareRow[] {
       label: 'Output / 1M tokens',
       kind: 'price',
       higherIsBetter: false,
-      value: (model) => model.pricing.outputPer1M,
+      value: (model) => model.pricing.outputPer1M ?? null,
       format: (value) => `$${formatTokenPrice(value)}`,
+      unknownNote: 'No published price for this release.',
     },
     {
       key: 'free',
@@ -170,13 +172,27 @@ export function buildCompareRows(): CompareRow[] {
     },
 
     {
-      key: 'sweBench',
+      key: 'sweBenchVerified',
       group: 'Benchmarks',
       label: 'SWE-bench Verified',
       kind: 'bar',
       higherIsBetter: true,
-      value: (model) => model.benchmarks.sweBench ?? null,
+      // Only the models whose published score is from the Verified subset.
+      // The two variants are different benchmarks; showing one label for both
+      // would put two different measurements in the same row.
+      value: (model) =>
+        model.benchmarks.sweBenchVariant === 'Verified' ? model.benchmarks.sweBench ?? null : null,
       unknownNote: 'No published SWE-bench Verified score.',
+    },
+    {
+      key: 'sweBenchPro',
+      group: 'Benchmarks',
+      label: 'SWE-bench Pro',
+      kind: 'bar',
+      higherIsBetter: true,
+      value: (model) =>
+        model.benchmarks.sweBenchVariant === 'Pro' ? model.benchmarks.sweBench ?? null : null,
+      unknownNote: 'No published SWE-bench Pro score.',
     },
     {
       key: 'math500',
