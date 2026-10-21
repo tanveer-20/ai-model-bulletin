@@ -68,10 +68,10 @@ export const LiveWireFeed: React.FC = () => {
         : freshness.huggingface;
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <div className="animate-fade-in u-flex u-column u-gap-5" >
       {/* Feed Sub-Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', background: 'var(--bg-secondary)', padding: '0.85rem 1.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-subtle)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      <div className="u-flex u-items-center u-between u-wrap u-gap-4 u-radius-lg u-border" style={{ background: 'var(--bg-secondary)', padding: '0.85rem 1.25rem' }}>
+        <div className="u-flex u-items-center u-gap-2">
           <button
             className={`pill-btn ${activeFeedTab === 'news' ? 'active' : ''}`}
             onClick={() => setActiveFeedTab('news')}
@@ -97,7 +97,7 @@ export const LiveWireFeed: React.FC = () => {
           </button>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="u-flex u-items-center u-gap-2">
           <button
             className="btn-secondary"
             onClick={loadData}
@@ -112,30 +112,19 @@ export const LiveWireFeed: React.FC = () => {
 
       {/* Main Tab 1: AI News Wire */}
       {activeFeedTab === 'news' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="u-flex u-column u-gap-4">
           {activeFreshness === 'sample' && (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.6rem 0.85rem',
-              borderRadius: 'var(--radius-md)',
-              background: 'var(--accent-amber-subtle)',
-              border: '1px solid rgba(245, 158, 11, 0.25)',
-              color: 'var(--text-primary)',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-            }}>
-              <AlertTriangle size={14} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
+            <div className="u-flex u-items-center u-gap-2 u-radius-md u-primary u-semibold" style={{ padding: '0.6rem 0.85rem', background: 'var(--accent-amber-subtle)', border: '1px solid rgba(245, 158, 11, 0.25)', fontSize: '0.78rem' }}>
+              <AlertTriangle size={14} className="u-amber u-shrink-0" />
               <span>Sample stories — the live feed could not be reached, so these are illustrative rather than current.</span>
             </div>
           )}
-          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+          <div className="u-flex u-wrap" style={{ gap: '0.4rem' }}>
             {['all', 'Model Drop', 'Open Source', 'Benchmark', 'Research', 'Ecosystem'].map((tag) => (
               <button
                 key={tag}
-                className={`pill-btn ${filterTag === tag ? 'active' : ''}`}
-                style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
+                className={`pill-btn ${filterTag === tag ? 'active' : ''} u-text-xs`}
+                 style={{ padding: '0.25rem 0.6rem' }}
                 onClick={() => setFilterTag(tag)}
               >
                 {tag === 'all' ? 'All Live Stories' : tag}
@@ -153,27 +142,27 @@ export const LiveWireFeed: React.FC = () => {
                 className="news-item-card"
               >
                 <div className="news-content">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <div className="u-flex u-items-center u-gap-2">
                     <span className="news-tag">{item.tag}</span>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.source} • {item.timeAgo}</span>
+                    <span className="u-text-xs u-muted">{item.source} • {item.timeAgo}</span>
                   </div>
                   <h4 className="news-title">{item.title}</h4>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                <div className="u-flex u-items-center" style={{ gap: '0.85rem' }}>
                   {item.points !== undefined && item.points > 0 && (
-                    <span style={{ fontSize: '0.75rem', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+                    <span className="u-text-xs u-amber u-flex u-items-center" style={{ gap: '0.2rem' }}>
                       <Flame size={12} />
                       <strong>{item.points}</strong>
                     </span>
                   )}
                   {item.commentsCount !== undefined && item.commentsCount > 0 && (
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+                    <span className="u-text-xs u-muted u-flex u-items-center" style={{ gap: '0.2rem' }}>
                       <MessageSquare size={12} />
                       <span>{item.commentsCount}</span>
                     </span>
                   )}
-                  <ArrowUpRight size={15} style={{ color: 'var(--text-muted)' }} />
+                  <ArrowUpRight size={15} className="u-muted" />
                 </div>
               </a>
             ))}
@@ -183,8 +172,8 @@ export const LiveWireFeed: React.FC = () => {
 
       {/* Main Tab 2: Live OpenRouter Hub */}
       {activeFeedTab === 'openrouter' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+        <div className="u-flex u-column u-gap-3">
+          <p className="u-text-sm u-muted">
             Real-time live model catalog queried directly from OpenRouter API with live pricing and context lengths.
           </p>
           <div className="models-grid">
@@ -194,11 +183,11 @@ export const LiveWireFeed: React.FC = () => {
               const isFree = promptCost === '0.00' && compCost === '0.00';
 
               return (
-                <div key={orm.id} className="model-card" style={{ padding: '1rem', gap: '0.75rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                <div key={orm.id} className="model-card u-p-4 u-gap-3" >
+                  <div className="u-flex u-items-start u-between">
                     <div>
-                      <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>{orm.name || orm.id}</h4>
-                      <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{orm.id}</span>
+                      <h4 className="u-text-l u-bold">{orm.name || orm.id}</h4>
+                      <span className="mono u-text-xs u-muted" >{orm.id}</span>
                     </div>
                     {isFree ? (
                       <span className="tag-badge new">100% FREE</span>
@@ -206,12 +195,12 @@ export const LiveWireFeed: React.FC = () => {
                       <span className="tag-badge badge-pill">${promptCost} / ${compCost} /1M</span>
                     )}
                   </div>
-                  <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineClamp: 2 }}>
+                  <p className="u-secondary" style={{ fontSize: '0.78rem', lineClamp: 2 }}>
                     {orm.description || 'Live API model accessible via OpenRouter.'}
                   </p>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>
-                      Context: <strong className="mono" style={{ color: 'var(--text-primary)' }}>{orm.context_length?.toLocaleString()} tok</strong>
+                  <div className="u-flex u-items-center u-between u-text-xs u-pt-2" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                    <span className="u-muted">
+                      Context: <strong className="mono u-primary" >{orm.context_length?.toLocaleString()} tok</strong>
                     </span>
                     <a
                       href={`https://openrouter.ai/${orm.id}`}
@@ -232,20 +221,20 @@ export const LiveWireFeed: React.FC = () => {
 
       {/* Main Tab 3: Hugging Face Trending */}
       {activeFeedTab === 'huggingface' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+        <div className="u-flex u-column u-gap-3">
+          <p className="u-text-sm u-muted">
             Trending open-weight models and fine-tunes currently dominating the Hugging Face Hub.
           </p>
           <div className="models-grid">
             {hfTrending.map((hf) => (
-              <div key={hf.id} className="model-card" style={{ padding: '1rem', gap: '0.5rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <h4 className="mono" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{hf.id}</h4>
+              <div key={hf.id} className="model-card u-p-4 u-gap-2" >
+                <div className="u-flex u-items-center u-between">
+                  <h4 className="mono u-text-s u-bold" >{hf.id}</h4>
                   <span className="tag-badge badge-pill">Trending</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  <span>Downloads: <strong style={{ color: 'var(--text-primary)' }}>{hf.downloads?.toLocaleString() || 0}</strong></span>
-                  <span>Likes: <strong style={{ color: 'var(--accent-amber)' }}>{hf.likes?.toLocaleString() || 0}</strong></span>
+                <div className="u-flex u-items-center u-between u-mt-2 u-text-xs u-muted">
+                  <span>Downloads: <strong className="u-primary">{hf.downloads?.toLocaleString() || 0}</strong></span>
+                  <span>Likes: <strong className="u-amber">{hf.likes?.toLocaleString() || 0}</strong></span>
                   <a
                     href={`https://huggingface.co/${hf.id}`}
                     target="_blank"

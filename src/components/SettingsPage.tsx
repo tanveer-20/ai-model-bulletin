@@ -47,50 +47,33 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     <div className="feed-page">
       <div className="feed-header">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Settings</h1>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+          <h1 className="u-text-3xl u-heavy u-ls-tighter">Settings</h1>
+          <p className="u-text-sm u-muted" style={{ marginTop: '0.15rem' }}>
             Preferences, bookmarks & data
           </p>
         </div>
       </div>
 
       {/* Account & Role */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+      <div className="u-mb-6">
+        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
           Account & Access
         </h3>
-        <div style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-lg)',
-          padding: '1rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: isAdmin ? 'rgba(245, 158, 11, 0.15)' : 'var(--bg-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: isAdmin ? 'var(--accent-amber)' : 'var(--text-muted)'
-            }}>
+        <div className="u-border u-radius-lg u-p-4 u-flex u-items-center u-between" style={{ background: 'var(--bg-secondary)' }}>
+          <div className="u-flex u-items-center u-gap-3">
+            <div className="u-flex u-items-center u-center" style={{ width: '36px', height: '36px', borderRadius: '10px', background: isAdmin ? 'rgba(245, 158, 11, 0.15)' : 'var(--bg-primary)', color: isAdmin ? 'var(--accent-amber)' : 'var(--text-muted)' }}>
               <Shield size={18} />
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div className="u-bold u-text-md u-flex u-items-center u-gap-2">
                 {isAdmin ? 'Admin Mode' : 'Guest Mode'}
                 {isAdmin && (
-                  <span className="badge" style={{ fontSize: '0.75rem', background: 'var(--accent-amber)', color: '#000', padding: '1px 6px', fontWeight: 700 }}>
+                  <span className="badge u-text-xs u-bold"  style={{ background: 'var(--accent-amber)', color: '#000', padding: '1px 6px' }}>
                     VERIFIED
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <div className="u-text-xs u-muted">
                 {isAdmin ? 'Full administrative access enabled' : 'Browsing in public guest mode'}
               </div>
             </div>
@@ -99,20 +82,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {onLogout && (
             <button
               onClick={onLogout}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.5rem 0.85rem',
-                borderRadius: '8px',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-secondary)',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s'
-              }}
+              className="u-flex u-items-center u-border u-secondary u-text-sm u-semibold u-cursor-pointer" style={{ gap: '0.4rem', padding: '0.5rem 0.85rem', borderRadius: '8px', background: 'var(--bg-primary)', transition: 'all 0.2s' }}
               onMouseOver={(e) => {
                 e.currentTarget.style.borderColor = 'var(--accent-rose)';
                 e.currentTarget.style.color = 'var(--accent-rose)';
@@ -130,8 +100,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       </div>
 
       {/* Appearance */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+      <div className="u-mb-6">
+        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
           Appearance
         </h3>
         <div className="settings-section">
@@ -153,8 +123,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       </div>
 
       {/* Automated Telemetry Sync */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+      <div className="u-mb-6">
+        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
           Automated Telemetry Sync
         </h3>
         <div className="settings-section">
@@ -185,11 +155,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <span>Interval between background telemetry checks</span>
               </div>
               <select
-                className="select-control"
+                className="select-control u-text-sm"
                 value={autoSyncInterval}
                 onChange={(e) => setAutoSyncInterval(Number(e.target.value))}
                 aria-label="Sync cadence"
-                style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                 style={{ padding: '6px 12px' }}
               >
                 <option value={5}>Every 5 minutes (Real-time)</option>
                 <option value={15}>Every 15 minutes (Standard)</option>
@@ -207,10 +177,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <span>Last verified {lastSyncTime || 'Just now'} · {allModels.length} models tracked</span>
               </div>
               <button
-                className="btn-secondary"
+                className="btn-secondary u-gap-6px"
                 onClick={onRunSync}
                 disabled={isSyncing}
-                style={{ fontSize: '0.78rem', padding: '6px 12px', gap: '6px' }}
+                 style={{ fontSize: '0.78rem', padding: '6px 12px' }}
               >
                 <RefreshCw size={14} className={isSyncing ? 'spin-animation' : ''} />
                 <span>{isSyncing ? 'Syncing...' : 'Sync Now'}</span>
@@ -221,32 +191,32 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       </div>
 
       {/* Data Management */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
+      <div className="u-mb-6">
+        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
           Data
         </h3>
         <div className="settings-section">
-          <button className="settings-row" style={{ cursor: 'pointer', textAlign: 'left', width: '100%' }} onClick={onOpenExportModal}>
+          <button className="settings-row u-cursor-pointer u-left-text u-full"  onClick={onOpenExportModal}>
             <div className="settings-row-label">
               <span>Export / Import</span>
               <span>Backup and restore your data</span>
             </div>
-            <Download size={16} style={{ color: 'var(--text-muted)' }} />
+            <Download size={16} className="u-muted" />
           </button>
-          <button className="settings-row" style={{ cursor: 'pointer', textAlign: 'left', width: '100%' }} onClick={onOpenAddModal}>
+          <button className="settings-row u-cursor-pointer u-left-text u-full"  onClick={onOpenAddModal}>
             <div className="settings-row-label">
               <span>Add Custom Model</span>
               <span>Manually track a new model drop</span>
             </div>
-            <Plus size={16} style={{ color: 'var(--text-muted)' }} />
+            <Plus size={16} className="u-muted" />
           </button>
         </div>
       </div>
 
       {/* Bookmarked Models */}
       <div>
-        <h3 style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem', paddingLeft: '0.25rem' }}>
-          <Bookmark size={12} style={{ verticalAlign: 'middle', marginRight: '0.35rem' }} />
+        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
+          <Bookmark size={12} className="u-valign-middle" style={{ marginRight: '0.35rem' }} />
           Saved Models ({bookmarkedModels.length})
         </h3>
         {bookmarkedModels.length > 0 ? (
@@ -257,7 +227,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 className="model-tile"
                 onClick={() => onOpenModel(model.id)}
               >
-                <div className="model-tile-avatar" style={{ backgroundColor: model.creatorLogoColor, width: 36, height: 36, fontSize: '0.85rem' }}>
+                <div className="model-tile-avatar u-text-s"  style={{ backgroundColor: model.creatorLogoColor, width: 36, height: 36 }}>
                   {model.creator.charAt(0)}
                 </div>
                 <div className="model-tile-content" style={{ gap: '0.1rem' }}>
@@ -265,7 +235,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     {/* The name is the tile's real control; the tile itself
                         is a mouse convenience, so a keyboard user has the
                         same path. */}
-                    <span className="model-tile-name" style={{ fontSize: '0.95rem' }}>
+                    <span className="model-tile-name u-text-l" >
                       <button
                         type="button"
                         className="model-tile-open"
@@ -287,7 +257,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     aria-label={`Remove ${model.name} from saved models`}
                     title="Remove bookmark"
                   >
-                    <Star size={14} style={{ fill: 'var(--accent-amber)', color: 'var(--accent-amber)' }} />
+                    <Star size={14} className="u-amber" style={{ fill: 'var(--accent-amber)' }} />
                   </button>
                   <ChevronRight size={16} className="model-tile-arrow" />
                 </div>
@@ -296,8 +266,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
         ) : (
           <div className="empty-state" style={{ padding: '2rem' }}>
-            <Star size={24} style={{ color: 'var(--text-muted)' }} />
-            <p style={{ marginTop: '0.5rem' }}>No saved models yet. Tap the star on any model to save it.</p>
+            <Star size={24} className="u-muted" />
+            <p className="u-mt-2">No saved models yet. Tap the star on any model to save it.</p>
           </div>
         )}
       </div>

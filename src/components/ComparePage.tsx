@@ -95,25 +95,25 @@ export const ComparePage: React.FC<ComparePageProps> = ({
       {/* Header */}
       <div className="feed-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <GitCompare size={22} style={{ color: 'var(--accent-indigo)' }} />
-            <h1 style={{ fontSize: '1.6rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
+          <div className="u-flex u-items-center" style={{ gap: '0.6rem' }}>
+            <GitCompare size={22} className="u-indigo" />
+            <h1 className="u-text-4xl u-heavy u-ls-tighter">
               Model Showdown
             </h1>
             <span className="telemetry-beacon" style={{ color: 'var(--accent-indigo-text)', background: 'var(--accent-indigo-subtle)', borderColor: 'rgba(99, 102, 241, 0.25)' }}>
               <span>{selectedModels.length}/3 ARCHITECTURES</span>
             </span>
           </div>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+          <p className="u-muted" style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
             Direct architectural showdown across coding benchmarks, reasoning limits, and cost efficiency.
           </p>
         </div>
 
         {selectedModels.length > 0 && (
           <button
-            className="btn-secondary"
+            className="btn-secondary u-text-sm u-gap-6px"
             onClick={onClearCompare}
-            style={{ fontSize: '0.8rem', gap: '6px' }}
+            
           >
             <Trash2 size={14} />
             <span>Clear Showdown</span>
@@ -122,41 +122,41 @@ export const ComparePage: React.FC<ComparePageProps> = ({
       </div>
 
       {/* Showdown Presets */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <div className="u-flex u-column u-gap-2 u-mb-5">
+        <div className="u-flex u-gap-2 u-wrap">
           <button
-            className="pill-btn"
+            className="pill-btn u-inline-flex u-items-center u-gap-6px"
             onClick={() => handleApplyPreset(['gpt-5-6-sol', 'claude-fable-5', 'gemini-3-7-flash'])}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            
           >
-            <Sparkles size={14} style={{ color: 'var(--accent-amber)' }} />
+            <Sparkles size={14} className="u-amber" />
             <span>2026 Frontier Titans</span>
           </button>
 
           <button
-            className="pill-btn"
+            className="pill-btn u-inline-flex u-items-center u-gap-6px"
             onClick={() => handleApplyPreset(['kimi-k3', 'qwen-3-8-max', 'deepseek-r2'])}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            
           >
-            <Layers size={14} style={{ color: 'var(--accent-indigo)' }} />
+            <Layers size={14} className="u-indigo" />
             <span>Open Weights Giants</span>
           </button>
 
           <button
-            className="pill-btn"
+            className="pill-btn u-inline-flex u-items-center u-gap-6px"
             onClick={() => handleApplyPreset(['claude-3-7-sonnet', 'deepseek-v3', 'gpt-4-5'])}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            
           >
-            <Code size={14} style={{ color: 'var(--accent-emerald)' }} />
+            <Code size={14} className="u-emerald" />
             <span>Autonomous Code SOTA</span>
           </button>
 
           <button
-            className="pill-btn"
+            className="pill-btn u-inline-flex u-items-center u-gap-6px"
             onClick={() => handleApplyPreset(['gemini-2-0-flash', 'gpt-4o-mini', 'deepseek-v3'])}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            
           >
-            <Zap size={14} style={{ color: 'var(--accent-blue)' }} />
+            <Zap size={14} className="u-accent" />
             <span>Speed & Cost Optimizers</span>
           </button>
         </div>
@@ -166,33 +166,14 @@ export const ComparePage: React.FC<ComparePageProps> = ({
       {selectedModels.length < 3 && (
         <div
           ref={dropdownRef}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.75rem',
-            padding: '0.85rem 1.25rem',
-            background: 'var(--bg-secondary)',
-            borderRadius: 'var(--radius-lg)',
-            border: '1px dashed var(--border-strong)',
-            marginBottom: '1.5rem',
-            position: 'relative',
-          }}
+          className="u-flex u-items-center u-gap-3 u-radius-lg u-mb-6 u-relative" style={{ padding: '0.85rem 1.25rem', background: 'var(--bg-secondary)', border: '1px dashed var(--border-strong)' }}
         >
-          <Plus size={16} style={{ color: 'var(--text-muted)' }} />
-          <div style={{ position: 'relative', flex: 1 }}>
+          <Plus size={16} className="u-muted" />
+          <div className="u-relative u-flex-1">
             <input
               type="text"
               placeholder={`Add architecture to compare (${selectedModels.length}/3 selected)...`}
-              style={{
-                width: '100%',
-                padding: '8px 36px 8px 12px',
-                background: 'var(--bg-primary)',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '0.85rem',
-                outline: 'none',
-              }}
+              className="u-full u-radius-md u-border u-primary u-text-s" style={{ padding: '8px 36px 8px 12px', background: 'var(--bg-primary)', outline: 'none' }}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -202,36 +183,13 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             />
             <ChevronDown
               size={15}
-              style={{
-                color: 'var(--text-muted)',
-                position: 'absolute',
-                right: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                pointerEvents: 'none',
-              }}
+              className="u-muted" style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
             />
           </div>
 
           {isDropdownOpen && (
             <div
-              style={{
-                position: 'absolute',
-                top: 'calc(100% + 8px)',
-                left: 0,
-                width: '100%',
-                maxHeight: '320px',
-                overflowY: 'auto',
-                background: 'var(--bg-card)',
-                backdropFilter: 'blur(16px)',
-                border: '1px solid var(--border-strong)',
-                borderRadius: 'var(--radius-lg)',
-                boxShadow: 'var(--shadow-modal)',
-                zIndex: 100,
-                display: 'flex',
-                flexDirection: 'column',
-                padding: '8px',
-              }}
+              className="u-full u-overflow-y u-radius-lg u-flex u-column" style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, maxHeight: '320px', background: 'var(--bg-card)', backdropFilter: 'blur(16px)', border: '1px solid var(--border-strong)', boxShadow: 'var(--shadow-modal)', zIndex: 100, padding: '8px' }}
             >
               {allModels
                 .filter((m) => !comparingIds.includes(m.id))
@@ -244,16 +202,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                 .map((m) => (
                   <div
                     key={m.id}
-                    style={{
-                      padding: '10px 12px',
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '8px',
-                      transition: 'background var(--transition-fast)',
-                    }}
+                    className="u-radius-md u-cursor-pointer u-flex u-items-center u-between u-gap-8px" style={{ padding: '10px 12px', transition: 'background var(--transition-fast)' }}
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-secondary)')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                     onClick={() => {
@@ -263,14 +212,14 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+                      <div className="u-bold u-primary" style={{ fontSize: '0.88rem' }}>
                         {m.name}
                       </div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                      <div className="u-muted" style={{ fontSize: '0.74rem' }}>
                         {m.creator} • {m.badge} • SWE: {m.benchmarks.sweBench ? `${m.benchmarks.sweBench}%` : '—'}
                       </div>
                     </div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--accent-indigo)', fontWeight: 600 }}>
+                    <span className="u-text-xs u-indigo u-semibold">
                       + Add
                     </span>
                   </div>
@@ -289,38 +238,23 @@ export const ComparePage: React.FC<ComparePageProps> = ({
           {selectedModels.map((model) => (
             <div
               key={model.id}
-              className="compare-col"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '16px',
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-lg)',
-                padding: '20px',
-                boxShadow: 'var(--shadow-sm)',
-              }}
+              className="compare-col u-flex u-column u-border u-radius-lg u-shadow-sm"
+               style={{ gap: '16px', background: 'var(--bg-card)', padding: '20px' }}
             >
               {/* Card Header */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="u-flex u-items-start u-between u-gap-8px">
+                <div className="u-flex u-items-center u-gap-10px">
                   <div
-                    className="model-tile-avatar"
-                    style={{
-                      backgroundColor: model.creatorLogoColor,
-                      width: 40,
-                      height: 40,
-                      fontSize: '1rem',
-                      borderRadius: 'var(--radius-md)',
-                    }}
+                    className="model-tile-avatar u-radius-md"
+                     style={{ backgroundColor: model.creatorLogoColor, width: 40, height: 40, fontSize: '1rem' }}
                   >
                     {model.creator.charAt(0)}
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.02em', margin: 0 }}>
+                    <h3 className="u-text-xl u-heavy u-ls-tight" style={{ margin: 0 }}>
                       {model.name}
                     </h3>
-                    <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                    <p className="u-muted" style={{ fontSize: '0.74rem', margin: '2px 0 0' }}>
                       {model.creator} • {model.releaseDateFormatted}
                     </p>
                   </div>
@@ -338,25 +272,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({
 
               {/* Competitive Stance */}
               <div
-                style={{
-                  background: 'var(--bg-secondary)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '10px 12px',
-                  fontSize: '0.78rem',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.45,
-                }}
+                className="u-border u-radius-md u-secondary" style={{ background: 'var(--bg-secondary)', padding: '10px 12px', fontSize: '0.78rem', lineHeight: 1.45 }}
               >
-                <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '3px' }}>
+                <div className="u-bold u-primary" style={{ marginBottom: '3px' }}>
                   Frontier Stance
                 </div>
                 {model.competesWithFrontier.stance}
               </div>
 
               {/* Benchmarks Matrix */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <div className="u-flex u-column u-gap-10px">
+                <div className="u-text-xs u-bold u-muted u-uppercase" style={{ letterSpacing: '0.04em' }}>
                   Key Benchmarks
                 </div>
 
@@ -368,22 +294,14 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                   return (
                     <div
                       key={bench.key}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '4px',
-                        background: isLeader ? 'rgba(16, 185, 129, 0.05)' : 'transparent',
-                        padding: '6px 8px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: isLeader ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid transparent',
-                      }}
+                      className="u-flex u-column" style={{ gap: '4px', background: isLeader ? 'rgba(16, 185, 129, 0.05)' : 'transparent', padding: '6px 8px', borderRadius: 'var(--radius-sm)', border: isLeader ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid transparent' }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                      <div className="u-flex u-items-center u-between">
+                        <span className="u-text-xs u-secondary">
                           {bench.label}
                         </span>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div className="u-flex u-items-center u-gap-6px">
                           {isLeader && (
                             <span className="leader-badge">
                               <Award size={10} />
@@ -391,12 +309,8 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                             </span>
                           )}
                           <span
-                            className="mono tabular-nums"
-                            style={{
-                              fontSize: '0.85rem',
-                              fontWeight: 800,
-                              color: isLeader ? 'var(--accent-emerald)' : 'var(--text-primary)',
-                            }}
+                            className="mono tabular-nums u-text-s u-heavy"
+                             style={{ color: isLeader ? 'var(--accent-emerald)' : 'var(--text-primary)' }}
                           >
                             {val ? (bench.isPercent ? `${val}%` : val) : '—'}
                           </span>
@@ -405,12 +319,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
 
                       {/* Visual Bar */}
                       <div
-                        style={{
-                          height: '4px',
-                          background: 'rgba(255, 255, 255, 0.06)',
-                          borderRadius: '2px',
-                          overflow: 'hidden',
-                        }}
+                        className="u-overflow-hidden" style={{ height: '4px', background: 'rgba(255, 255, 255, 0.06)', borderRadius: '2px' }}
                       >
                         <div
                           style={{
@@ -428,36 +337,33 @@ export const ComparePage: React.FC<ComparePageProps> = ({
               </div>
 
               {/* Technical Specifications */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px' }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '2px' }}>
+              <div className="u-flex u-column u-gap-8px u-text-sm" style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '14px' }}>
+                <div className="u-text-xs u-bold u-muted u-uppercase" style={{ letterSpacing: '0.04em', marginBottom: '2px' }}>
                   Technical Architecture
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Context Window</span>
-                  <span className="mono tabular-nums" style={{ fontWeight: 600 }}>
+                <div className="u-flex u-between">
+                  <span className="u-muted">Context Window</span>
+                  <span className="mono tabular-nums u-semibold" >
                     {model.specs.contextWindowDisplay}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Architecture</span>
-                  <span style={{ fontWeight: 600 }}>{model.specs.architecture}</span>
+                <div className="u-flex u-between">
+                  <span className="u-muted">Architecture</span>
+                  <span className="u-semibold">{model.specs.architecture}</span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Reasoning Mode</span>
-                  <span style={{ fontWeight: 600 }}>{model.specs.reasoningCapability}</span>
+                <div className="u-flex u-between">
+                  <span className="u-muted">Reasoning Mode</span>
+                  <span className="u-semibold">{model.specs.reasoningCapability}</span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Pricing (In / Out)</span>
+                <div className="u-flex u-between">
+                  <span className="u-muted">Pricing (In / Out)</span>
                   <span
-                    className="mono tabular-nums"
-                    style={{
-                      fontWeight: 700,
-                      color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'var(--text-primary)',
-                    }}
+                    className="mono tabular-nums u-bold"
+                     style={{ color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'var(--text-primary)' }}
                     title={
                       model.pricing.isFreeTier
                         ? '100% Free Endpoint'
@@ -470,29 +376,22 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>License</span>
-                  <span style={{ fontWeight: 600 }}>{model.specs.license}</span>
+                <div className="u-flex u-between">
+                  <span className="u-muted">License</span>
+                  <span className="u-semibold">{model.specs.license}</span>
                 </div>
               </div>
 
               {/* Strengths */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <div className="u-flex u-column u-gap-6px" style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '14px' }}>
+                <span className="u-text-xs u-bold u-muted u-uppercase" style={{ letterSpacing: '0.04em' }}>
                   Core Strengths
                 </span>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                <div className="u-flex u-wrap" style={{ gap: '4px' }}>
                   {model.strengths.slice(0, 3).map((st, i) => (
                     <span
                       key={i}
-                      style={{
-                        fontSize: '0.75rem',
-                        padding: '2px 8px',
-                        background: 'var(--bg-secondary)',
-                        border: '1px solid var(--border-subtle)',
-                        borderRadius: 'var(--radius-xs)',
-                        color: 'var(--text-secondary)',
-                      }}
+                      className="u-text-xs u-border u-secondary" style={{ padding: '2px 8px', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-xs)' }}
                     >
                       {st}
                     </span>
@@ -502,8 +401,8 @@ export const ComparePage: React.FC<ComparePageProps> = ({
 
               {/* View Full Dossier */}
               <button
-                className="btn-primary"
-                style={{ width: '100%', justifyContent: 'center', marginTop: 'auto', gap: '6px' }}
+                className="btn-primary u-full u-center u-gap-6px"
+                 style={{ marginTop: 'auto' }}
                 onClick={() => onOpenModel(model.id)}
               >
                 <span>Full Architectural Dossier</span>
@@ -513,18 +412,18 @@ export const ComparePage: React.FC<ComparePageProps> = ({
           ))}
         </div>
       ) : (
-        <div className="empty-state" style={{ padding: '4rem 1.5rem', textAlign: 'center' }}>
-          <Sparkles size={40} style={{ color: 'var(--accent-indigo)', margin: '0 auto 1rem' }} />
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+        <div className="empty-state u-center-text"  style={{ padding: '4rem 1.5rem' }}>
+          <Sparkles size={40} className="u-indigo" style={{ margin: '0 auto 1rem' }} />
+          <h3 className="u-text-2xl u-heavy" style={{ marginBottom: '0.4rem' }}>
             No Architectures Staged for Showdown
           </h3>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', maxWidth: '380px', margin: '0 auto 1.5rem' }}>
+          <p className="u-secondary u-text-s" style={{ maxWidth: '380px', margin: '0 auto 1.5rem' }}>
             Select models from the Frontier Radar using "+ Compare", or click one of the quick showdown presets below to see a side-by-side benchmark breakdown.
           </p>
           <button
-            className="btn-primary"
+            className="btn-primary u-mx-auto"
             onClick={() => handleApplyPreset(['gpt-5-6-sol', 'claude-fable-5', 'gemini-3-7-flash'])}
-            style={{ margin: '0 auto' }}
+            
           >
             Load 2026 Frontier Titans Showdown
           </button>

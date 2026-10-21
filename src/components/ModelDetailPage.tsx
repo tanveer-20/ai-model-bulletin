@@ -75,11 +75,11 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
         </div>
         <h1 className="detail-hero-title">{model.name}</h1>
         <p className="detail-hero-subtitle">
-          <span style={{ color: model.creatorLogoColor, fontWeight: 700 }}>{model.creator}</span>
+          <span className="u-bold" style={{ color: model.creatorLogoColor }}>{model.creator}</span>
           <span className="detail-hero-dot">·</span>
           <span>{model.releaseDateFormatted}</span>
           <span className="detail-hero-dot">·</span>
-          <span className="tag-badge badge-pill" style={{ fontSize: '0.75rem' }}>{model.badge}</span>
+          <span className="tag-badge badge-pill u-text-xs" >{model.badge}</span>
         </p>
         <p className="detail-hero-headline">{model.headline}</p>
 
@@ -135,7 +135,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* Summary Points */}
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Brain size={16} style={{ color: 'var(--accent-blue)' }} />
+                <Brain size={16} className="u-accent" />
                 Key Breakthroughs
               </h3>
               <ul className="summary-points">
@@ -148,27 +148,27 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* Evolution from Predecessor */}
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Zap size={16} style={{ color: 'var(--accent-blue)' }} />
+                <Zap size={16} className="u-accent" />
                 Why it beats {model.predecessor}
               </h3>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              <p className="u-text-md u-secondary u-lh-16">
                 {model.beatsPredecessor.highlight}
               </p>
-              <ul className="summary-points" style={{ marginTop: '0.75rem' }}>
+              <ul className="summary-points u-mt-3" >
                 {model.beatsPredecessor.keyGains.map((gain, i) => (
                   <li key={i}>{gain}</li>
                 ))}
               </ul>
-              <div className="benchmark-delta-tag mono" style={{ marginTop: '0.75rem' }}>
+              <div className="benchmark-delta-tag mono u-mt-3" >
                 {model.beatsPredecessor.benchmarkDelta}
               </div>
             </div>
 
             {/* Strengths / Weaknesses */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+            <div className="u-grid u-grid-2 u-gap-3">
               <div className="detail-card">
                 <h3 className="detail-card-title">
-                  <Shield size={16} style={{ color: 'var(--accent-emerald)' }} />
+                  <Shield size={16} className="u-emerald" />
                   Strengths
                 </h3>
                 <ul className="strength-list">
@@ -179,7 +179,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
               </div>
               <div className="detail-card">
                 <h3 className="detail-card-title">
-                  <AlertTriangle size={16} style={{ color: 'var(--accent-amber)' }} />
+                  <AlertTriangle size={16} className="u-amber" />
                   Limitations
                 </h3>
                 <ul className="weakness-list">
@@ -193,7 +193,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* Best For */}
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Target size={16} style={{ color: 'var(--accent-indigo)' }} />
+                <Target size={16} className="u-indigo" />
                 Ideal Use Cases
               </h3>
               <ul className="best-for-list">
@@ -206,7 +206,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* Personal Notes */}
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <MessageSquare size={16} style={{ color: 'var(--text-muted)' }} />
+                <MessageSquare size={16} className="u-muted" />
                 My Notes
               </h3>
               <textarea
@@ -215,8 +215,8 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
               />
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem' }}>
-                <div style={{ display: 'flex', gap: '0.25rem' }}>
+              <div className="u-flex u-items-center u-gap-3 u-mt-2">
+                <div className="u-flex u-gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
@@ -234,8 +234,8 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                   ))}
                 </div>
                 <button
-                  className="btn-primary"
-                  style={{ marginLeft: 'auto', fontSize: '0.8rem' }}
+                  className="btn-primary u-text-sm"
+                   style={{ marginLeft: 'auto' }}
                   onClick={() => onSaveNote(model.id, noteText, noteRating, userNote?.customTags || [])}
                 >
                   Save Note
@@ -250,16 +250,16 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
           <>
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Target size={16} style={{ color: 'var(--accent-emerald)' }} />
+                <Target size={16} className="u-emerald" />
                 Performance Benchmarks
               </h3>
               <div className="benchmark-section">
                 {benchmarkItems.map((bench) =>
                   bench.value != null ? (
-                    <div key={bench.label} className="benchmark-row" style={{ alignItems: 'flex-start' }}>
-                      <div className="benchmark-label" style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div key={bench.label} className="benchmark-row u-items-start" >
+                      <div className="benchmark-label u-flex u-column" >
                         <span>{bench.label}</span>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem', fontWeight: 400, whiteSpace: 'normal', lineHeight: 1.2 }}>{bench.desc}</span>
+                        <span className="u-text-xs u-muted" style={{ marginTop: '0.1rem', fontWeight: 400, whiteSpace: 'normal', lineHeight: 1.2 }}>{bench.desc}</span>
                       </div>
                       <div className="benchmark-bar-track" style={{ marginTop: '0.2rem' }}>
                         <div
@@ -275,36 +275,36 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             </div>
 
             {/* Arena Elo & Speed */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-              <div className="detail-card" style={{ textAlign: 'center' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+            <div className="u-grid u-grid-2 u-gap-3">
+              <div className="detail-card u-center-text" >
+                <span className="u-text-xs u-muted u-uppercase u-bold" style={{ letterSpacing: '0.05em' }}>
                   Chatbot Arena Elo
                 </span>
-                <span className="mono" style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--accent-amber)', lineHeight: 1.1, marginTop: '0.5rem', display: 'block' }}>
+                <span className="mono u-heavy u-amber u-mt-2 u-block"  style={{ fontSize: '2.5rem', lineHeight: 1.1 }}>
                   {model.benchmarks.chatbotArenaElo || '—'}
                 </span>
               </div>
-              <div className="detail-card" style={{ textAlign: 'center' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+              <div className="detail-card u-center-text" >
+                <span className="u-text-xs u-muted u-uppercase u-bold" style={{ letterSpacing: '0.05em' }}>
                   Output Speed
                 </span>
-                <span className="mono" style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--accent-blue)', lineHeight: 1.1, marginTop: '0.5rem', display: 'block' }}>
+                <span className="mono u-heavy u-accent u-mt-2 u-block"  style={{ fontSize: '2.5rem', lineHeight: 1.1 }}>
                   {model.benchmarks.tokensPerSecond || '—'}
                 </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>tokens/sec</span>
+                <span className="u-text-xs u-muted">tokens/sec</span>
               </div>
             </div>
 
             {/* vs Predecessor Side-by-Side */}
             <div className="detail-card" style={{ padding: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+              <div className="u-flex u-items-center u-between u-mb-4">
                 <h3 className="detail-card-title" style={{ margin: 0 }}>Generational Leap</h3>
-                <span className="badge badge-frontier" style={{ fontSize: '0.75rem' }}>vs {model.predecessor}</span>
+                <span className="badge badge-frontier u-text-xs" >vs {model.predecessor}</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div className="u-flex u-column u-gap-2">
                 {model.beatsPredecessor.benchmarkDelta.split('|').map((item, idx) => {
                   const parts = item.split(':');
-                  if (parts.length < 2) return <div key={idx} className="mono" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.trim()}</div>;
+                  if (parts.length < 2) return <div key={idx} className="mono u-text-sm u-secondary" >{item.trim()}</div>;
                   
                   const label = parts[0].trim();
                   const vsParts = parts[1].split('vs');
@@ -313,15 +313,15 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                   const predVal = vsParts.length > 1 ? vsParts[1].replace(/\(.*\)/, '').trim() : '—';
                   
                   return (
-                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', alignItems: 'center', padding: '0.5rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>{label}</span>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{model.predecessor}</span>
-                        <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{predVal}</span>
+                    <div key={idx} className="u-grid u-gap-2 u-items-center u-p-2 u-radius-md" style={{ gridTemplateColumns: '1fr 1fr 1fr', background: 'var(--bg-primary)' }}>
+                      <span className="u-text-xs u-semibold u-muted">{label}</span>
+                      <div className="u-flex u-column u-items-start">
+                        <span className="u-text-xs u-muted u-uppercase">{model.predecessor}</span>
+                        <span className="mono u-text-md u-secondary" >{predVal}</span>
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--accent-emerald)', textTransform: 'uppercase', fontWeight: 700 }}>{model.name}</span>
-                        <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>{currentVal}</span>
+                      <div className="u-flex u-column u-items-end" style={{ borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
+                        <span className="u-text-xs u-emerald u-uppercase u-bold">{model.name}</span>
+                        <span className="mono u-text-md u-emerald u-bold" >{currentVal}</span>
                       </div>
                     </div>
                   );
@@ -331,38 +331,38 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
 
             {/* vs Successor Side-by-Side (if exists) */}
             {successor && (
-              <div className="detail-card" style={{ padding: '1.25rem', marginTop: '1rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+              <div className="detail-card u-mt-4"  style={{ padding: '1.25rem' }}>
+                <div className="u-flex u-items-center u-between u-mb-4">
                   <h3 className="detail-card-title" style={{ margin: 0 }}>Overtaken By Successor</h3>
-                  <span className="badge badge-frontier" style={{ fontSize: '0.75rem', background: 'var(--accent-indigo)', color: '#fff' }}>vs {successor.name}</span>
+                  <span className="badge badge-frontier u-text-xs"  style={{ background: 'var(--accent-indigo)', color: '#fff' }}>vs {successor.name}</span>
                 </div>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+                <p className="u-text-s u-secondary u-mb-4">
                   This is a prior model. It has since been replaced by <strong>{successor.name}</strong>. Here is how they compare on benchmarks:
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div className="u-flex u-column u-gap-2">
                   {benchmarkItems.map((bench, idx) => {
                     const successorBench = successor.benchmarks[bench.label === 'SWE-bench Verified' ? 'sweBench' : bench.label === 'MATH-500' ? 'math500' : bench.label === 'GPQA Diamond' ? 'gpqaDiamond' : bench.label === 'MMLU-Pro' ? 'mmluPro' : 'humanEval' as keyof typeof successor.benchmarks];
                     if (bench.value == null || successorBench == null) return null;
                     
                     return (
-                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', alignItems: 'center', padding: '0.5rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>{bench.label}</span>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{model.name}</span>
-                          <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{bench.value}%</span>
+                      <div key={idx} className="u-grid u-gap-2 u-items-center u-p-2 u-radius-md" style={{ gridTemplateColumns: '1fr 1fr 1fr', background: 'var(--bg-primary)' }}>
+                        <span className="u-text-xs u-semibold u-muted">{bench.label}</span>
+                        <div className="u-flex u-column u-items-start">
+                          <span className="u-text-xs u-muted u-uppercase">{model.name}</span>
+                          <span className="mono u-text-md u-secondary" >{bench.value}%</span>
                         </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--accent-indigo)', textTransform: 'uppercase', fontWeight: 700 }}>{successor.name}</span>
-                          <span className="mono" style={{ fontSize: '0.9rem', color: 'var(--accent-indigo)', fontWeight: 700 }}>{Number(successorBench)}%</span>
+                        <div className="u-flex u-column u-items-end" style={{ borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
+                          <span className="u-text-xs u-indigo u-uppercase u-bold">{successor.name}</span>
+                          <span className="mono u-text-md u-indigo u-bold" >{Number(successorBench)}%</span>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-                <div style={{ marginTop: '1rem' }}>
+                <div className="u-mt-4">
                   <button 
-                    className="pill-btn" 
-                    style={{ width: '100%', borderColor: 'var(--accent-indigo)', color: 'var(--accent-indigo)' }}
+                    className="pill-btn u-full u-indigo" 
+                     style={{ borderColor: 'var(--accent-indigo)' }}
                     onClick={() => {
                        onToggleCompare(model.id);
                        if (model.id !== successor.id) {
@@ -385,13 +385,13 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* Frontier Stance */}
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Zap size={16} style={{ color: 'var(--accent-indigo)' }} />
+                <Zap size={16} className="u-indigo" />
                 Frontier Position
               </h3>
-              <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
+              <p className="u-text-l u-primary u-lh-16">
                 {model.competesWithFrontier.stance}
               </p>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+              <p className="u-text-s u-muted u-mt-2">
                 <strong>Key Differentiator:</strong> {model.competesWithFrontier.keyDifferentiator}
               </p>
             </div>
@@ -399,15 +399,15 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* vs Anthropic */}
             <div className="showdown-card" style={{ paddingBottom: '12px' }}>
               <div className="showdown-header" style={{ borderColor: '#D97706' }}>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>⚔️ vs Anthropic Claude Fable 5</span>
+                <span className="u-heavy" style={{ color: '#D97706' }}>⚔️ vs Anthropic Claude Fable 5</span>
               </div>
               <div className="showdown-body" style={{ paddingBottom: '8px' }}>
                 <p>{model.competesWithFrontier.vsAnthropic}</p>
               </div>
               <div style={{ padding: '0 20px 12px 20px' }}>
                 <button 
-                  className="pill-btn" 
-                  style={{ width: '100%', borderColor: '#D97706', color: '#D97706' }}
+                  className="pill-btn u-full" 
+                   style={{ borderColor: '#D97706', color: '#D97706' }}
                   onClick={() => {
                      // Add both to compare
                      onToggleCompare(model.id);
@@ -425,15 +425,15 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* vs OpenAI */}
             <div className="showdown-card" style={{ paddingBottom: '12px' }}>
               <div className="showdown-header" style={{ borderColor: '#10A37F' }}>
-                <span style={{ color: '#10A37F', fontWeight: 800 }}>⚔️ vs OpenAI GPT-5.6 Sol</span>
+                <span className="u-heavy" style={{ color: '#10A37F' }}>⚔️ vs OpenAI GPT-5.6 Sol</span>
               </div>
               <div className="showdown-body" style={{ paddingBottom: '8px' }}>
                 <p>{model.competesWithFrontier.vsOpenAI}</p>
               </div>
               <div style={{ padding: '0 20px 12px 20px' }}>
                 <button 
-                  className="pill-btn" 
-                  style={{ width: '100%', borderColor: '#10A37F', color: '#10A37F' }}
+                  className="pill-btn u-full" 
+                   style={{ borderColor: '#10A37F', color: '#10A37F' }}
                   onClick={() => {
                      // Add both to compare
                      onToggleCompare(model.id);
@@ -452,28 +452,28 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {allModels.filter((m) => m.id !== model.id && m.categories.includes('frontier')).length > 0 && (
               <div className="detail-card">
                 <h3 className="detail-card-title">Compare with Other Frontier Models</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div className="u-flex u-column u-gap-2">
                   {allModels
                     .filter((m) => m.id !== model.id && m.categories.includes('frontier'))
                     .slice(0, 4)
                     .map((m) => (
                       <button
                         key={m.id}
-                        className="model-tile"
-                        style={{ padding: '0.75rem' }}
+                        className="model-tile u-p-3"
+                        
                         onClick={() => {
                           onToggleCompare(model.id);
                           onToggleCompare(m.id);
                         }}
                       >
-                        <div className="model-tile-avatar" style={{ backgroundColor: m.creatorLogoColor, width: 32, height: 32, fontSize: '0.75rem' }}>
+                        <div className="model-tile-avatar u-text-xs"  style={{ backgroundColor: m.creatorLogoColor, width: 32, height: 32 }}>
                           {m.creator.charAt(0)}
                         </div>
                         <div className="model-tile-content" style={{ gap: '0.1rem' }}>
-                          <span className="model-tile-name" style={{ fontSize: '0.9rem' }}>{m.name}</span>
+                          <span className="model-tile-name u-text-md" >{m.name}</span>
                           <span className="model-tile-creator">{m.creator} · {m.benchmarks.sweBench}% SWE-bench</span>
                         </div>
-                        <GitCompare size={16} style={{ color: 'var(--accent-blue)' }} />
+                        <GitCompare size={16} className="u-accent" />
                       </button>
                     ))}
                 </div>
@@ -488,7 +488,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* Technical Specs Grid */}
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Code size={16} style={{ color: 'var(--accent-blue)' }} />
+                <Code size={16} className="u-accent" />
                 Technical Specifications
               </h3>
               <div className="specs-grid">
@@ -525,31 +525,31 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
 
             {/* Pricing Card */}
             <div className={`pricing-card ${model.pricing.isFreeTier ? 'free' : ''}`}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div className="u-flex u-items-center u-between">
                 <h3 className="detail-card-title">
                   <DollarSign size={16} />
                   Token Pricing
                 </h3>
                 {model.pricing.isFreeTier && (
-                  <span className="tag-badge new" style={{ fontSize: '0.75rem' }}>Free Tier Available</span>
+                  <span className="tag-badge new u-text-xs" >Free Tier Available</span>
                 )}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '0.75rem' }}>
-                <div style={{ textAlign: 'center', padding: '1rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Input / 1M tokens</span>
-                  <span className="mono" style={{ display: 'block', fontSize: '1.75rem', fontWeight: 800, marginTop: '0.25rem' }}>
+              <div className="u-grid u-grid-2 u-gap-4 u-mt-3">
+                <div className="u-center-text u-p-4 u-radius-md" style={{ background: 'var(--bg-primary)' }}>
+                  <span className="u-text-xs u-muted u-uppercase u-bold">Input / 1M tokens</span>
+                  <span className="mono u-block u-heavy u-mt-1"  style={{ fontSize: '1.75rem' }}>
                     ${formatTokenPrice(model.pricing.inputPer1M)}
                   </span>
                 </div>
-                <div style={{ textAlign: 'center', padding: '1rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)' }}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Output / 1M tokens</span>
-                  <span className="mono" style={{ display: 'block', fontSize: '1.75rem', fontWeight: 800, marginTop: '0.25rem' }}>
+                <div className="u-center-text u-p-4 u-radius-md" style={{ background: 'var(--bg-primary)' }}>
+                  <span className="u-text-xs u-muted u-uppercase u-bold">Output / 1M tokens</span>
+                  <span className="mono u-block u-heavy u-mt-1"  style={{ fontSize: '1.75rem' }}>
                     ${formatTokenPrice(model.pricing.outputPer1M)}
                   </span>
                 </div>
               </div>
               {model.pricing.freeTierDetails && (
-                <p style={{ fontSize: '0.8rem', color: 'var(--accent-emerald)', marginTop: '0.75rem', lineHeight: 1.5 }}>
+                <p className="u-text-sm u-emerald u-mt-3 u-lh-15">
                   💚 {model.pricing.freeTierDetails}
                 </p>
               )}
@@ -558,7 +558,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* External Links */}
             <div className="detail-card">
               <h3 className="detail-card-title">Links & Resources</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div className="u-flex u-wrap u-gap-2">
                 {model.links.announcement && (
                   <a href={model.links.announcement} target="_blank" rel="noreferrer" className="link-btn">
                     Announcement <ExternalLink size={12} />
@@ -602,17 +602,17 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
           <h3 className="detail-card-title" style={{ padding: '0 0.25rem' }}>
             More from {model.creator}
           </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div className="u-flex u-column u-gap-2">
             {relatedModels.map((m) => (
-              <button key={m.id} className="model-tile" style={{ padding: '0.75rem' }} onClick={() => onOpenModel(m.id)}>
-                <div className="model-tile-avatar" style={{ backgroundColor: m.creatorLogoColor, width: 32, height: 32, fontSize: '0.75rem' }}>
+              <button key={m.id} className="model-tile u-p-3"  onClick={() => onOpenModel(m.id)}>
+                <div className="model-tile-avatar u-text-xs"  style={{ backgroundColor: m.creatorLogoColor, width: 32, height: 32 }}>
                   {m.creator.charAt(0)}
                 </div>
                 <div className="model-tile-content" style={{ gap: '0.1rem' }}>
-                  <span className="model-tile-name" style={{ fontSize: '0.9rem' }}>{m.name}</span>
+                  <span className="model-tile-name u-text-md" >{m.name}</span>
                   <span className="model-tile-creator">{m.releaseDateFormatted}</span>
                 </div>
-                <ChevronRight size={16} style={{ color: 'var(--text-muted)' }} />
+                <ChevronRight size={16} className="u-muted" />
               </button>
             ))}
           </div>

@@ -195,9 +195,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       {/* Feed Header */}
       <div className="feed-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <Sparkles size={22} style={{ color: 'var(--accent-blue)' }} />
-            <h1 style={{ fontSize: '1.6rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
+          <div className="u-flex u-items-center" style={{ gap: '0.6rem' }}>
+            <Sparkles size={22} className="u-accent" />
+            <h1 className="u-text-4xl u-heavy u-ls-tighter">
               Frontier Radar
             </h1>
             <span className="telemetry-beacon">
@@ -205,7 +205,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
               <span>LIVE TELEMETRY</span>
             </span>
           </div>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+          <p className="u-muted" style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
             Tracking {allModels.length} foundation architectures · Sync verified {lastSyncTime || 'now'}
           </p>
         </div>
@@ -251,9 +251,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         <div className="telemetry-card">
           <div className="telemetry-card-label">
             <span>SOTA SWE-bench</span>
-            <Award size={14} style={{ color: 'var(--accent-emerald)' }} />
+            <Award size={14} className="u-emerald" />
           </div>
-          <div className="telemetry-card-value mono tabular-nums" style={{ color: 'var(--accent-emerald)' }}>
+          <div className="telemetry-card-value mono tabular-nums u-emerald" >
             {telemetryKpis.topSwe.score}%
           </div>
           <div className="telemetry-card-sub">
@@ -264,9 +264,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         <div className="telemetry-card">
           <div className="telemetry-card-label">
             <span>Peak Arena Elo</span>
-            <Zap size={14} style={{ color: 'var(--accent-amber)' }} />
+            <Zap size={14} className="u-amber" />
           </div>
-          <div className="telemetry-card-value mono tabular-nums" style={{ color: 'var(--accent-amber)' }}>
+          <div className="telemetry-card-value mono tabular-nums u-amber" >
             {telemetryKpis.topElo.score}
           </div>
           <div className="telemetry-card-sub">
@@ -277,9 +277,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         <div className="telemetry-card">
           <div className="telemetry-card-label">
             <span>Open Weights SOTA</span>
-            <Layers size={14} style={{ color: 'var(--accent-indigo)' }} />
+            <Layers size={14} className="u-indigo" />
           </div>
-          <div className="telemetry-card-value mono tabular-nums" style={{ color: 'var(--accent-indigo)' }}>
+          <div className="telemetry-card-value mono tabular-nums u-indigo" >
             {telemetryKpis.topOpenWeight.score}%
           </div>
           <div className="telemetry-card-sub">
@@ -290,9 +290,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         <div className="telemetry-card">
           <div className="telemetry-card-label">
             <span>Free Tier Endpoints</span>
-            <Sparkles size={14} style={{ color: 'var(--accent-blue)' }} />
+            <Sparkles size={14} className="u-accent" />
           </div>
-          <div className="telemetry-card-value mono tabular-nums" style={{ color: 'var(--accent-blue)' }}>
+          <div className="telemetry-card-value mono tabular-nums u-accent" >
             {telemetryKpis.freeTierCount} Active
           </div>
           <div className="telemetry-card-sub">
@@ -384,16 +384,16 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       </div>
 
       {/* Category Pills Row */}
-      <div className="feed-filter-row hide-scrollbar" style={{ marginBottom: '1.25rem' }}>
+      <div className="feed-filter-row hide-scrollbar u-mb-5" >
         {categories.map((cat) => (
           <button
             key={cat.id}
-            className={`pill-btn ${category === cat.id ? 'active' : ''}`}
+            className={`pill-btn ${category === cat.id ? 'active' : ''} u-nowrap`}
             onClick={() => {
               setCategory(cat.id);
               setDisplayLimit(24);
             }}
-            style={{ whiteSpace: 'nowrap' }}
+            
           >
             {cat.label}
           </button>
@@ -427,21 +427,21 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   </div>
 
                   <div className="model-card-badges">
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    <span className="u-text-xs u-muted">
                       {getDaysAgo(model.releaseDate)}
                     </span>
                     {syncState(model) !== 'none' && (
-                      <span className="tag-badge new" style={{ fontSize: '0.75rem', padding: '2px 7px' }}>
+                      <span className="tag-badge new u-text-xs"  style={{ padding: '2px 7px' }}>
                         {syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
                       </span>
                     )}
                     {model.pricing.isFreeTier && (
-                      <span className="tag-badge new" style={{ fontSize: '0.75rem', padding: '2px 7px' }}>
+                      <span className="tag-badge new u-text-xs"  style={{ padding: '2px 7px' }}>
                         Free
                       </span>
                     )}
                     {model.badge && !model.id.startsWith('synced-') && (
-                      <span className="tag-badge badge-pill" style={{ fontSize: '0.75rem', padding: '2px 7px' }}>
+                      <span className="tag-badge badge-pill u-text-xs"  style={{ padding: '2px 7px' }}>
                         {model.badge}
                       </span>
                     )}
@@ -463,12 +463,12 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
                   <p className="model-card-headline">{model.headline}</p>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  <div className="u-flex u-items-center u-gap-6px u-wrap" style={{ marginTop: '2px' }}>
+                    <span className="u-text-xs u-muted">
                       {model.specs.architecture}
                     </span>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>•</span>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    <span className="u-text-xs u-muted">•</span>
+                    <span className="u-text-xs u-muted">
                       {model.specs.license}
                     </span>
                   </div>
@@ -510,11 +510,8 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   <div className="telemetry-cell">
                     <span className="telemetry-cell-label">1M In/Out</span>
                     <span
-                      className="telemetry-cell-value mono tabular-nums"
-                      style={{
-                        color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'inherit',
-                        fontSize: '0.8rem',
-                      }}
+                      className="telemetry-cell-value mono tabular-nums u-text-sm"
+                       style={{ color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'inherit' }}
                       title={
                         model.pricing.isFreeTier
                           ? '100% Free Endpoint'
@@ -589,7 +586,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
           <table className="telemetry-table">
             <thead>
               <tr>
-                <th style={{ width: '40px', textAlign: 'center' }}>Showdown</th>
+                <th className="u-center-text" style={{ width: '40px' }}>Showdown</th>
                 <th>Model</th>
                 <th>Creator</th>
                 <th>SWE-bench</th>
@@ -609,11 +606,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                   <tr
                     key={model.id}
                     onClick={() => onOpenModel(model.id)}
-                    style={{ cursor: 'pointer' }}
+                    className="u-cursor-pointer"
                   >
                     {/* Compare Checkbox */}
                     <td
-                      style={{ textAlign: 'center' }}
+                      className="u-center-text"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (onToggleCompare) onToggleCompare(model.id);
@@ -629,11 +626,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
                     {/* Model Name */}
                     <td>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                      <div className="u-flex u-column" style={{ gap: '2px' }}>
+                        <span className="u-bold u-primary">
                           {model.name}
                         </span>
-                        <span style={{ fontSize: '0.75rem', color: syncState(model) === 'none' ? 'var(--text-muted)' : 'var(--accent-blue)' }}>
+                        <span className="u-text-xs" style={{ color: syncState(model) === 'none' ? 'var(--text-muted)' : 'var(--accent-blue)' }}>
                           {syncState(model) === 'none' ? model.badge : syncState(model) === 'live' ? '⚡ Live Synced' : '◷ Cached'}
                         </span>
                       </div>
@@ -641,23 +638,20 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
                     {/* Creator */}
                     <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div className="u-flex u-items-center u-gap-6px">
                         <span
                           className="provider-dot"
                           style={{ backgroundColor: model.creatorLogoColor }}
                         />
-                        <span style={{ color: 'var(--text-secondary)' }}>{model.creator}</span>
+                        <span className="u-secondary">{model.creator}</span>
                       </div>
                     </td>
 
                     {/* SWE-bench */}
                     <td>
                       <span
-                        className="mono tabular-nums"
-                        style={{
-                          fontWeight: 700,
-                          color: model.benchmarks.sweBench ? 'var(--accent-emerald)' : 'var(--text-muted)',
-                        }}
+                        className="mono tabular-nums u-bold"
+                         style={{ color: model.benchmarks.sweBench ? 'var(--accent-emerald)' : 'var(--text-muted)' }}
                       >
                         {model.benchmarks.sweBench ? `${model.benchmarks.sweBench}%` : '—'}
                       </span>
@@ -666,11 +660,8 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     {/* Arena Elo */}
                     <td>
                       <span
-                        className="mono tabular-nums"
-                        style={{
-                          fontWeight: 700,
-                          color: model.benchmarks.chatbotArenaElo ? 'var(--accent-amber)' : 'var(--text-muted)',
-                        }}
+                        className="mono tabular-nums u-bold"
+                         style={{ color: model.benchmarks.chatbotArenaElo ? 'var(--accent-amber)' : 'var(--text-muted)' }}
                       >
                         {model.benchmarks.chatbotArenaElo || '—'}
                       </span>
@@ -678,7 +669,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
                     {/* Context */}
                     <td>
-                      <span className="mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                      <span className="mono tabular-nums u-secondary" >
                         {formatContextWindow(model.specs.contextWindowTokens)}
                       </span>
                     </td>
@@ -705,14 +696,14 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
                     {/* Speed */}
                     <td>
-                      <span className="mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                      <span className="mono tabular-nums u-muted" >
                         {model.benchmarks.tokensPerSecond ? `${model.benchmarks.tokensPerSecond} t/s` : '—'}
                       </span>
                     </td>
 
                     {/* Actions */}
                     <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <div className="u-inline-flex u-items-center u-gap-6px">
                         <button
                           className={`card-star-btn ${isBookmarked ? 'bookmarked' : ''}`}
                           onClick={() => onToggleBookmark(model.id)}
@@ -744,17 +735,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
       {/* Load More Button */}
       {displayLimit < filteredModels.length && (
-        <div style={{ textAlign: 'center', marginTop: '1rem', paddingBottom: '2rem' }}>
+        <div className="u-center-text u-mt-4" style={{ paddingBottom: '2rem' }}>
           <button
-            className="pill-btn"
+            className="pill-btn u-text-s u-semibold"
             onClick={() => setDisplayLimit((prev) => prev + 24)}
-            style={{
-              padding: '0.65rem 2rem',
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-strong)',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-            }}
+             style={{ padding: '0.65rem 2rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-strong)' }}
           >
             Load Next Batch ({filteredModels.length - displayLimit} more models)
           </button>
@@ -763,49 +748,39 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
       {/* Empty State */}
       {filteredModels.length === 0 && (
-        <div className="empty-state" style={{ padding: '3.5rem 1.5rem', textAlign: 'center' }}>
+        <div className="empty-state u-center-text"  style={{ padding: '3.5rem 1.5rem' }}>
           {category === 'saved' ? (
             <>
               <Star
                 size={36}
-                style={{
-                  color: 'var(--accent-amber)',
-                  margin: '0 auto 0.75rem',
-                  fill: 'var(--accent-amber)',
-                }}
+                className="u-amber" style={{ margin: '0 auto 0.75rem', fill: 'var(--accent-amber)' }}
               />
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '0.35rem' }}>
+              <h3 className="u-text-xl u-heavy" style={{ marginBottom: '0.35rem' }}>
                 No bookmarked architectures yet
               </h3>
               <p
-                style={{
-                  fontSize: '0.85rem',
-                  color: 'var(--text-muted)',
-                  maxWidth: '360px',
-                  margin: '0 auto',
-                  lineHeight: 1.5,
-                }}
+                className="u-text-s u-muted u-mx-auto u-lh-15" style={{ maxWidth: '360px' }}
               >
                 Click the star on any model card in the radar to save it for quick lookup and benchmark tracking.
               </p>
             </>
           ) : (
             <>
-              <Search size={36} style={{ color: 'var(--text-muted)', margin: '0 auto 0.75rem' }} />
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '0.35rem' }}>
+              <Search size={36} className="u-muted" style={{ margin: '0 auto 0.75rem' }} />
+              <h3 className="u-text-xl u-heavy" style={{ marginBottom: '0.35rem' }}>
                 No matching models found
               </h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              <p className="u-text-s u-muted">
                 Try adjusting your search query, clearing creator filters, or switching category tags.
               </p>
               <button
-                className="btn-secondary"
+                className="btn-secondary u-mt-4"
                 onClick={() => {
                   setSearchTerm('');
                   setCategory('all');
                   setSelectedCreator('all');
                 }}
-                style={{ marginTop: '1rem' }}
+                
               >
                 Reset Filters
               </button>
@@ -818,7 +793,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       {stagedForCompare.length > 0 && onNavigateToCompare && (
         <div className="floating-compare-tray">
           <div className="compare-tray-chips hide-scrollbar">
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginRight: '4px' }}>
+            <span className="u-text-xs u-muted u-uppercase u-bold" style={{ marginRight: '4px' }}>
               Staged ({stagedForCompare.length}/3):
             </span>
             {stagedForCompare.map((m) => (
@@ -840,13 +815,9 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
           <div className="compare-tray-actions">
             <button
-              className="btn-primary"
+              className="btn-primary u-gap-6px"
               onClick={onNavigateToCompare}
-              style={{
-                fontSize: '0.78rem',
-                padding: '6px 14px',
-                gap: '6px',
-              }}
+               style={{ fontSize: '0.78rem', padding: '6px 14px' }}
             >
               <span>Showdown</span>
               <ArrowRight size={13} />

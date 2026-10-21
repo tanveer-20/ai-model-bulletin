@@ -61,9 +61,9 @@ export const ExportImportModal: React.FC<ExportImportModalProps> = ({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content animate-slide-up" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <FileJson size={18} style={{ color: 'var(--accent-blue)' }} />
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Personal Data Backup & Restore</h3>
+          <div className="u-flex u-items-center u-gap-2">
+            <FileJson size={18} className="u-accent" />
+            <h3 className="u-text-xl u-bold">Personal Data Backup & Restore</h3>
           </div>
           <button className="action-icon-btn" onClick={onClose}>
             <X size={18} />
@@ -71,27 +71,27 @@ export const ExportImportModal: React.FC<ExportImportModalProps> = ({
         </div>
 
         <div className="modal-body">
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          <p className="u-text-s u-secondary">
             All your saved models, custom evaluation notes, ratings, and custom-added models are stored privately in your browser’s LocalStorage. You can export or import your data anytime.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', background: 'var(--bg-secondary)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-amber)' }}>{userData.bookmarks.length}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Bookmarked</div>
+          <div className="u-grid u-gap-3 u-p-4 u-radius-md u-border" style={{ gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--bg-secondary)' }}>
+            <div className="u-center-text">
+              <div className="u-text-2xl u-heavy u-amber">{userData.bookmarks.length}</div>
+              <div className="u-text-xs u-muted">Bookmarked</div>
             </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-blue)' }}>{Object.keys(userData.notes).length}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Personal Notes</div>
+            <div className="u-center-text">
+              <div className="u-text-2xl u-heavy u-accent">{Object.keys(userData.notes).length}</div>
+              <div className="u-text-xs u-muted">Personal Notes</div>
             </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-emerald)' }}>{userData.customModels.length}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Custom Drops</div>
+            <div className="u-center-text">
+              <div className="u-text-2xl u-heavy u-emerald">{userData.customModels.length}</div>
+              <div className="u-text-xs u-muted">Custom Drops</div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <button className="btn-primary" onClick={handleExport} style={{ justifyContent: 'center', padding: '0.65rem 1rem' }}>
+          <div className="u-flex u-column u-gap-3">
+            <button className="btn-primary u-center" onClick={handleExport}  style={{ padding: '0.65rem 1rem' }}>
               <Download size={16} />
               <span>Export & Download Backup (.JSON)</span>
             </button>
@@ -105,9 +105,9 @@ export const ExportImportModal: React.FC<ExportImportModalProps> = ({
             />
 
             <button
-              className="btn-secondary"
+              className="btn-secondary u-center"
               onClick={() => fileInputRef.current?.click()}
-              style={{ justifyContent: 'center', padding: '0.65rem 1rem' }}
+               style={{ padding: '0.65rem 1rem' }}
             >
               <Upload size={16} />
               <span>Import & Restore Backup</span>
@@ -115,7 +115,7 @@ export const ExportImportModal: React.FC<ExportImportModalProps> = ({
           </div>
 
           {importStatus && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: importStatus.includes('success') ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
+            <div className="u-flex u-items-center u-gap-2 u-text-s" style={{ color: importStatus.includes('success') ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
               <CheckCircle2 size={16} />
               <span>{importStatus}</span>
             </div>

@@ -43,17 +43,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '2rem',
-      background: 'var(--bg-primary)',
-      position: 'relative',
-      overflow: 'hidden'
-    }}>
+    <div className="u-flex u-column u-items-center u-center u-relative u-overflow-hidden" style={{ minHeight: '100vh', padding: '2rem', background: 'var(--bg-primary)' }}>
       {/* Background gradient orbs */}
       <div style={{
         position: 'absolute',
@@ -77,84 +67,32 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
       }} />
 
       {/* Logo & Brand */}
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        marginBottom: '2.5rem',
-        animation: 'slideInUp 0.5s ease-out'
-      }}>
-        <div style={{
-          width: '56px',
-          height: '56px',
-          borderRadius: 'var(--radius-lg)',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-strong)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: '1.25rem',
-          boxShadow: 'var(--shadow-md)',
-          color: 'var(--accent-blue)'
-        }}>
+      <div className="u-flex u-column u-items-center" style={{ marginBottom: '2.5rem', animation: 'slideInUp 0.5s ease-out' }}>
+        <div className="u-radius-lg u-flex u-items-center u-center u-mb-5 u-accent" style={{ width: '56px', height: '56px', background: 'var(--bg-secondary)', border: '1px solid var(--border-strong)', boxShadow: 'var(--shadow-md)' }}>
           <Sparkles size={28} />
         </div>
-        <h1 style={{
-          fontSize: '1.875rem',
-          fontWeight: 700,
-          letterSpacing: '-0.03em',
-          color: 'var(--text-primary)',
-          marginBottom: '0.5rem'
-        }}>
+        <h1 className="u-bold u-ls-tighter u-primary u-mb-2" style={{ fontSize: '1.875rem' }}>
           FrontierRadar
         </h1>
-        <p style={{
-          fontSize: '0.9rem',
-          color: 'var(--text-muted)',
-          textAlign: 'center',
-          maxWidth: '320px',
-          lineHeight: 1.5
-        }}>
+        <p className="u-text-md u-muted u-center-text u-lh-15" style={{ maxWidth: '320px' }}>
           Track frontier models, read deep-dives, and stay ahead of the AI curve.
         </p>
       </div>
 
       {/* Action Cards */}
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.75rem',
-        width: '100%',
-        maxWidth: '380px',
-        animation: 'slideInUp 0.6s ease-out'
-      }}>
+      <div className="u-flex u-column u-gap-3 u-full" style={{ maxWidth: '380px', animation: 'slideInUp 0.6s ease-out' }}>
         {/* Skip / Guest Button */}
         <button
           onClick={onSkip}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-            padding: '0.875rem 1.25rem',
-            background: 'var(--text-primary)',
-            border: '1px solid transparent',
-            borderRadius: 'var(--radius-lg)',
-            color: 'var(--bg-primary)',
-            fontSize: '0.95rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'all var(--transition-fast)',
-            boxShadow: 'var(--shadow-sm)'
-          }}
+          className="u-flex u-items-center u-between u-full u-radius-lg u-text-l u-semibold u-cursor-pointer u-shadow-sm" style={{ padding: '0.875rem 1.25rem', background: 'var(--text-primary)', border: '1px solid transparent', color: 'var(--bg-primary)', transition: 'all var(--transition-fast)' }}
           onMouseOver={e => (e.currentTarget.style.opacity = '0.92')}
           onMouseOut={e => (e.currentTarget.style.opacity = '1')}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div className="u-flex u-items-center u-gap-3">
             <ArrowRight size={20} />
-            <div style={{ textAlign: 'left' }}>
+            <div className="u-left-text">
               <div>Explore as Guest</div>
-              <div style={{ fontSize: '0.75rem', fontWeight: 400, opacity: 0.85, marginTop: '0.15rem' }}>
+              <div className="u-text-xs" style={{ fontWeight: 400, opacity: 0.85, marginTop: '0.15rem' }}>
                 Full access to models, feed & comparisons
               </div>
             </div>
@@ -166,22 +104,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
         {!showLogin ? (
           <button
             onClick={() => setShowLogin(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              width: '100%',
-              padding: '0.85rem 1.25rem',
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '14px',
-              color: 'var(--text-secondary)',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.2s ease'
-            }}
+            className="u-flex u-items-center u-center u-gap-2 u-full u-border u-secondary u-text-s u-semibold u-cursor-pointer" style={{ padding: '0.85rem 1.25rem', background: 'var(--bg-secondary)', borderRadius: '14px', transition: 'all 0.2s ease' }}
             onMouseOver={e => {
               e.currentTarget.style.borderColor = 'var(--accent-amber)';
               e.currentTarget.style.color = 'var(--accent-amber)';
@@ -198,27 +121,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
           /* Admin Login Form */
           <form
             onSubmit={handleLogin}
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.75rem',
-              padding: '1.25rem',
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '14px',
-              animation: 'slideInUp 0.3s ease-out'
-            }}
+            className="u-flex u-column u-gap-3 u-border" style={{ padding: '1.25rem', background: 'var(--bg-secondary)', borderRadius: '14px', animation: 'slideInUp 0.3s ease-out' }}
           >
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.25rem'
-            }}>
-              <Shield size={16} style={{ color: 'var(--accent-amber)' }} />
-              <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Administrator Sign In</span>
+            <div className="u-flex u-items-center u-gap-2 u-mb-1">
+              <Shield size={16} className="u-amber" />
+              <span className="u-bold u-text-md">Administrator Sign In</span>
             </div>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
+            <p className="u-text-xs u-muted" style={{ marginBottom: '0.6rem' }}>
               Publishing rights come from your account, not from signing in.
             </p>
 
@@ -228,16 +137,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
-              style={{
-                padding: '0.75rem 1rem',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '10px',
-                color: 'var(--text-primary)',
-                fontSize: '0.85rem',
-                outline: 'none',
-                transition: 'border-color 0.2s'
-              }}
+              className="u-border u-primary u-text-s" style={{ padding: '0.75rem 1rem', background: 'var(--bg-primary)', borderRadius: '10px', outline: 'none', transition: 'border-color 0.2s' }}
               onFocus={e => (e.target.style.borderColor = 'var(--accent-blue)')}
               onBlur={e => (e.target.style.borderColor = 'var(--border-subtle)')}
             />
@@ -248,51 +148,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
-              style={{
-                padding: '0.75rem 1rem',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '10px',
-                color: 'var(--text-primary)',
-                fontSize: '0.85rem',
-                outline: 'none',
-                transition: 'border-color 0.2s'
-              }}
+              className="u-border u-primary u-text-s" style={{ padding: '0.75rem 1rem', background: 'var(--bg-primary)', borderRadius: '10px', outline: 'none', transition: 'border-color 0.2s' }}
               onFocus={e => (e.target.style.borderColor = 'var(--accent-blue)')}
               onBlur={e => (e.target.style.borderColor = 'var(--border-subtle)')}
             />
 
             {error && (
-              <p style={{
-                fontSize: '0.75rem',
-                color: 'var(--accent-rose)',
-                margin: 0,
-                padding: '0.25rem 0'
-              }}>
+              <p className="u-text-xs u-rose" style={{ margin: 0, padding: '0.25rem 0' }}>
                 {error}
               </p>
             )}
 
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div className="u-flex u-gap-2">
               <button
                 type="submit"
                 disabled={isLoading}
-                style={{
-                  flex: 1,
-                  padding: '0.7rem',
-                  background: 'var(--accent-amber)',
-                  border: 'none',
-                  borderRadius: '10px',
-                  color: '#000',
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  cursor: isLoading ? 'wait' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.5rem',
-                  opacity: isLoading ? 0.7 : 1
-                }}
+                className="u-flex-1 u-border-none u-text-s u-bold u-flex u-items-center u-center u-gap-2" style={{ padding: '0.7rem', background: 'var(--accent-amber)', borderRadius: '10px', color: '#000', cursor: isLoading ? 'wait' : 'pointer', opacity: isLoading ? 0.7 : 1 }}
               >
                 {isLoading ? <Loader size={16} className="spin-animation" /> : <LogIn size={16} />}
                 {isLoading ? 'Signing in...' : 'Sign In'}
@@ -300,16 +171,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
               <button
                 type="button"
                 onClick={() => { setShowLogin(false); setError(''); }}
-                style={{
-                  padding: '0.7rem 1rem',
-                  background: 'transparent',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '10px',
-                  color: 'var(--text-muted)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
+                className="u-border u-muted u-text-s u-semibold u-cursor-pointer" style={{ padding: '0.7rem 1rem', background: 'transparent', borderRadius: '10px' }}
               >
                 Cancel
               </button>
@@ -319,13 +181,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSkip, onSignedIn }) => {
       </div>
 
       {/* Footer */}
-      <p style={{
-        position: 'absolute',
-        bottom: '1.5rem',
-        fontSize: '0.75rem',
-        color: 'var(--text-muted)',
-        opacity: 0.5
-      }}>
+      <p className="u-text-xs u-muted" style={{ position: 'absolute', bottom: '1.5rem', opacity: 0.5 }}>
         Built for AI engineers who ship.
       </p>
     </div>

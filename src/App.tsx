@@ -20,6 +20,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { LoginPage } from './components/LoginPage';
 import { Sparkles } from 'lucide-react';
 import './App.css';
+import './styles/utilities.css';
 
 export function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {

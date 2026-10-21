@@ -108,19 +108,19 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content animate-slide-up" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640 }}>
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Sparkles size={18} style={{ color: 'var(--accent-blue)' }} />
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Add New AI Model Drop</h3>
+          <div className="u-flex u-items-center u-gap-2">
+            <Sparkles size={18} className="u-accent" />
+            <h3 className="u-text-xl u-bold">Add New AI Model Drop</h3>
           </div>
           <button className="action-icon-btn" onClick={onClose}>
             <X size={18} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem', padding: '1.5rem', overflowY: 'auto', maxHeight: '75vh' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+        <form onSubmit={handleSubmit} className="u-flex u-column u-overflow-y" style={{ gap: '1.2rem', padding: '1.5rem', maxHeight: '75vh' }}>
+          <div className="u-grid u-grid-2 u-gap-4">
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
                 Model Name *
               </label>
               <input
@@ -134,7 +134,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
                 Creator / Lab
               </label>
               <select
@@ -157,9 +157,9 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="u-grid u-grid-2 u-gap-4">
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
                 Predecessor Model
               </label>
               <input
@@ -172,7 +172,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
                 Badge / Tagline
               </label>
               <input
@@ -186,7 +186,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
           </div>
 
           <div>
-            <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+            <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
               Headline Summary
             </label>
             <input
@@ -199,7 +199,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
           </div>
 
           <div>
-            <label style={{ fontSize: '0.78rem', color: 'var(--accent-blue)', display: 'block', marginBottom: '0.3rem', fontWeight: 600 }}>
+            <label className="u-accent u-block u-semibold" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
               How It Beats Its Predecessor
             </label>
             <textarea
@@ -212,7 +212,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
           </div>
 
           <div>
-            <label style={{ fontSize: '0.78rem', color: 'var(--accent-indigo)', display: 'block', marginBottom: '0.3rem', fontWeight: 600 }}>
+            <label className="u-indigo u-block u-semibold" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
               Frontier Stance vs OpenAI & Anthropic
             </label>
             <textarea
@@ -224,9 +224,9 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
+          <div className="u-grid u-gap-3" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
                 SWE-bench (%)
               </label>
               <input
@@ -240,7 +240,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
                 MATH-500 (%)
               </label>
               <input
@@ -254,7 +254,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
                 Chatbot Arena Elo
               </label>
               <input
@@ -267,9 +267,9 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="u-grid u-grid-2 u-gap-4">
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
                 Input Price ($ / 1M tokens)
               </label>
               <input
@@ -282,7 +282,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
                 Output Price ($ / 1M tokens)
               </label>
               <input
@@ -295,9 +295,9 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="u-grid u-grid-2 u-gap-4">
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
                 Version
               </label>
               <input
@@ -310,7 +310,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
                 Context Window
               </label>
               <input
@@ -323,7 +323,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div className="u-flex u-items-center u-gap-2">
             <input
               type="checkbox"
               id="freeTierCheck"
@@ -331,14 +331,14 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
               onChange={(e) => setIsFreeTier(e.target.checked)}
               style={{ accentColor: 'var(--accent-emerald)', width: 16, height: 16 }}
             />
-            <label htmlFor="freeTierCheck" style={{ fontSize: '0.825rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
+            <label htmlFor="freeTierCheck" className="u-primary u-cursor-pointer" style={{ fontSize: '0.825rem' }}>
               Has 100% Free / Local Execution Tier (e.g. Google AI Studio, Ollama, OpenRouter free)
             </label>
           </div>
 
           {isFreeTier && (
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--accent-emerald)', display: 'block', marginBottom: '0.3rem' }}>
+              <label className="u-text-xs u-emerald u-block" style={{ marginBottom: '0.3rem' }}>
                 Free Tier Details & Access Method
               </label>
               <input
@@ -352,7 +352,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
           )}
 
           <div>
-            <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>
+            <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
               Free Playground or Announcement Link
             </label>
             <input
