@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
 import { formatTokenPrice, formatPricingPair } from '../utils/formatters';
+import { CompareMatrix } from './CompareMatrix';
+import './CompareMatrix.css';
 
 interface ComparePageProps {
   allModels: ModelEntry[];
@@ -231,10 +233,24 @@ export const ComparePage: React.FC<ComparePageProps> = ({
 
       {/* Comparison Grid */}
       {selectedModels.length > 0 ? (
-        <div
-          className="compare-columns"
-          style={{ '--compare-columns': selectedModels.length } as React.CSSProperties}
-        >
+        <>
+          {/* A wide screen gets the comparison as a table: the attributes run
+              down the side and the models across the top, so the values line
+              up. A narrow screen keeps the stacked cards, because a
+              three-column table does not fit on a phone. */}
+          <div className="compare-wide">
+            <CompareMatrix
+              models={selectedModels}
+              onRemove={(id) => onToggleCompare(id)}
+              onOpenModel={onOpenModel}
+            />
+          </div>
+
+          <div className="compare-narrow">
+          <div
+            className="compare-columns"
+            style={{ '--compare-columns': selectedModels.length } as React.CSSProperties}
+          >
           {selectedModels.map((model) => (
             <div
               key={model.id}
@@ -410,7 +426,9 @@ export const ComparePage: React.FC<ComparePageProps> = ({
               </button>
             </div>
           ))}
-        </div>
+          </div>
+          </div>
+        </>
       ) : (
         <div className="empty-state u-center-text"  style={{ padding: '4rem 1.5rem' }}>
           <Sparkles size={40} className="u-indigo" style={{ margin: '0 auto 1rem' }} />
