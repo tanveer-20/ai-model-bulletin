@@ -29,14 +29,19 @@ const EXPECTED_CONSOLE_NOISE = [
  * Third-party origins are blocked so that the rendered catalog is deterministic:
  * without this, the OpenRouter / Hugging Face responses change between runs and
  * visual snapshots become flaky.
+ *
+ * The patterns end in `/**` on purpose. A bare origin such as
+ * `https://openrouter.ai` matches only that exact URL, so the API call at
+ * `https://openrouter.ai/api/v1/models` would still go out to the internet and
+ * the count on the tab would change from one run to the next.
  */
 const BLOCKED_ORIGINS = [
-  'https://openrouter.ai',
-  'https://hn.algolia.com',
-  'https://huggingface.co',
-  'https://*.supabase.co',
-  'https://fonts.googleapis.com',
-  'https://fonts.gstatic.com',
+  'https://openrouter.ai/**',
+  'https://hn.algolia.com/**',
+  'https://huggingface.co/**',
+  'https://*.supabase.co/**',
+  'https://fonts.googleapis.com/**',
+  'https://fonts.gstatic.com/**',
 ];
 
 /**
@@ -100,6 +105,23 @@ export async function blockExternalOrigins(page: Page) {
   for (const pattern of BLOCKED_ORIGINS) {
     await page.route(pattern, (route) => route.abort());
   }
+}
+
+/**
+ * Pin the clock.
+ *
+ * The interface shows the time of the last sync and the time a live source
+ * was read. Those are wall clocks: they change from one run to the next, and a
+ * snapshot taken a minute apart is a different picture. Masking them does not
+ * help, because a masked box is painted over the element's own bounding box,
+ * and text that follows a shorter time ends up a few pixels to the left.
+ *
+ * Fixing the clock makes every reading the same string, so the picture is the
+ * same picture. The browser's time zone is already fixed to UTC in the
+ * Playwright configuration, so the rendering does not depend on the machine.
+ */
+export async function freezeClock(page: Page) {
+  await page.clock.setFixedTime(new Date('2026-10-21T09:30:00Z'));
 }
 
 export function isExpectedNoise(message: string) {

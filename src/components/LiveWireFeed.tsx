@@ -7,23 +7,49 @@ import {
   MessageSquare,
   ArrowUpRight,
   Globe,
-  AlertTriangle
+  AlertTriangle,
+  ChevronDown
 } from 'lucide-react';
 import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
-import { fetchLiveAINews, fetchLiveOpenRouterModels, fetchHuggingFaceTrending, type Freshness } from '../services/liveFeeds';
+import { fetchLiveAINews, fetchLiveOpenRouterModels, fetchHuggingFaceTrending } from '../services/liveFeeds';
+import {
+  describeSource,
+  describeWindow,
+  nextLimit,
+  visibleSlice,
+  WIRE_PAGE_SIZE,
+  type WireSource,
+  type WireSourceState,
+  type WireSourceStatus
+} from '../domain/feed/liveWire';
+import './LiveWireFeed.css';
+
+/** The tab says where its entries came from: live, or a stand-in. */
+const WireStatusBadge: React.FC<{ status: WireSourceStatus }> = ({ status }) => (
+  <span className={`wire-status ${status.illustrative ? 'sample' : 'live'}`}>
+    {status.label}
+  </span>
+);
 
 export const LiveWireFeed: React.FC = () => {
   const [news, setNews] = useState<LiveNewsStory[]>([]);
   const [openRouterModels, setOpenRouterModels] = useState<OpenRouterLiveModel[]>([]);
   const [hfTrending, setHfTrending] = useState<{ id: string; downloads: number; likes: number }[]>([]);
-  const [freshness, setFreshness] = useState<Record<'news' | 'openrouter' | 'huggingface', Freshness>>({
-    news: 'live',
-    openrouter: 'live',
-    huggingface: 'live',
+
+  /**
+   * What each source gave us, and when. A count on its own says nothing
+   * about how old the numbers are, so the state of each source is kept.
+   */
+  const [sourceState, setSourceState] = useState<Record<WireSource, WireSourceState>>({
+    news: { freshness: 'live', fetchedAt: null, count: 0 },
+    openrouter: { freshness: 'live', fetchedAt: null, count: 0 },
+    huggingface: { freshness: 'live', fetchedAt: null, count: 0 },
   });
+
   const [loading, setLoading] = useState<boolean>(true);
-  const [activeFeedTab, setActiveFeedTab] = useState<'news' | 'openrouter' | 'huggingface'>('news');
+  const [activeFeedTab, setActiveFeedTab] = useState<WireSource>('news');
   const [filterTag, setFilterTag] = useState<string>('all');
+  const [openRouterLimit, setOpenRouterLimit] = useState<number>(WIRE_PAGE_SIZE);
 
   const loadData = async () => {
     setLoading(true);
@@ -36,15 +62,38 @@ export const LiveWireFeed: React.FC = () => {
 
       if (newsResult.status === 'fulfilled') {
         setNews(newsResult.value.data);
-        setFreshness((prev) => ({ ...prev, news: newsResult.value.freshness }));
+        setSourceState((prev) => ({
+          ...prev,
+          news: {
+            freshness: newsResult.value.freshness,
+            fetchedAt: new Date(newsResult.value.fetchedAt).getTime(),
+            count: newsResult.value.data.length,
+          },
+        }));
       }
       if (openRouterResult.status === 'fulfilled') {
         setOpenRouterModels(openRouterResult.value.data);
-        setFreshness((prev) => ({ ...prev, openrouter: openRouterResult.value.freshness }));
+        setSourceState((prev) => ({
+          ...prev,
+          openrouter: {
+            freshness: openRouterResult.value.freshness,
+            fetchedAt: new Date(openRouterResult.value.fetchedAt).getTime(),
+            count: openRouterResult.value.data.length,
+          },
+        }));
+        // A fresh reading may hold fewer entries than the last one.
+        setOpenRouterLimit(WIRE_PAGE_SIZE);
       }
       if (hfResult.status === 'fulfilled') {
         setHfTrending(hfResult.value.data);
-        setFreshness((prev) => ({ ...prev, huggingface: hfResult.value.freshness }));
+        setSourceState((prev) => ({
+          ...prev,
+          huggingface: {
+            freshness: hfResult.value.freshness,
+            fetchedAt: new Date(hfResult.value.fetchedAt).getTime(),
+            count: hfResult.value.data.length,
+          },
+        }));
       }
     } finally {
       setLoading(false);
@@ -60,40 +109,45 @@ export const LiveWireFeed: React.FC = () => {
     return item.tag.toLowerCase() === filterTag.toLowerCase();
   });
 
-  const activeFreshness =
-    activeFeedTab === 'news'
-      ? freshness.news
-      : activeFeedTab === 'openrouter'
-        ? freshness.openrouter
-        : freshness.huggingface;
+  const statuses: Record<WireSource, WireSourceStatus> = {
+    news: describeSource('news', sourceState.news),
+    openrouter: describeSource('openrouter', sourceState.openrouter),
+    huggingface: describeSource('huggingface', sourceState.huggingface),
+  };
+
+  const activeStatus = statuses[activeFeedTab];
+  const shownOpenRouter = visibleSlice(openRouterModels, openRouterLimit);
 
   return (
-    <div className="animate-fade-in u-flex u-column u-gap-5" >
+    <div className="animate-fade-in u-flex u-column u-gap-5">
       {/* Feed Sub-Header */}
       <div className="u-flex u-items-center u-between u-wrap u-gap-4 u-radius-lg u-border" style={{ background: 'var(--bg-secondary)', padding: '0.85rem 1.25rem' }}>
         <div className="u-flex u-items-center u-gap-2">
           <button
-            className={`pill-btn ${activeFeedTab === 'news' ? 'active' : ''}`}
+            className={`pill-btn wire-tab ${activeFeedTab === 'news' ? 'active' : ''}`}
             onClick={() => setActiveFeedTab('news')}
           >
             <Flame size={14} />
             <span>AI Release Wire ({news.length})</span>
+            <WireStatusBadge status={statuses.news} />
           </button>
 
           <button
-            className={`pill-btn ${activeFeedTab === 'openrouter' ? 'active' : ''}`}
+            className={`pill-btn wire-tab ${activeFeedTab === 'openrouter' ? 'active' : ''}`}
             onClick={() => setActiveFeedTab('openrouter')}
           >
             <Globe size={14} />
-            <span>Live OpenRouter Hub ({openRouterModels.length})</span>
+            <span>OpenRouter Hub ({openRouterModels.length})</span>
+            <WireStatusBadge status={statuses.openrouter} />
           </button>
 
           <button
-            className={`pill-btn ${activeFeedTab === 'huggingface' ? 'active' : ''}`}
+            className={`pill-btn wire-tab ${activeFeedTab === 'huggingface' ? 'active' : ''}`}
             onClick={() => setActiveFeedTab('huggingface')}
           >
             <Rss size={14} />
             <span>Hugging Face Trending ({hfTrending.length})</span>
+            <WireStatusBadge status={statuses.huggingface} />
           </button>
         </div>
 
@@ -110,10 +164,16 @@ export const LiveWireFeed: React.FC = () => {
         </div>
       </div>
 
+      {/* Where the entries on this tab came from. */}
+      <p className={`wire-source-note ${activeStatus.illustrative ? 'illustrative' : ''}`}>
+        {activeStatus.detail}
+        {activeStatus.readAt && <span className="wire-clock"> {activeStatus.readAt}.</span>}
+      </p>
+
       {/* Main Tab 1: AI News Wire */}
       {activeFeedTab === 'news' && (
         <div className="u-flex u-column u-gap-4">
-          {activeFreshness === 'sample' && (
+          {activeStatus.illustrative && (
             <div className="u-flex u-items-center u-gap-2 u-radius-md u-primary u-semibold" style={{ padding: '0.6rem 0.85rem', background: 'var(--accent-amber-subtle)', border: '1px solid rgba(245, 158, 11, 0.25)', fontSize: '0.78rem' }}>
               <AlertTriangle size={14} className="u-amber u-shrink-0" />
               <span>Sample stories — the live feed could not be reached, so these are illustrative rather than current.</span>
@@ -124,7 +184,7 @@ export const LiveWireFeed: React.FC = () => {
               <button
                 key={tag}
                 className={`pill-btn ${filterTag === tag ? 'active' : ''} u-text-xs`}
-                 style={{ padding: '0.25rem 0.6rem' }}
+                style={{ padding: '0.25rem 0.6rem' }}
                 onClick={() => setFilterTag(tag)}
               >
                 {tag === 'all' ? 'All Live Stories' : tag}
@@ -174,10 +234,26 @@ export const LiveWireFeed: React.FC = () => {
       {activeFeedTab === 'openrouter' && (
         <div className="u-flex u-column u-gap-3">
           <p className="u-text-sm u-muted">
-            Real-time live model catalog queried directly from OpenRouter API with live pricing and context lengths.
+            The model catalogue from the OpenRouter API, with its pricing and context lengths.
           </p>
+
+          {/* How much of the catalogue is on screen. */}
+          <div className="u-flex u-items-center u-between u-wrap u-gap-3">
+            <span className="wire-window-count">{describeWindow(shownOpenRouter.length, openRouterModels.length)}</span>
+            {shownOpenRouter.length < openRouterModels.length && (
+              <button
+                className="btn-secondary u-flex u-items-center"
+                style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem', gap: '0.35rem' }}
+                onClick={() => setOpenRouterLimit((limit) => nextLimit(limit, openRouterModels.length))}
+              >
+                <span>Show {Math.min(WIRE_PAGE_SIZE, openRouterModels.length - shownOpenRouter.length)} more</span>
+                <ChevronDown size={13} />
+              </button>
+            )}
+          </div>
+
           <div className="models-grid">
-            {openRouterModels.slice(0, 30).map((orm) => {
+            {shownOpenRouter.map((orm) => {
               const promptCost = (parseFloat(orm.pricing.prompt || '0') * 1000000).toFixed(2);
               const compCost = (parseFloat(orm.pricing.completion || '0') * 1000000).toFixed(2);
               const isFree = promptCost === '0.00' && compCost === '0.00';

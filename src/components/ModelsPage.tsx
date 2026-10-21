@@ -131,7 +131,8 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
             </span>
           </div>
           <p className="u-muted" style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
-            Tracking {allModels.length} foundation architectures · Sync verified {lastSyncTime || 'now'}
+            Tracking {allModels.length} foundation architectures · Sync verified{' '}
+            <span className="sync-time">{lastSyncTime || 'now'}</span>
           </p>
         </div>
 

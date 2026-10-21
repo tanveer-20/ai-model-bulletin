@@ -1,4 +1,4 @@
-﻿import type { UserPersonalData, ModelEntry } from '../types/model';
+import type { UserPersonalData, ModelEntry } from '../types/model';
 
 const STORAGE_KEY = 'frontier_radar_user_data_v3';
 const LEGACY_STORAGE_KEY = 'frontier_radar_user_data_v2';

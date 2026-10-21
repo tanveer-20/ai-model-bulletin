@@ -1,5 +1,6 @@
 import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
 import { fetchOpenRouterModels } from '../domain/ingest/fetch';
+import type { WireFreshness } from '../domain/feed/liveWire';
 
 /**
  * How fresh a reading is.
@@ -10,8 +11,11 @@ import { fetchOpenRouterModels } from '../domain/ingest/fetch';
  * The distinction used to be invisible: a hard-coded list of stories was
  * rendered in exactly the same way as a live feed, and readers had no way to
  * tell them apart.
+ *
+ * The vocabulary lives in the domain layer; this alias keeps the service's
+ * own name available to the components that import it.
  */
-export type Freshness = 'live' | 'sample';
+export type Freshness = WireFreshness;
 
 export interface LiveResult<T> {
   data: T;

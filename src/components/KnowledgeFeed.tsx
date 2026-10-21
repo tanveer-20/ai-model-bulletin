@@ -1,24 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BookOpen, ThumbsUp, MessageSquare, Share2, ChevronUp, Loader, Bookmark, Sparkles, Shield, CheckCircle2 } from 'lucide-react';
+import { BookOpen, ThumbsUp, Share2, ChevronUp, Loader, Bookmark, Sparkles, Shield, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { feedPostsPool } from '../data/feedPosts';
 import { generateEnterpriseArticle, type EnterpriseSource } from '../services/articleGenerator';
 import { readableBackground } from '../utils/color';
-
-export interface FeedPost {
-  id: string;
-  author: string;
-  authorRole: string;
-  avatarColor: string;
-  title: string;
-  summary: string;
-  paragraphs: string[];
-  bullets?: { label: string; text: string }[];
-  proTip?: string;
-  codeSnippet?: string;
-  tags: string[];
-  readTime: string;
-}
+import { describeProvenance, type FeedPost } from '../domain/feed/provenance';
+import './KnowledgeFeed.css';
 
 interface KnowledgeFeedProps {
   isAdmin?: boolean;
@@ -54,6 +41,7 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
     } catch { return new Set(); }
   });
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [copiedPostId, setCopiedPostId] = useState<string | null>(null);
 
   // Admin Topic Generator State
   const [adminTopic, setAdminTopic] = useState('');
@@ -256,6 +244,25 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
     });
   };
 
+  /** Copy a link to the article, so it can be shared. */
+  const handleShare = async (post: FeedPost) => {
+    const link = `${window.location.origin}${window.location.pathname}#/feed`;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(`${post.title} — ${link}`);
+      } else {
+        await window.prompt('Copy this link', `${post.title} — ${link}`);
+      }
+      setCopiedPostId(post.id);
+      setTimeout(() => setCopiedPostId(null), 2000);
+    } catch {
+      // The clipboard may be refused; say so rather than failing silently.
+      setCopiedPostId(null);
+      setPublishStatus('The link could not be copied.');
+    }
+  };
+
   const scrollToTop = () => {
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -373,7 +380,10 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
 
       {/* Posts */}
       <div className="u-flex u-column u-gap-5">
-        {visible.map((post, idx) => (
+        {visible.map((post, idx) => {
+          const provenance = describeProvenance(post);
+
+          return (
           <article
             key={post.id + '-' + idx}
             className="model-tile animate-fade-in"
@@ -385,17 +395,24 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                 aria-hidden="true"
                 className="u-flex u-items-center u-center u-bold u-text-s u-shrink-0" style={{ backgroundColor: readableBackground(post.avatarColor), width: 36, height: 36, borderRadius: '50%', color: '#fff' }}
               >
-                {post.author.split(' ').map(n => n[0]).join('')}
+                {provenance.byline.split(' ').map(n => n[0]).join('').slice(0, 2)}
               </div>
               <div className="u-flex-1">
-                <div className="u-semibold u-text-md u-primary">{post.author}</div>
-                <div className="u-text-xs u-muted">{post.authorRole}</div>
+                <div className="u-semibold u-text-md u-primary">{provenance.byline}</div>
+                <div className="u-text-xs u-muted">{provenance.role}</div>
               </div>
+              {provenance.generated && (
+                <span className="feed-generated-badge" title="This text was produced with AI assistance">
+                  AI-generated
+                </span>
+              )}
               <span className="u-text-xs u-muted u-nowrap">
                 {post.readTime}
               </span>
             </div>
 
+            {/* The reading column: a measure a person can read. */}
+            <div className="feed-article-body">
             {/* Title */}
             <h2 className="u-text-xl u-bold u-mb-3 u-primary" style={{ lineHeight: 1.3 }}>
               {post.title}
@@ -437,6 +454,7 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                 <strong className="u-accent">💡 Pro Tip:</strong> {post.proTip}
               </div>
             )}
+            </div>
 
             {/* Tags */}
             <div className="u-flex u-wrap u-mt-4" style={{ gap: '0.4rem' }}>
@@ -460,10 +478,6 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                 <ThumbsUp size={15} fill={likedPosts.has(post.id) ? 'currentColor' : 'none'} />
                 Useful
               </button>
-              <button className="u-flex u-items-center u-muted u-bg-none u-border-none u-cursor-pointer u-text-sm u-medium" style={{ gap: '0.35rem', padding: '0.25rem 0' }}>
-                <MessageSquare size={15} />
-                Discuss
-              </button>
               <button
                 onClick={() => handleSave(post.id)}
                 className="u-flex u-items-center u-bg-none u-border-none u-cursor-pointer u-text-sm u-medium" style={{ gap: '0.35rem', color: savedPosts.has(post.id) ? 'var(--accent-amber, #f59e0b)' : 'var(--text-muted)', padding: '0.25rem 0' }}
@@ -471,15 +485,19 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
                 <Bookmark size={15} fill={savedPosts.has(post.id) ? 'currentColor' : 'none'} />
                 {savedPosts.has(post.id) ? 'Saved' : 'Save'}
               </button>
-              <button className="u-flex u-items-center u-muted u-bg-none u-border-none u-cursor-pointer u-text-sm u-medium" style={{ gap: '0.35rem', padding: '0.25rem 0', marginLeft: 'auto' }}
-                aria-label="Share article"
-                title="Share article"
+              <button
+                onClick={() => handleShare(post)}
+                className="u-flex u-items-center u-bg-none u-border-none u-cursor-pointer u-text-sm u-medium u-muted"
+                style={{ gap: '0.35rem', padding: '0.25rem 0', marginLeft: 'auto' }}
+                title="Copy a link to this article"
               >
                 <Share2 size={15} />
+                {copiedPostId === post.id ? 'Copied' : 'Share'}
               </button>
             </div>
           </article>
-        ))}
+          );
+        })}
 
         {allPosts.length === 0 && (
           <div className="empty-state u-center-text"  style={{ padding: '3rem 1.5rem' }}>

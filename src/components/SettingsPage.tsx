@@ -174,7 +174,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className="settings-row">
               <div className="settings-row-label">
                 <span>Manual Verification</span>
-                <span>Last verified {lastSyncTime || 'Just now'} · {allModels.length} models tracked</span>
+                <span>
+                  Last verified <span className="sync-time">{lastSyncTime || 'Just now'}</span> · {allModels.length} models tracked
+                </span>
               </div>
               <button
                 className="btn-secondary u-gap-6px"

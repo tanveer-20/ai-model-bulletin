@@ -1,0 +1,25 @@
+/* ==========================================================================
+   Feed
+   ==========================================================================
+   The reading column is capped at a measure a person can read, and every
+   article says where it came from.
+   ========================================================================== */
+.feed-article-body {
+  /* About seventy characters a line: the width at which the eye can find the
+     next line without losing its place. */
+  max-width: 68ch;
+}
+
+.feed-generated-badge {
+  align-self: flex-start;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}

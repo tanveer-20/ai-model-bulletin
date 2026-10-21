@@ -315,7 +315,7 @@ export function App() {
               <div className="feed-header">
                 <div>
                   <h1 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Live Wire</h1>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Real-time AI news from Hacker News, ArXiv, and more</p>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>AI release news from Hacker News, ArXiv, and more</p>
                 </div>
               </div>
               <LiveWireFeed />

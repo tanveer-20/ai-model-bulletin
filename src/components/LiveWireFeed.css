@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Live Wire
+   ==========================================================================
+   Every tab says where its entries came from. A number on its own says
+   nothing about how old it is, so each source is labelled live or sample,
+   and the time it was read is stated.
+   ========================================================================== */
+
+.wire-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* A filled chip, so it reads the same on a plain tab and on the selected
+   one, whatever the theme. */
+.wire-status {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.wire-status.live {
+  background: var(--accent-emerald);
+  color: var(--text-inverse);
+}
+
+.wire-status.sample {
+  background: var(--accent-amber);
+  color: var(--text-inverse);
+}
+
+.wire-source-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: -0.35rem 0 0;
+}
+
+.wire-source-note.illustrative {
+  color: var(--text-secondary);
+}
+
+.wire-window-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}

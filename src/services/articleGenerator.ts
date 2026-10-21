@@ -1,4 +1,4 @@
-import type { FeedPost } from '../components/KnowledgeFeed';
+import type { FeedPost } from '../domain/feed/provenance';
 
 export interface GeneratedArticlePayload {
   author: string;

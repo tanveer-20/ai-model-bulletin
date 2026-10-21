@@ -1,5 +1,13 @@
 ﻿import { existsSync } from 'node:fs';
-import { blockExternalOrigins, enterApp, expect, test, waitForCatalogToSettle } from './fixtures';
+import type { Page } from '@playwright/test';
+import {
+  blockExternalOrigins,
+  enterApp,
+  expect,
+  freezeClock,
+  test,
+  waitForCatalogToSettle
+} from './fixtures';
 
 /**
  * Visual regression snapshots.
@@ -18,7 +26,17 @@ import { blockExternalOrigins, enterApp, expect, test, waitForCatalogToSettle } 
 test.describe('visual', () => {
   test.skip(!!process.env.CI, 'Visual snapshots are platform-specific; run them locally.');
 
-  const shot = async (page: import('@playwright/test').Page, name: string) => {
+  /**
+   * Open the application the way a snapshot needs it: no outside network, and
+   * a clock that does not move.
+   */
+  const open = async (page: Page) => {
+    await freezeClock(page);
+    await blockExternalOrigins(page);
+    await enterApp(page);
+  };
+
+  const shot = async (page: Page, name: string) => {
     // The app syncs on mount; a screenshot taken mid-sync shows a half-updated
     // catalogue (cached readings replaced by live ones), which is not a
     // stable thing to compare.
@@ -44,6 +62,11 @@ test.describe('visual', () => {
       // are deterministic without freezing anything by hand.
       maxDiffPixels: 0,
       // The sync toast appears and disappears on a timer, so it is masked.
+      // The clocks — the time of the last sync, the time a live source was
+      // read — are pinned by `freezeClock` instead of masked: a mask is
+      // painted over the element's own box, and text that follows a shorter
+      // time would end up a few pixels to the left of where the baseline put
+      // it.
       mask: [page.locator('.sync-toast-banner')],
     });
   };
@@ -54,9 +77,7 @@ test.describe('visual', () => {
   };
 
   test('models grid', async ({ page }) => {
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+    await open(page);
     await page.goto('/');
     await page.locator('.model-intel-card').first().waitFor();
     await page.waitForTimeout(500);
@@ -66,10 +87,8 @@ test.describe('visual', () => {
 
   test('models grid in the light theme', async ({ page }) => {
     test.skip(!hasBaseline('models-grid-light'), 'No baseline for this platform.');
-    
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+
+    await open(page);
     await page.goto('/');
     await page.locator('.model-intel-card').first().waitFor();
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
@@ -79,9 +98,7 @@ test.describe('visual', () => {
   });
 
   test('models table', async ({ page }) => {
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+    await open(page);
     await page.goto('/');
     await page.locator('.model-intel-card').first().waitFor();
     await page.getByRole('button', { name: 'Table' }).click();
@@ -91,9 +108,7 @@ test.describe('visual', () => {
   });
 
   test('model detail', async ({ page }) => {
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+    await open(page);
     await page.goto('/');
     await page.locator('.model-intel-card').first().waitFor();
     await page.locator('.model-intel-card').first().click();
@@ -104,9 +119,7 @@ test.describe('visual', () => {
   });
 
   test('compare showdown', async ({ page }) => {
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+    await open(page);
     await page.goto('/');
     await page.getByRole('navigation').getByRole('button', { name: 'Compare', exact: true }).click();
     await page.getByRole('heading', { name: 'Model Showdown' }).waitFor();
@@ -117,9 +130,7 @@ test.describe('visual', () => {
   });
 
   test('feed', async ({ page }) => {
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+    await open(page);
     await page.goto('/');
     await page.getByRole('navigation').getByRole('button', { name: 'Feed', exact: true }).click();
     await page.getByRole('heading', { name: 'Feed' }).waitFor();
@@ -129,9 +140,7 @@ test.describe('visual', () => {
   });
 
   test('live wire', async ({ page }) => {
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+    await open(page);
     await page.goto('/');
     await page.getByRole('navigation').getByRole('button', { name: 'Live', exact: true }).click();
     await page.getByRole('heading', { name: 'Live Wire' }).waitFor();
@@ -141,9 +150,7 @@ test.describe('visual', () => {
   });
 
   test('settings', async ({ page }) => {
-    
-    await blockExternalOrigins(page);
-    await enterApp(page);
+    await open(page);
     await page.goto('/');
     await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('heading', { name: 'Settings' }).waitFor();
@@ -152,7 +159,3 @@ test.describe('visual', () => {
     await shot(page, 'settings.png');
   });
 });
-
-
-
-
