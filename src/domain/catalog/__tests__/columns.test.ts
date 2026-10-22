@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BENCHMARK_COLUMNS,
+  MIN_PUBLISHED_VALUES,
   columnsWithValues,
   hiddenColumnsNote
 } from '../columns';
@@ -9,25 +10,25 @@ import { makeModel } from '../../../test/factories';
 const keys = BENCHMARK_COLUMNS.map((column) => column.key);
 
 describe('columnsWithValues', () => {
-  it('drops a column in which nothing is published', () => {
-    const models = [makeModel('a'), makeModel('b')];
+  it('drops a column in which nothing is published anywhere', () => {
+    const models = [makeModel('a'), makeModel('b'), makeModel('c')];
 
     expect(columnsWithValues(models, keys)).toEqual([]);
   });
 
-  it('keeps a column as soon as it is a column of data', () => {
+  it('keeps a column once the floor of published values is reached', () => {
     const models = [
       makeModel('a', { benchmarks: { sweBench: 64.6 } }),
       makeModel('b', { benchmarks: { sweBench: 70 } }),
       makeModel('c', { benchmarks: { sweBench: 80 } }),
-      makeModel('d'),
+      ...Array.from({ length: 20 }, (_, index) => makeModel(`m${index}`)),
     ];
 
     expect(columnsWithValues(models, keys)).toEqual(['sweBench']);
   });
 
-  it('drops a column that is one curiosity in a list of dashes', () => {
-    // One score in thirty-six rows is not a column of data.
+  it('drops a column published for fewer than the floor of releases', () => {
+    // One score in a list of dashes is a curiosity, not a column.
     const models = [
       makeModel('a', { benchmarks: { sweBench: 64.6 } }),
       ...Array.from({ length: 35 }, (_, index) => makeModel(`m${index}`)),
@@ -36,35 +37,70 @@ describe('columnsWithValues', () => {
     expect(columnsWithValues(models, keys)).toEqual([]);
   });
 
-  it('is computed for the rows on screen, not for the whole catalogue', () => {
+  it('is computed for the reader’s filtered list, wherever rows sit', () => {
+    // The two extra values sit far down the list, past anything a sort or
+    // a scroll batch would have put on screen; the column still shows.
     const models = [
       makeModel('a', { benchmarks: { sweBench: 64.6 } }),
-      makeModel('b', { benchmarks: { math500: 90 } }),
+      ...Array.from({ length: 30 }, (_, index) => makeModel(`m${index}`)),
+      makeModel('late-1', { benchmarks: { sweBench: 72 } }),
+      makeModel('late-2', { benchmarks: { sweBench: 81 } }),
     ];
 
-    // Only the first row is on screen; the second row's MATH-500 is not a
-    // column of the table.
-    expect(columnsWithValues([models[0]], keys)).toEqual(['sweBench']);
+    expect(columnsWithValues(models, keys)).toEqual(['sweBench']);
+  });
+
+  it('shows a column on a narrowed list even below the floor', () => {
+    // The reader who narrows to seven releases of which two are measured
+    // has already said what matters; the column must not vanish.
+    const models = [
+      makeModel('a', { benchmarks: { sweBench: 64.6 } }),
+      makeModel('b', { benchmarks: { sweBench: 70 } }),
+      ...Array.from({ length: 5 }, (_, index) => makeModel(`m${index}`)),
+    ];
+
+    expect(columnsWithValues(models, keys)).toEqual(['sweBench']);
+  });
+
+  it('keeps exactly the floor, no fewer, on a wide list', () => {
+    expect(MIN_PUBLISHED_VALUES).toBe(3);
+
+    // Two values in twelve rows clear neither bar: 2 < 3 and 2×4 = 8 < 12.
+    const models = [
+      makeModel('a', { benchmarks: { sweBench: 64.6 } }),
+      makeModel('b', { benchmarks: { sweBench: 70 } }),
+      ...Array.from({ length: 10 }, (_, index) => makeModel(`m${index}`)),
+    ];
+
+    expect(columnsWithValues(models, keys)).toEqual([]);
   });
 });
 
 describe('hiddenColumnsNote', () => {
   it('says nothing when nothing was hidden', () => {
-    expect(hiddenColumnsNote([])).toBeUndefined();
+    expect(hiddenColumnsNote([], [makeModel('a')])).toBeUndefined();
   });
 
-  it('names one hidden column', () => {
-    expect(hiddenColumnsNote([{ key: 'sweBench', label: 'SWE-bench' }])).toContain(
-      'SWE-bench hidden'
+  it('names a hidden column that has no figures yet', () => {
+    const note = hiddenColumnsNote(
+      [{ key: 'chatbotArenaElo', label: 'Arena Elo' }],
+      [makeModel('a'), makeModel('b'), makeModel('c')]
     );
+
+    expect(note).toBe('Hidden columns — Arena Elo: no published figures yet');
   });
 
-  it('names several hidden columns', () => {
-    const note = hiddenColumnsNote([
-      { key: 'sweBench', label: 'SWE-bench' },
-      { key: 'chatbotArenaElo', label: 'Arena Elo' },
-    ]);
+  it('counts the releases a hidden column is published for', () => {
+    const models = [
+      makeModel('a', { benchmarks: { tokensPerSecond: 240 } }),
+      ...Array.from({ length: 47 }, (_, index) => makeModel(`m${index}`)),
+    ];
 
-    expect(note).toContain('SWE-bench and Arena Elo');
+    const note = hiddenColumnsNote(
+      [{ key: 'tokensPerSecond', label: 'Speed' }],
+      models
+    );
+
+    expect(note).toBe('Hidden columns — Speed: published for 1 of 48 releases');
   });
 });

@@ -91,16 +91,16 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
     [allModels, filter, userData.bookmarks]
   );
 
-  // The benchmark columns worth showing: a column in which every release on
-  // screen is a dash says nothing that the dash does not already say.
+  // The benchmark columns worth showing. The rule is computed on the reader's
+  // filtered list, not on the slice a sort or a scroll dictates; a sort
+  // cannot hide the data.
   const shownColumns = useMemo(() => {
-    const visible = filteredModels.slice(0, displayLimit);
     const withValues = columnsWithValues(
-      visible,
+      filteredModels,
       BENCHMARK_COLUMNS.map((column) => column.key)
     );
     return BENCHMARK_COLUMNS.filter((column) => withValues.includes(column.key));
-  }, [filteredModels, displayLimit]);
+  }, [filteredModels]);
 
   const hiddenColumns = useMemo(
     () => BENCHMARK_COLUMNS.filter((column) => !shownColumns.includes(column)),
@@ -355,6 +355,13 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
           ==================================================================== */}
       {viewMode === 'table' && (
         <div className="telemetry-table-wrapper">
+          {/* The columns that were left out, and why — said before the list,
+              not as a footnote after it. */}
+          {hiddenColumnsNote(hiddenColumns, filteredModels) && (
+            <p className="u-text-xs u-muted" style={{ padding: '0 0.25rem 0.5rem' }}>
+              {hiddenColumnsNote(hiddenColumns, filteredModels)}
+            </p>
+          )}
           <table className="telemetry-table">
             <thead>
               <tr>
@@ -501,13 +508,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
               })}
             </tbody>
           </table>
-
-          {/* The columns that were left out, and why. */}
-          {hiddenColumnsNote(hiddenColumns) && (
-            <p className="u-text-xs u-muted" style={{ padding: '0.5rem 0.25rem 0' }}>
-              {hiddenColumnsNote(hiddenColumns)}
-            </p>
-          )}
         </div>
       )}
 
