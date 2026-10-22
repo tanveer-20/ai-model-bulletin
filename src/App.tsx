@@ -12,7 +12,6 @@ import { AppNav } from './components/AppNav';
 import { ModelsPage } from './components/ModelsPage';
 import { CommandPalette } from './components/CommandPalette';
 import { LoginPage } from './components/LoginPage';
-import { Sparkles } from 'lucide-react';
 import './App.css';
 import './styles/utilities.css';
 
@@ -149,10 +148,10 @@ export function App() {
       setLastSyncTime(timeStr);
 
       if (res.newCount > 0) {
-        setSyncToast(`⚡ ${res.newCount} new model drops auto-indexed!`);
+        setSyncToast(`${res.newCount} ${res.newCount === 1 ? "release" : "releases"} indexed`);
         setTimeout(() => setSyncToast(null), 4000);
       } else if (!isSilent) {
-        setSyncToast(`✓ Catalog verified (${res.models.length} live models active)`);
+        setSyncToast(`Catalog verified: ${res.models.length} releases live`);
         setTimeout(() => setSyncToast(null), 3000);
       }
     } finally {
@@ -268,10 +267,9 @@ export function App() {
       />
 
       <div className="app-main">
-        {/* Auto-Sync Toast Notification */}
+        {/* Sync result, said plainly once */}
         {syncToast && (
           <div className="sync-toast-banner">
-            <Sparkles size={14} style={{ color: 'var(--accent-blue)' }} />
             <span>{syncToast}</span>
           </div>
         )}

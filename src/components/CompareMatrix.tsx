@@ -50,8 +50,7 @@ export const CompareMatrix: React.FC<CompareMatrixProps> = ({ models, onRemove, 
               <div className="compare-matrix-model-top">
                 <span
                   className="compare-matrix-avatar"
-                  style={{ backgroundColor: model.creatorLogoColor }}
-                  aria-hidden="true"
+                                    aria-hidden="true"
                 >
                   {model.creator.charAt(0)}
                 </span>

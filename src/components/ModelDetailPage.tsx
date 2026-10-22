@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
 import { formatPublishedPrice } from '../utils/formatters';
+import { displayName } from '../domain/catalog/legacy';
 import { MeasurementNote, MeasurementValue } from './MeasurementValue';
 
 type DetailTab = 'overview' | 'benchmarks' | 'showdown' | 'specs';
@@ -38,12 +39,22 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
   const [noteText, setNoteText] = useState(userNote?.note || '');
   const [noteRating, setNoteRating] = useState(userNote?.rating || 0);
 
-  const tabs: { id: DetailTab; label: string; icon: React.ReactNode }[] = [
+  // A release that has no commentary has no Showdown tab: the tab would be
+  // four empty paragraphs, and an empty tab is a slot, not information.
+  const hasShowdown = Boolean(
+    model.competesWithFrontier.stance ||
+    model.competesWithFrontier.keyDifferentiator ||
+    model.competesWithFrontier.vsAnthropic ||
+    model.competesWithFrontier.vsOpenAI
+  );
+
+  const tabs: { id: DetailTab; label: string; icon: React.ReactNode }[] = ([
     { id: 'overview', label: 'Overview', icon: <Brain size={15} /> },
     { id: 'benchmarks', label: 'Benchmarks', icon: <Target size={15} /> },
     { id: 'showdown', label: 'Showdown', icon: <Zap size={15} /> },
     { id: 'specs', label: 'Specs & Cost', icon: <DollarSign size={15} /> },
-  ];
+  ] as { id: DetailTab; label: string; icon: React.ReactNode }[])
+    .filter((tab) => tab.id !== 'showdown' || hasShowdown);
 
   const benchmarkItems = [
     { key: 'sweBench' as const, label: 'SWE-bench Verified', desc: 'Measures autonomous software engineering and bug fixing capability.', color: 'var(--accent-emerald)' },
@@ -51,7 +62,9 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
     { key: 'gpqaDiamond' as const, label: 'GPQA Diamond', desc: 'Tests PhD-level expertise in physics, biology, and chemistry.', color: 'var(--accent-blue)' },
     { key: 'mmluPro' as const, label: 'MMLU-Pro', desc: 'Assesses broad knowledge across 14 diverse academic disciplines.', color: 'var(--accent-amber)' },
     { key: 'humanEval' as const, label: 'HumanEval', desc: 'Measures basic python coding and algorithm generation.', color: 'var(--accent-rose)' },
-  ].map((bench) => ({ ...bench, value: model.benchmarks[bench.key] }));
+  ]
+    // One colour for the bars; the metric is named on the row.
+    .map((bench) => ({ ...bench, value: model.benchmarks[bench.key], color: 'var(--accent-emerald)' }));
 
   // Find related models from the same creator
   const relatedModels = allModels.filter((m) => m.creator === model.creator && m.id !== model.id);
@@ -71,16 +84,16 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
 
       {/* Hero Section */}
       <div className="detail-hero">
-        <div className="detail-hero-avatar" style={{ backgroundColor: model.creatorLogoColor }}>
+        <div className="detail-hero-avatar" style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
           {model.creator.charAt(0)}
         </div>
-        <h1 className="detail-hero-title">{model.name}</h1>
+        <h1 className="detail-hero-title">{displayName(model)}</h1>
         <p className="detail-hero-subtitle">
-          <span className="u-bold" style={{ color: model.creatorLogoColor }}>{model.creator}</span>
+          <span className="u-bold u-secondary">{model.creator}</span>
           <span className="detail-hero-dot">·</span>
           <span>{model.releaseDateFormatted}</span>
           <span className="detail-hero-dot">·</span>
-          <span className="tag-badge badge-pill u-text-xs" >{model.badge}</span>
+          {model.badge && <span className="tag-badge badge-pill u-text-xs">{model.badge}</span>}
         </p>
         {model.headline && <p className="detail-hero-headline">{model.headline}</p>}
 
@@ -104,10 +117,10 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             <a
               href={model.links.playground}
               target="_blank"
-              rel="noreferrer"
-              className="btn-primary"
+              rel="noopener noreferrer"
+              className="btn-secondary"
             >
-              <span>Try It</span>
+              <span>Open</span>
               <ExternalLink size={14} />
             </a>
           )}
@@ -134,75 +147,89 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
         {activeTab === 'overview' && (
           <>
             {/* Summary Points */}
-            <div className="detail-card">
-              <h3 className="detail-card-title">
-                <Brain size={16} className="u-accent" />
-                Key Breakthroughs
-              </h3>
-              <ul className="summary-points">
-                {model.summaryPoints.map((point, i) => (
-                  <li key={i}>{point}</li>
-                ))}
-              </ul>
-            </div>
+            {model.summaryPoints.length > 0 && (
+              <div className="detail-card">
+                <h3 className="detail-card-title">
+                  <Brain size={16} className="u-muted" />
+                  Key Breakthroughs
+                </h3>
+                <ul className="summary-points">
+                  {model.summaryPoints.map((point, i) => (
+                    <li key={i}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Evolution from Predecessor */}
-            <div className="detail-card">
-              <h3 className="detail-card-title">
-                <Zap size={16} className="u-accent" />
-                Why it beats {model.predecessor}
-              </h3>
-              <p className="u-text-md u-secondary u-lh-16">
-                {model.beatsPredecessor.highlight}
-              </p>
-              <ul className="summary-points u-mt-3" >
-                {model.beatsPredecessor.keyGains.map((gain, i) => (
-                  <li key={i}>{gain}</li>
-                ))}
-              </ul>
-              <div className="benchmark-delta-tag mono u-mt-3" >
-                {model.beatsPredecessor.benchmarkDelta}
+            {model.beatsPredecessor?.highlight && model.beatsPredecessor.keyGains.length > 0 && (
+              <div className="detail-card">
+                <h3 className="detail-card-title">
+                  <Zap size={16} className="u-muted" />
+                  Why it beats {model.predecessor}
+                </h3>
+                <p className="u-text-md u-secondary u-lh-16">
+                  {model.beatsPredecessor.highlight}
+                </p>
+                <ul className="summary-points u-mt-3" >
+                  {model.beatsPredecessor.keyGains.map((gain, i) => (
+                    <li key={i}>{gain}</li>
+                  ))}
+                </ul>
+                {model.beatsPredecessor.benchmarkDelta && (
+                  <div className="benchmark-delta-tag mono u-mt-3" >
+                    {model.beatsPredecessor.benchmarkDelta}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Strengths / Weaknesses */}
-            <div className="u-grid u-grid-2 u-gap-3">
-              <div className="detail-card">
-                <h3 className="detail-card-title">
-                  <Shield size={16} className="u-emerald" />
-                  Strengths
-                </h3>
-                <ul className="strength-list">
-                  {model.strengths.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ul>
+            {(model.strengths.length > 0 || model.weaknesses.length > 0) && (
+              <div className="u-grid u-grid-2 u-gap-3">
+                {model.strengths.length > 0 && (
+                  <div className="detail-card">
+                    <h3 className="detail-card-title">
+                      <Shield size={16} className="u-emerald" />
+                      Strengths
+                    </h3>
+                    <ul className="strength-list">
+                      {model.strengths.map((s, i) => (
+                        <li key={i}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {model.weaknesses.length > 0 && (
+                  <div className="detail-card">
+                    <h3 className="detail-card-title">
+                      <AlertTriangle size={16} className="u-amber" />
+                      Limitations
+                    </h3>
+                    <ul className="weakness-list">
+                      {model.weaknesses.map((w, i) => (
+                        <li key={i}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
-              <div className="detail-card">
-                <h3 className="detail-card-title">
-                  <AlertTriangle size={16} className="u-amber" />
-                  Limitations
-                </h3>
-                <ul className="weakness-list">
-                  {model.weaknesses.map((w, i) => (
-                    <li key={i}>{w}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            )}
 
             {/* Best For */}
-            <div className="detail-card">
-              <h3 className="detail-card-title">
-                <Target size={16} className="u-indigo" />
-                Ideal Use Cases
-              </h3>
-              <ul className="best-for-list">
-                {model.bestFor.map((b, i) => (
-                  <li key={i}>{b}</li>
-                ))}
-              </ul>
-            </div>
+            {model.bestFor.length > 0 && (
+              <div className="detail-card">
+                <h3 className="detail-card-title">
+                  <Target size={16} className="u-muted" />
+                  Ideal Use Cases
+                </h3>
+                <ul className="best-for-list">
+                  {model.bestFor.map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Personal Notes */}
             <div className="detail-card">
@@ -251,7 +278,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
           <>
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Target size={16} className="u-emerald" />
+                <Target size={16} className="u-muted" />
                 Performance Benchmarks
               </h3>
               <div className="benchmark-section">
@@ -336,7 +363,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
               <div className="detail-card u-mt-4"  style={{ padding: '1.25rem' }}>
                 <div className="u-flex u-items-center u-between u-mb-4">
                   <h3 className="detail-card-title" style={{ margin: 0 }}>Overtaken By Successor</h3>
-                  <span className="badge badge-frontier u-text-xs"  style={{ background: 'var(--accent-indigo)', color: '#fff' }}>vs {successor.name}</span>
+                  <span className="badge badge-frontier u-text-xs"  >vs {successor.name}</span>
                 </div>
                 <p className="u-text-s u-secondary u-mb-4">
                   This is a prior model. It has since been replaced by <strong>{successor.name}</strong>. Here is how they compare on benchmarks:
@@ -359,8 +386,8 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                           </span>
                         </div>
                         <div className="u-flex u-column u-items-end" style={{ borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
-                          <span className="u-text-xs u-indigo u-uppercase u-bold">{successor.name}</span>
-                          <span className="mono u-text-md u-indigo u-bold">
+                          <span className="u-text-xs u-uppercase u-bold u-secondary">{successor.name}</span>
+                          <span className="mono u-text-md u-bold">
                             <MeasurementValue
                               measurement={successorBench}
                               format={(value) => `${value}%`}
@@ -373,8 +400,8 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                 </div>
                 <div className="u-mt-4">
                   <button 
-                    className="pill-btn u-full u-indigo" 
-                     style={{ borderColor: 'var(--accent-indigo)' }}
+                    className="pill-btn u-full" 
+                     
                     onClick={() => {
                        onToggleCompare(model.id);
                        if (model.id !== successor.id) {
@@ -397,7 +424,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             {/* Frontier Stance */}
             <div className="detail-card">
               <h3 className="detail-card-title">
-                <Zap size={16} className="u-indigo" />
+                <Zap size={16} className="u-muted" />
                 Frontier Position
               </h3>
               <p className="u-text-l u-primary u-lh-16">
@@ -410,8 +437,8 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
 
             {/* vs Anthropic */}
             <div className="showdown-card" style={{ paddingBottom: '12px' }}>
-              <div className="showdown-header" style={{ borderColor: '#D97706' }}>
-                <span className="u-heavy" style={{ color: '#D97706' }}>⚔️ vs Anthropic Claude Fable 5</span>
+              <div className="showdown-header" >
+                <span className="u-heavy" style={{ color: 'var(--accent-amber)' }}>vs Anthropic Claude Fable 5</span>
               </div>
               <div className="showdown-body" style={{ paddingBottom: '8px' }}>
                 <p>{model.competesWithFrontier.vsAnthropic}</p>
@@ -419,7 +446,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
               <div style={{ padding: '0 20px 12px 20px' }}>
                 <button 
                   className="pill-btn u-full" 
-                   style={{ borderColor: '#D97706', color: '#D97706' }}
+                   
                   onClick={() => {
                      // Add both to compare
                      onToggleCompare(model.id);
@@ -436,8 +463,8 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
 
             {/* vs OpenAI */}
             <div className="showdown-card" style={{ paddingBottom: '12px' }}>
-              <div className="showdown-header" style={{ borderColor: '#10A37F' }}>
-                <span className="u-heavy" style={{ color: '#10A37F' }}>⚔️ vs OpenAI GPT-5.6 Sol</span>
+              <div className="showdown-header" >
+                <span className="u-heavy" style={{ color: 'var(--accent-amber)' }}>vs OpenAI GPT-5.6 Sol</span>
               </div>
               <div className="showdown-body" style={{ paddingBottom: '8px' }}>
                 <p>{model.competesWithFrontier.vsOpenAI}</p>
@@ -445,7 +472,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
               <div style={{ padding: '0 20px 12px 20px' }}>
                 <button 
                   className="pill-btn u-full" 
-                   style={{ borderColor: '#10A37F', color: '#10A37F' }}
+                   
                   onClick={() => {
                      // Add both to compare
                      onToggleCompare(model.id);
@@ -478,7 +505,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                           onToggleCompare(m.id);
                         }}
                       >
-                        <div className="model-tile-avatar u-text-xs"  style={{ backgroundColor: m.creatorLogoColor, width: 32, height: 32 }}>
+                        <div className="model-tile-avatar u-text-xs"  style={{ width: 32, height: 32 }}>
                           {m.creator.charAt(0)}
                         </div>
                         <div className="model-tile-content" style={{ gap: '0.1rem' }}>
@@ -624,7 +651,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
           <div className="u-flex u-column u-gap-2">
             {relatedModels.map((m) => (
               <button key={m.id} className="model-tile u-p-3"  onClick={() => onOpenModel(m.id)}>
-                <div className="model-tile-avatar u-text-xs"  style={{ backgroundColor: m.creatorLogoColor, width: 32, height: 32 }}>
+                <div className="model-tile-avatar u-text-xs"  style={{ width: 32, height: 32 }}>
                   {m.creator.charAt(0)}
                 </div>
                 <div className="model-tile-content" style={{ gap: '0.1rem' }}>

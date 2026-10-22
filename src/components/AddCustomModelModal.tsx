@@ -215,7 +215,7 @@ export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
           </div>
 
           <div>
-            <label className="u-indigo u-block u-semibold" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
+            <label className="u-muted u-block u-semibold" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
               Frontier Stance vs OpenAI & Anthropic
             </label>
             <textarea

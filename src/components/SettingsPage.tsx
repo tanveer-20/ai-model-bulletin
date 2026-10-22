@@ -122,17 +122,17 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
       </div>
 
-      {/* Automated Telemetry Sync */}
+      {/* Catalogue Sync */}
       <div className="u-mb-6">
         <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
-          Automated Telemetry Sync
+          Catalogue Sync
         </h3>
         <div className="settings-section">
           {/* Toggle Row */}
           <div className="settings-row">
             <div className="settings-row-label">
-              <span>Background Auto-Sync</span>
-              <span>Continuously polls OpenRouter & Hugging Face for newly published models</span>
+              <span>Background sync</span>
+              <span>Reads OpenRouter and Hugging Face for newly published releases</span>
             </div>
             {setAutoSyncEnabled && (
               <label className="settings-toggle-switch">
@@ -151,20 +151,20 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {autoSyncEnabled && setAutoSyncInterval && (
             <div className="settings-row">
               <div className="settings-row-label">
-                <span>Sync Cadence</span>
-                <span>Interval between background telemetry checks</span>
+                <span>Sync frequency</span>
+                <span>How often the catalogue re-reads its sources</span>
               </div>
               <select
                 className="select-control u-text-sm"
                 value={autoSyncInterval}
                 onChange={(e) => setAutoSyncInterval(Number(e.target.value))}
-                aria-label="Sync cadence"
+                aria-label="Sync frequency"
                  style={{ padding: '6px 12px' }}
               >
-                <option value={5}>Every 5 minutes (Real-time)</option>
-                <option value={15}>Every 15 minutes (Standard)</option>
+                <option value={5}>Every 5 minutes</option>
+                <option value={15}>Every 15 minutes</option>
                 <option value={30}>Every 30 minutes</option>
-                <option value={60}>Every 1 hour</option>
+                <option value={60}>Every hour</option>
               </select>
             </div>
           )}
@@ -173,9 +173,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {onRunSync && (
             <div className="settings-row">
               <div className="settings-row-label">
-                <span>Manual Verification</span>
+                <span>Manual sync</span>
                 <span>
-                  Last verified <span className="sync-time">{lastSyncTime || 'Just now'}</span> · {allModels.length} models tracked
+                  Last read <span className="sync-time">{lastSyncTime || 'Just now'}</span> · {allModels.length} releases tracked
                 </span>
               </div>
               <button
@@ -185,7 +185,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                  style={{ fontSize: '0.78rem', padding: '6px 12px' }}
               >
                 <RefreshCw size={14} className={isSyncing ? 'spin-animation' : ''} />
-                <span>{isSyncing ? 'Syncing...' : 'Sync Now'}</span>
+                <span>{isSyncing ? 'Syncing...' : 'Sync now'}</span>
               </button>
             </div>
           )}
@@ -207,8 +207,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </button>
           <button className="settings-row u-cursor-pointer u-left-text u-full"  onClick={onOpenAddModal}>
             <div className="settings-row-label">
-              <span>Add Custom Model</span>
-              <span>Manually track a new model drop</span>
+              <span>Add a custom release</span>
+              <span>Track a release the catalogue has not read</span>
             </div>
             <Plus size={16} className="u-muted" />
           </button>
@@ -229,7 +229,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 className="model-tile"
                 onClick={() => onOpenModel(model.id)}
               >
-                <div className="model-tile-avatar u-text-s"  style={{ backgroundColor: model.creatorLogoColor, width: 36, height: 36 }}>
+                <div className="model-tile-avatar u-text-s"  style={{ width: 36, height: 36 }}>
                   {model.creator.charAt(0)}
                 </div>
                 <div className="model-tile-content" style={{ gap: '0.1rem' }}>

@@ -104,7 +104,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             <h1 className="u-text-4xl u-heavy u-ls-tighter">
               Model Showdown
             </h1>
-            <span className="telemetry-beacon" style={{ color: 'var(--accent-indigo-text)', background: 'var(--accent-indigo-subtle)', borderColor: 'rgba(99, 102, 241, 0.25)' }}>
+            <span className="count-pill" style={{ color: 'var(--text-secondary)', background: 'var(--bg-tertiary)', borderColor: 'var(--border-subtle)' }}>
               <span>{selectedModels.length}/3 RELEASES</span>
             </span>
           </div>
@@ -120,7 +120,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             
           >
             <Trash2 size={14} />
-            <span>Clear Showdown</span>
+            <span>Clear comparison</span>
           </button>
         )}
       </div>
@@ -176,7 +176,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
           <div className="u-relative u-flex-1">
             <input
               type="text"
-              placeholder={`Add architecture to compare (${selectedModels.length}/3 selected)...`}
+              placeholder={`Add a release to compare (${selectedModels.length}/3 selected)...`}
               className="u-full u-radius-md u-border u-primary u-text-s" style={{ padding: '8px 36px 8px 12px', background: 'var(--bg-primary)', outline: 'none' }}
               value={searchQuery}
               onChange={(e) => {
@@ -227,7 +227,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                         />
                       </div>
                     </div>
-                    <span className="u-text-xs u-indigo u-semibold">
+                    <span className="u-text-xs u-accent u-semibold">
                       + Add
                     </span>
                   </div>
@@ -268,7 +268,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                 <div className="u-flex u-items-center u-gap-10px">
                   <div
                     className="model-tile-avatar u-radius-md"
-                     style={{ backgroundColor: model.creatorLogoColor, width: 40, height: 40, fontSize: '1rem' }}
+                     style={{ width: 40, height: 40 }}
                   >
                     {model.creator.charAt(0)}
                   </div>
@@ -391,7 +391,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                      style={{ color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'var(--text-primary)' }}
                     title={
                       model.pricing.isFreeTier
-                        ? '100% Free Endpoint'
+                        ? 'Free endpoint'
                         : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
                           ? 'No published price for this release.'
                           : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`

@@ -100,6 +100,8 @@
   font-size: 0.8rem;
   color: #fff;
   flex-shrink: 0;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
 }
 
 .compare-matrix-remove {

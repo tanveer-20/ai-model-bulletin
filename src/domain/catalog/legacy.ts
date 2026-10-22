@@ -143,12 +143,9 @@ export function toLegacyModel(
     version: 'Live Sync',
     releaseDate: record.releaseDate,
     releaseDateFormatted: record.releaseDateFormatted,
-    predecessor: 'Prior Revision',
-    badge: freeTier
-      ? '100% Free Endpoint'
-      : record.reasoningCapability === 'Pure RL Reasoning'
-        ? 'Live Reasoning Drop'
-        : 'Live Synced',
+    predecessor: '',
+    // A badge is a claim only when there is one to make.
+    badge: freeTier ? 'Free endpoint' : '',
     // A release is "new" for 30 days, not forever.
     isNew: isRecentRelease(record.releaseDate, now),
     isTrending: true,
@@ -159,17 +156,8 @@ export function toLegacyModel(
     // the sound of a placeholder rather than a fact.
     headline: '',
     summaryPoints: [],
-    beatsPredecessor: {
-      highlight: 'No editorial comparison has been written for this release.',
-      keyGains: [],
-      benchmarkDelta: '',
-    },
-    competesWithFrontier: {
-      stance: 'Not yet compared against the frontier.',
-      vsAnthropic: '',
-      vsOpenAI: '',
-      keyDifferentiator: 'Live endpoint tracked automatically from OpenRouter.',
-    },
+    beatsPredecessor: { highlight: '', keyGains: [], benchmarkDelta: '' },
+    competesWithFrontier: { stance: '', vsAnthropic: '', vsOpenAI: '', keyDifferentiator: '' },
     specs: {
       parameters: record.specs.parameters ?? 'Cloud Routed',
       architecture: record.specs.architecture ?? 'Transformer',

@@ -5,8 +5,7 @@ import {
   RefreshCw,
   Sun,
   Moon,
-  Plus,
-  Sparkles,
+  Plus,
   Star,
   GitCompare,
   Check,
@@ -123,7 +122,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       <div className="feed-header">
         <div>
           <div className="u-flex u-items-center" style={{ gap: '0.6rem' }}>
-            <Sparkles size={22} className="u-accent" />
             <h1 className="u-text-4xl u-heavy u-ls-tighter">
               Frontier Radar
             </h1>
@@ -223,11 +221,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                         {syncState(model) === 'live' ? 'Live' : 'Cached'}
                       </span>
                     )}
-                    {model.pricing.isFreeTier && (
-                      <span className="tag-badge new u-text-xs"  style={{ padding: '2px 7px' }}>
-                        Free
-                      </span>
-                    )}
                     {model.badge && !model.id.startsWith('synced-') && (
                       <span className="tag-badge badge-pill u-text-xs"  style={{ padding: '2px 7px' }}>
                         {model.badge}
@@ -300,7 +293,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                        style={{ color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'inherit' }}
                       title={
                         model.pricing.isFreeTier
-                          ? '100% Free Endpoint'
+                          ? 'Free endpoint'
                           : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
                             ? 'No published price for this release.'
                             : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
@@ -473,7 +466,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                         }}
                         title={
                           model.pricing.isFreeTier
-                            ? '100% Free Endpoint'
+                            ? 'Free endpoint'
                             : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
                               ? 'No published price for this release.'
                               : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`

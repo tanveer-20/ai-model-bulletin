@@ -33,7 +33,7 @@ test.describe('smoke', () => {
     expect(unexpected).toEqual([]);
   });
 
-  test('opens a model dossier and exposes its tabs', async ({ page }) => {
+  test('opens a model and exposes its tabs', async ({ page }) => {
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
@@ -43,9 +43,13 @@ test.describe('smoke', () => {
     await expect(page.locator('.detail-page')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
 
-    for (const tab of ['Benchmarks', 'Showdown', 'Specs & Cost', 'Overview']) {
+    // Every release has Overview, Benchmarks and Specs & Cost. The Showdown
+    // tab is only there when there is a showdown to read; the first release
+    // in the current list is one without commentary, so assert the three.
+    for (const tab of ['Benchmarks', 'Specs & Cost', 'Overview']) {
       await expect(page.getByRole('button', { name: tab })).toBeVisible();
     }
+    await expect(page.getByRole('button', { name: 'Showdown' })).toHaveCount(0);
   });
 
   test('stages models into the showdown from a preset', async ({ page }) => {

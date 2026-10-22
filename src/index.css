@@ -24,9 +24,9 @@
   --border-highlight: rgba(255, 255, 255, 0.24);
 
   --text-primary: #f8fafc;
-  --text-secondary: rgba(226, 232, 240, 0.72);
+  --text-secondary: rgba(226, 226, 226, 0.72);
   /* 5.7:1 on --bg-primary — passes WCAG AA for body text. */
-  --text-muted: rgba(148, 163, 184, 0.85);
+  --text-muted: rgba(153, 153, 153, 0.85);
   --text-inverse: #0a0c10;
 
   /* Accent Tokens (Refined Luminescence) */
@@ -86,9 +86,9 @@
   --border-highlight: rgba(15, 23, 42, 0.2);
 
   --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-secondary: #4a4a4a;
   /* 4.6:1 on --bg-primary — passes WCAG AA for body text. */
-  --text-muted: #64748b;
+  --text-muted: #6d6d6d;
   --text-inverse: #ffffff;
 
   /* Accents are darkened in the light theme so that accent-coloured text

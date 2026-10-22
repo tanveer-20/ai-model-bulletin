@@ -267,14 +267,11 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
       <div className="feed-header u-mb-3" >
         <div>
           <div className="u-flex u-items-center u-gap-2">
-            <BookOpen size={20} className="u-accent" />
+            <BookOpen size={20} className="u-muted" />
             <h1 className="u-text-3xl u-heavy u-ls-tighter">
               Feed
             </h1>
           </div>
-          <p className="u-text-sm u-muted" style={{ marginTop: '0.15rem' }}>
-            Best practices · Deep dives · Zero fluff
-          </p>
         </div>
         <div className="u-flex u-items-center u-gap-2">
           <span className="u-text-xs u-muted">
@@ -451,8 +448,8 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
 
             {/* Pro tip */}
             {post.proTip && (
-              <div className="u-border u-radius-md u-lh-15 u-secondary u-mb-3" style={{ background: 'var(--accent-blue-subtle)', padding: '0.85rem 1rem', fontSize: '0.82rem' }}>
-                <strong className="u-accent">💡 Pro Tip:</strong> {post.proTip}
+              <div className="u-border u-radius-md u-lh-15 u-secondary u-mb-3" style={{ background: 'var(--accent-amber-subtle)', padding: '0.85rem 1rem', fontSize: '0.82rem' }}>
+                <strong>Tip:</strong> {post.proTip}
               </div>
             )}
             </div>

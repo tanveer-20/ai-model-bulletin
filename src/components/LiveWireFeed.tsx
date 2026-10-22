@@ -204,7 +204,7 @@ export const LiveWireFeed: React.FC = () => {
 
                 <div className="u-flex u-items-center" style={{ gap: '0.85rem' }}>
                   {item.points !== undefined && item.points > 0 && (
-                    <span className="u-text-xs u-amber u-flex u-items-center" style={{ gap: '0.2rem' }}>
+                    <span className="u-text-xs u-secondary u-flex u-items-center" style={{ gap: '0.2rem' }}>
                       <Flame size={12} />
                       <strong>{item.points}</strong>
                     </span>
