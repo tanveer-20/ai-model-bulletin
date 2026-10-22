@@ -1,6 +1,6 @@
 import type { ModelEntry } from '../../types/model';
 import type { CatalogEntry, Measurement, Observation } from '../types';
-import { getCreator } from '../creators';
+import { getCreator, canonicalCreatorName } from '../creators';
 
 /**
  * The name of the source, as a reader would recognise it.
@@ -39,15 +39,31 @@ export function toMeasurement(observation?: Observation): Measurement | undefine
 /**
  * The name as it should be read.
  *
- * The tracked catalogue carried the maker's name in the name itself — "DeepSeek:
- * DeepSeek V4.1 Flash" — which repeated the creator column on every row and
- * pushed the name onto two lines. The creator has a column of its own, so
- * the prefix goes.
+ * Two duplications upstream likes to carry in the name itself:
+ * "Vendor: Name" (the maker already has a column of its own) and a
+ * "(free)" suffix on free endpoints (pricing already says "Free Tier").
+ * Both go. The creator prefix only goes when it agrees with the creator
+ * column, so names that genuinely carry colons are left alone.
  */
 export function displayName(model: ModelEntry): string {
   const name = model.name.trim();
-  const prefix = `${model.creator}: `;
-  return name.startsWith(prefix) ? name.slice(prefix.length) : name;
+  const withoutTier = name.replace(/\s*\(\s*free\s*\)$/i, '').trim();
+  const match = withoutTier.match(/^(.{1,48}?):\s*(.*)$/);
+  if (match && match[2]) {
+    const vendor = match[1].trim();
+    // Same maker when the flattened strings agree ("XingChen" / "Xing Chen")
+    // or when the registry maps both spellings onto one lab ("Meta" /
+    // "Meta AI"). The registry comparison only counts when it does not
+    // collapse into the unlabelled bucket, or a coloned name from two
+    // unknown makers would lose its vendor line.
+    const sameStrings =
+      vendor.toLowerCase().replace(/[^a-z0-9]/g, '') === model.creator.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const sameLab =
+      canonicalCreatorName(vendor) === canonicalCreatorName(model.creator) &&
+      canonicalCreatorName(vendor) !== 'Open Community';
+    if ((sameStrings || sameLab) && match[2].trim()) return match[2].trim();
+  }
+  return withoutTier;
 }
 
 /**

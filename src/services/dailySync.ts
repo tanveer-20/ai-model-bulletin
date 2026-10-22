@@ -6,12 +6,32 @@ import { cleanPriceNumber } from '../utils/formatters';
 import { ingestOpenRouter } from '../domain/ingest';
 import type { ExternalBenchmarkRow } from '../domain/ingest/benchmarks';
 import { legacyIdFor, toLegacyModel } from '../domain/catalog/legacy';
+import { COMMUNITY_CREATOR_ID, creatorForSourceId } from '../domain/creators';
 
 const SYNCED_MODELS_STORAGE_KEY = 'frontier_radar_synced_models_v3';
 const LAST_SYNC_TIME_KEY = 'frontier_radar_last_sync_timestamp_v3';
 
-export function loadSavedSyncedModels(): ModelEntry[] {
-  try {
+/**
+ * Re-derive the creator label of a cached entry from its own source
+ * identity (`openrouter:liquidai/lfm-2.5` → LiquidAI, labelled by
+ * upstream's "Vendor:" line when the name carries one). Entries whose
+ * label is still right come back unchanged.
+ */
+function healCreatorLabel(model: ModelEntry): ModelEntry {
+  const sourceId =
+    model.stableId && model.stableId.startsWith('openrouter:')
+      ? model.stableId.slice('openrouter:'.length)
+      : null;
+  if (!sourceId || !sourceId.includes('/')) return model;
+  const creator = creatorForSourceId(sourceId, model.name);
+  if (creator.id === COMMUNITY_CREATOR_ID) return model;
+  if (model.creator === creator.displayName && model.creatorLogoColor === creator.color) {
+    return model;
+  }
+  return { ...model, creator: creator.displayName, creatorLogoColor: creator.color };
+}
+
+export function loadSavedSyncedModels(): ModelEntry[] {  try {
     let list: ModelEntry[] = [];
     if (typeof localStorage !== 'undefined') {
       const raw = localStorage.getItem(SYNCED_MODELS_STORAGE_KEY);
@@ -125,7 +145,12 @@ export async function runDailySync(
       (model) =>
         !refreshedIds.has(model.id) && !(model.stableId && refreshedStableIds.has(model.stableId))
     );
-    const combined = [...refreshed, ...retained];
+    // A cached entry keeps the creator label of the moment it was read. The
+    // registry's derivation has since become stricter — "Open Community" was
+    // the bucket every unfamiliar namespace was filed under — so the retained
+    // labels are re-derived from the entry's own source identity. The cache
+    // heals itself without waiting on an upstream change.
+    const combined = [...refreshed, ...retained].map(healCreatorLabel);
 
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(SYNCED_MODELS_STORAGE_KEY, JSON.stringify(combined));

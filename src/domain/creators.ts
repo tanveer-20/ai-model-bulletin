@@ -177,7 +177,46 @@ export function canonicalCreatorName(name: string): string {
 }
 
 export function creatorIdForNamespace(namespace: string): string {
-  return BY_NAMESPACE.get(namespace.toLowerCase())?.id ?? COMMUNITY_CREATOR_ID;
+  const creator = BY_NAMESPACE.get(namespace.toLowerCase());
+  if (creator) return creator.id;
+  const slug = namespace.replace(/\/$/, '');
+  return slug ? syntheticCreator(slug).id : COMMUNITY_CREATOR_ID;
+}
+
+/**
+ * Creators derived at read time, for namespaces the registry does not
+ * catalogue. Cached by `id + displayName` so the identity stays stable
+ * across renders.
+ */
+const SYNTHETIC_CREATORS = new Map<string, Creator>();
+const SYNTHETIC_COLOR = 'var(--text-muted)';
+
+function prettifySlug(slug: string): string {
+  return slug
+    .replace(/^[-~_.]+/, '')
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+/** The upstream name's own vendor line, when it carries one ("XingChen: Xing4.0…"). */
+function vendorLabelFromName(name: string): string | null {
+  const match = name.match(/^(.{1,48}?):\s+\S/);
+  const vendor = match ? match[1].trim() : '';
+  return /^[A-Za-z0-9][A-Za-z0-9 .&+'-]{0,47}$/.test(vendor) ? vendor : null;
+}
+
+function syntheticCreator(slug: string, name?: string): Creator {
+  const id = slug.toLowerCase();
+  const displayName = (name ? vendorLabelFromName(name) : null) ?? prettifySlug(slug);
+  const key = `${id}::${displayName}`;
+  let creator = SYNTHETIC_CREATORS.get(key);
+  if (!creator) {
+    creator = { id, displayName, color: SYNTHETIC_COLOR, namespaces: [], aliases: [] };
+    SYNTHETIC_CREATORS.set(key, creator);
+  }
+  return creator;
 }
 
 /** Resolve a free-text creator name (curated data, user input) to an id. */
@@ -189,11 +228,20 @@ export function creatorIdForName(name: string): string {
  * Resolve the creator for a source identifier such as `meta/muse-wonder`.
  * The namespace is authoritative; the name is only a fallback for sources
  * that do not namespace their models.
+ *
+ * A namespace the registry has not catalogued is not a bucket: it is the
+ * publisher's own name. It becomes its own creator, labelled by upstream's
+ * own "Vendor:" line when the name carries one ("LiquidAI: LFM-2.5 24B
+ * A2B"), otherwise by the prettified slug. The dot is neutral — an
+ * unfamiliar maker does not get borrowed brand colour.
  */
 export function creatorForSourceId(sourceId: string, name?: string): Creator {
   const namespace = sourceId.includes('/') ? `${sourceId.split('/')[0].toLowerCase()}/` : '';
   if (namespace && BY_NAMESPACE.has(namespace)) {
     return BY_NAMESPACE.get(namespace)!;
+  }
+  if (namespace) {
+    return syntheticCreator(namespace.slice(0, -1), name);
   }
   if (name) {
     const byName = BY_ALIAS.get(name.trim().toLowerCase());
