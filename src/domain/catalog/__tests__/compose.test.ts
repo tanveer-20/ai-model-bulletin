@@ -88,4 +88,55 @@ describe('composeCatalog', () => {
 
     expect(result[0].isNew).toBe(false);
   });
+
+  it('carries a sourced reading when a copy of the release cannot read its own', () => {
+    // The defect this replaces: a cache written before the readings carried
+    // their own numbers overwrote the bundled release wholesale, so a
+    // verified figure vanished into a cache that printed `undefined%`.
+    const result = composeCatalog({
+      bundled: [model('deepseek-r1', { benchmarks: { sweBench: 42.4 } })],
+      synced: [model('deepseek-r1', { benchmarks: {} })],
+      now: NOW,
+    });
+
+    const entry = result.find((m) => m.id === 'deepseek-r1');
+    expect(entry?.creator).toBe(model('deepseek-r1').creator);
+    expect(entry?.benchmarks.sweBench).toEqual(expect.objectContaining({ value: 42.4 }));
+  });
+
+  it('carries a bare-number reading from below and settles it to a reading', () => {
+    // A layer that writes the old bare-number shape (a user-added model)
+    // still shows its figure, without pretending anyone published it.
+    const result = composeCatalog({
+      synced: [model('user-model', { benchmarks: { sweBench: { source: 'DeepSeek' } as never } })],
+      bundled: [{ ...model('user-model'), benchmarks: { sweBench: 88 } } as unknown as ModelEntry],
+      now: NOW,
+    });
+
+    const entry = result.find((m) => m.id === 'user-model');
+    expect(entry?.benchmarks.sweBench).toEqual({ value: 88 });
+  });
+
+  it('lets the winning entry keep its readable reading over a buried one', () => {
+    const result = composeCatalog({
+      bundled: [model('shared', { benchmarks: { sweBench: 42.4 } })],
+      remote: [model('shared', { benchmarks: { sweBench: 51.0 } })],
+      now: NOW,
+    });
+
+    expect(result.find((m) => m.id === 'shared')?.benchmarks.sweBench)
+      .toEqual(expect.objectContaining({ value: 51 }));
+  });
+
+  it('carries nothing from a buried release that also cannot read the key', () => {
+    const result = composeCatalog({
+      bundled: [model('x', { benchmarks: { sweBench: { source: 'DeepSeek' } as never } })],
+      synced: [model('x', { benchmarks: { math500: 88 } })],
+      now: NOW,
+    });
+
+    const entry = result.find((m) => m.id === 'x');
+    expect(entry?.benchmarks.sweBench).toBeUndefined();
+    expect(entry?.benchmarks.math500).toEqual(expect.objectContaining({ value: 88 }));
+  });
 });

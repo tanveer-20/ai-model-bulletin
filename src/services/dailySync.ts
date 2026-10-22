@@ -7,6 +7,7 @@ import { ingestOpenRouter } from '../domain/ingest';
 import type { ExternalBenchmarkRow } from '../domain/ingest/benchmarks';
 import { legacyIdFor, toLegacyModel } from '../domain/catalog/legacy';
 import { COMMUNITY_CREATOR_ID, creatorForSourceId } from '../domain/creators';
+import { settledReadings } from '../domain/measurements';
 
 const SYNCED_MODELS_STORAGE_KEY = 'frontier_radar_synced_models_v3';
 const LAST_SYNC_TIME_KEY = 'frontier_radar_last_sync_timestamp_v3';
@@ -47,14 +48,17 @@ export function loadSavedSyncedModels(): ModelEntry[] {  try {
       list = (liveCatalogData as unknown as ModelEntry[]) || [];
     }
     // Everything read back from a cache is a cached reading, whatever the
-    // snapshot or cache recorded when it was written. Prices are sanitized on
-    // the way out, in case a cache was written before the price maths was
-    // fixed.
+    // snapshot or cache recorded when it was written. Prices are sanitized
+    // on the way out, in case a cache was written before the price maths
+    // was fixed; so are benchmark readings, in case one was written before
+    // a reading had to carry its own number.
     return list.map((model) => {
+      const benchmarks = settledReadings(model.benchmarks);
       if (model.pricing) {
         return {
           ...model,
           origin: 'cached' as const,
+          benchmarks,
           pricing: {
             ...model.pricing,
             inputPer1M: cleanPriceNumber(model.pricing.inputPer1M),
@@ -62,7 +66,7 @@ export function loadSavedSyncedModels(): ModelEntry[] {  try {
           },
         };
       }
-      return { ...model, origin: 'cached' as const };
+      return { ...model, origin: 'cached' as const, benchmarks };
     });
   } catch (err) {
     console.error('Error loading synced models from storage:', err);

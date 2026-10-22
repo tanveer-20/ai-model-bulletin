@@ -74,4 +74,62 @@ test.describe('smoke', () => {
     const count = await page.locator(RELEASE).count();
     expect(count).toBeGreaterThan(0);
   });
+
+  test('prints a dash, never `undefined%`, for readings written without a number', async ({ page }) => {
+    // The defect this pins: caches written before a reading had to carry its
+    // own number held bare numbers and value-less objects, and the table
+    // printed whatever came back as `undefined%`. Whatever a cache wrote,
+    // the table shows a figure or the dash.
+    const staleRelease = (id: string, benchmarks: unknown) => ({
+      id,
+      stableId: `openrouter:cached/${id}`,
+      origin: 'cached',
+      name: id,
+      creator: 'Cached Test Lab',
+      creatorLogoColor: '#8b949e',
+      version: '1',
+      releaseDate: '2026-10-01',
+      releaseDateFormatted: 'Oct 1, 2026',
+      categories: ['General'],
+      headline: '',
+      summaryPoints: [],
+      beatsPredecessor: false,
+      competesWithFrontier: false,
+      specs: { contextWindowTokens: 128000, architecture: 'Transformer' },
+      pricing: { inputPer1M: 1, outputPer1M: 2, isFreeTier: false, freeTierDetails: '' },
+      benchmarks,
+      strengths: [],
+      weaknesses: [],
+      bestFor: [],
+      links: { provider: '', docs: '' },
+      isUserAdded: false,
+      isNew: true,
+      isTrending: false,
+    });
+
+    // One release carries the legacy *bare-number* shape — its figure must
+    // still show; one carries a value-less object — its key must be the
+    // dash; and one shadows a bundled release that has a sourced reading,
+    // which the stale copy must not bury.
+    const staleCache = [
+      staleRelease('stale-numeric', { sweBench: 62.1 }),
+      staleRelease('stale-object', { math500: { source: 'DeepSeek' } }),
+      staleRelease('deepseek-r1', { sweBench: { value: undefined } }),
+    ]
+      // Released "after today" so the newest-first sort puts them on screen.
+      .map((entry) => ({ ...entry, releaseDate: '2026-11-01', releaseDateFormatted: 'Nov 1, 2026' }));
+
+    await blockExternalOrigins(page);
+    await page.addInitScript((cache) => {
+      window.localStorage.setItem('aimb_entered', 'true');
+      window.localStorage.setItem('frontier_radar_synced_models_v3', cache);
+    }, JSON.stringify(staleCache));
+    await page.goto('/#/models');
+
+    // Search down to the stale rows so the assertions read exact cells.
+    await expect(page.locator(RELEASE).first()).toBeVisible();
+    await expect(page.getByText('undefined', { exact: false })).toHaveCount(0);
+    // The legacy bare number is still a figure the reader gets to see.
+    await expect(page.locator('[data-release-id="stale-numeric"]')).toContainText('62.1%');
+  });
 });

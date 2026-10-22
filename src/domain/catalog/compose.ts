@@ -1,5 +1,7 @@
 import type { ModelEntry } from '../../types/model';
 import { isRecentRelease } from './legacy';
+import { measurementValue, settledReadings } from '../measurements';
+import type { Measurement } from '../types';
 
 /**
  * Catalog composition seam.
@@ -36,10 +38,35 @@ export function composeCatalog({
 }: ComposeCatalogInput): ModelEntry[] {
   const map = new Map<string, ModelEntry>();
 
-  // Lowest precedence first, so higher precedence overwrites in place.
+  /**
+   * A reading someone published does not disappear because a copy of the
+   * same release walks over it. Whatever layer a release belongs to after
+   * precedence, its benchmark map is settled on the way in, and when the
+   * winning entry cannot even read a key the buried one could, the buried
+   * reading is carried forward — with the provenance that makes it true.
+   */
   const apply = (models: ModelEntry[]) => {
-    for (const model of models) {
-      map.set(model.id, model);
+    for (const incoming of models) {
+      const model = { ...incoming, benchmarks: settledReadings(incoming.benchmarks) };
+      const buried = map.get(model.id);
+      if (!buried) {
+        map.set(model.id, model);
+        continue;
+      }
+
+      const buriedReadings = buried.benchmarks ?? {};
+      const mine = model.benchmarks ?? {};
+      const carried: Partial<Record<string, Measurement>> = {};
+      for (const key of Object.keys(buriedReadings) as (keyof ModelEntry['benchmarks'])[]) {
+        // The settled release wins by precedence unless it cannot read a
+        // key that the buried release could.
+        if (measurementValue(mine[key]) === undefined && measurementValue(buriedReadings[key]) !== undefined) {
+          carried[key] = buriedReadings[key];
+        }
+      }
+      map.set(model.id, Object.keys(carried).length > 0
+        ? { ...model, benchmarks: { ...mine, ...carried } }
+        : model);
     }
   };
 

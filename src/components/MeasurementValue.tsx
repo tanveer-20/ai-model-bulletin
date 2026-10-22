@@ -1,4 +1,4 @@
-import { provenanceNote } from '../domain/measurements';
+import { measurementValue, provenanceNote } from '../domain/measurements';
 import type { Measurement } from '../domain/types';
 
 /**
@@ -16,11 +16,16 @@ export const MeasurementValue: React.FC<{
   fallback?: string;
   className?: string;
 }> = ({ measurement, format, fallback = '—', className }) => {
-  const note = provenanceNote(measurement);
+  // A reading is shown only when it can produce a number. A measurement
+  // object that never carried one — a shape an older cache writes — says
+  // the dash, which is what the table would have said with nothing at all,
+  // instead of printing an accident like `undefined%`.
+  const value = measurementValue(measurement);
+  const note = value !== undefined ? provenanceNote(measurement) : undefined;
 
   return (
     <span className={className} title={note}>
-      {measurement ? (format ? format(measurement.value) : measurement.value) : fallback}
+      {value !== undefined ? (format ? format(value) : value) : fallback}
     </span>
   );
 };

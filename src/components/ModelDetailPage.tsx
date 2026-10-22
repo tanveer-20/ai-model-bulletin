@@ -6,6 +6,7 @@ import {
 import type { ModelEntry } from '../types/model';
 import { formatPublishedPrice } from '../utils/formatters';
 import { displayName } from '../domain/catalog/legacy';
+import { measurementValue } from '../domain/measurements';
 import { MeasurementNote, MeasurementValue } from './MeasurementValue';
 
 type DetailTab = 'overview' | 'benchmarks' | 'showdown' | 'specs';
@@ -63,8 +64,14 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
     { key: 'mmluPro' as const, label: 'MMLU-Pro', desc: 'Assesses broad knowledge across 14 diverse academic disciplines.', color: 'var(--accent-amber)' },
     { key: 'humanEval' as const, label: 'HumanEval', desc: 'Measures basic python coding and algorithm generation.', color: 'var(--accent-rose)' },
   ]
-    // One colour for the bars; the metric is named on the row.
-    .map((bench) => ({ ...bench, value: model.benchmarks[bench.key], color: 'var(--accent-emerald)' }));
+    // One colour for the bars; the metric is named on the row. A reading is
+    // only drawn when it carries its own number — a value it lost is the
+    // row's absence, not a bar that prints an accident.
+    .map((bench) => ({
+      ...bench,
+      value: measurementValue(model.benchmarks[bench.key]),
+      reading: model.benchmarks[bench.key],
+    }));
 
   // Find related models from the same creator
   const relatedModels = allModels.filter((m) => m.creator === model.creator && m.id !== model.id);
@@ -286,17 +293,17 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                   bench.value != null ? (
                     <div key={bench.label} className="benchmark-row u-items-start" >
                       <div className="benchmark-label u-flex u-column" >
-                        <span>{bench.value.label ?? bench.label}</span>
+                        <span>{bench.reading?.label ?? bench.label}</span>
                         <span className="u-text-xs u-muted" style={{ marginTop: '0.1rem', fontWeight: 400, whiteSpace: 'normal', lineHeight: 1.2 }}>{bench.desc}</span>
-                        <MeasurementNote measurement={bench.value} />
+                        <MeasurementNote measurement={bench.reading} />
                       </div>
                       <div className="benchmark-bar-track" style={{ marginTop: '0.2rem' }}>
                         <div
                           className="benchmark-bar-fill"
-                          style={{ width: `${bench.value.value}%`, background: bench.color }}
+                          style={{ width: `${bench.value}%`, background: bench.color }}
                         />
                       </div>
-                      <span className="benchmark-value mono" style={{ marginTop: '0.1rem' }}>{bench.value.value}%</span>
+                      <span className="benchmark-value mono" style={{ marginTop: '0.1rem' }}>{bench.value}%</span>
                     </div>
                   ) : null
                 )}
@@ -380,7 +387,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                           <span className="u-text-xs u-muted u-uppercase">{model.name}</span>
                           <span className="mono u-text-md u-secondary">
                             <MeasurementValue
-                              measurement={bench.value}
+                              measurement={bench.reading}
                               format={(value) => `${value}%`}
                             />
                           </span>
