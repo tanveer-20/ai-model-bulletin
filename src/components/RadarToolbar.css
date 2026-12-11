@@ -70,6 +70,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 38px;
   padding: 8px 12px;
   border-radius: var(--radius-md);
   background-color: var(--bg-secondary);
@@ -215,4 +216,40 @@
 .radar-count strong {
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+.radar-palette-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.radar-palette-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.radar-palette-btn kbd,
+.radar-palette-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
 }

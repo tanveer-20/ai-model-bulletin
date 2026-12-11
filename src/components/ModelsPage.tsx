@@ -46,6 +46,7 @@ interface ModelsPageProps {
   comparingIds?: string[];
   onToggleCompare?: (id: string) => void;
   onNavigateToCompare?: () => void;
+  onOpenPalette?: () => void;
 }
 
 export const ModelsPage: React.FC<ModelsPageProps> = ({
@@ -62,6 +63,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   comparingIds = [],
   onToggleCompare,
   onNavigateToCompare,
+  onOpenPalette,
 }) => {
   const [filter, setFilter] = useState<RadarFilter>(DEFAULT_FILTER);
   // The table is the better surface for a wide screen: it aligns the values,
@@ -72,7 +74,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       ? 'table'
       : 'grid'
   );
-  const [displayLimit, setDisplayLimit] = useState(36);
+  const [displayLimit, setDisplayLimit] = useState(60);
 
   // The state of the catalogue, said once at the top of the list.
   const catalogue = useMemo(
@@ -134,6 +136,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         <div className="topbar-actions">
           {comparingIds.length > 0 && onNavigateToCompare && (
             <button
+              type="button"
               className="topbar-compare-badge"
               onClick={onNavigateToCompare}
               title="Open comparison showdown"
@@ -144,23 +147,29 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
           )}
 
           <button
+            type="button"
             className="action-icon-btn"
             onClick={onRunSync}
             title="Sync latest drops"
+            aria-label="Sync latest drops"
           >
             <RefreshCw size={16} className={isSyncing ? 'spin-animation' : ''} />
           </button>
           <button
+            type="button"
             className="action-icon-btn"
             onClick={onOpenAddModal}
             title="Add custom model"
+            aria-label="Add custom model"
           >
             <Plus size={16} />
           </button>
           <button
+            type="button"
             className="action-icon-btn"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             title="Toggle color theme"
+            aria-label="Toggle color theme"
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -172,7 +181,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         filter={filter}
         onFilterChange={(next) => {
           setFilter(next);
-          setDisplayLimit(36);
+          setDisplayLimit(60);
         }}
         models={allModels}
         savedIds={userData.bookmarks}
@@ -180,6 +189,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         resultCount={filteredModels.length}
+        onOpenPalette={onOpenPalette}
       />
 
       {/* ====================================================================
@@ -197,7 +207,6 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 data-release-id={model.id}
                 className={`model-intel-card animate-fade-in ${isComparing ? 'is-comparing' : ''}`}
                 style={{ animationDelay: `${(idx % 12) * 35}ms` }}
-                onClick={() => onOpenModel(model.id)}
               >
                 {/* Card Top: Creator + Recency + Badge */}
                 <div className="model-card-top">
@@ -258,25 +267,22 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 {/* The figures this release has. A cell with nothing in it is
                     left out: a row of dashes is not information. */}
                 <div className="model-telemetry-matrix">
-                  {model.benchmarks.sweBench && (
-                    <div className="telemetry-cell">
-                      <span className="telemetry-cell-label">SWE</span>
-                      <MeasurementValue
-                        measurement={model.benchmarks.sweBench}
-                        format={(value) => `${value}%`}
-                        className="telemetry-cell-value mono tabular-nums"
-                      />
-                    </div>
-                  )}
-
-                  {model.benchmarks.chatbotArenaElo && (
-                    <div className="telemetry-cell">
-                      <span className="telemetry-cell-label">Elo</span>
-                      <MeasurementValue
-                        measurement={model.benchmarks.chatbotArenaElo}
-                        className="telemetry-cell-value mono tabular-nums"
-                      />
-                    </div>
+                  {[
+                    { key: 'sweBench' as const, label: 'SWE', format: (value: number) => `${value}%` },
+                    { key: 'gpqaDiamond' as const, label: 'GPQA', format: (value: number) => `${value}%` },
+                    { key: 'chatbotArenaElo' as const, label: 'Elo' },
+                    { key: 'tokensPerSecond' as const, label: 'Speed', format: (value: number) => `${value} t/s` },
+                  ].map((cell) =>
+                    model.benchmarks[cell.key] ? (
+                      <div key={cell.key} className="telemetry-cell">
+                        <span className="telemetry-cell-label">{cell.label}</span>
+                        <MeasurementValue
+                          measurement={model.benchmarks[cell.key]}
+                          format={cell.format}
+                          className="telemetry-cell-value mono tabular-nums"
+                        />
+                      </div>
+                    ) : null
                   )}
 
                   <div className="telemetry-cell">
@@ -307,10 +313,11 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 </div>
 
                 {/* Card Action Footer */}
-                <div className="model-card-footer" onClick={(e) => e.stopPropagation()}>
+                <div className="model-card-footer">
                   <div className="card-action-group">
                     {onToggleCompare && (
                       <button
+                        type="button"
                         className={`card-compare-btn ${isComparing ? 'active' : ''}`}
                         onClick={() => onToggleCompare(model.id)}
                         title={isComparing ? 'Remove from comparison' : 'Add to side-by-side comparison'}
@@ -417,7 +424,16 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                     <td>
                       <div className="u-flex u-column" style={{ gap: '2px' }}>
                         <span className="u-bold u-primary">
-                          {displayName(model)}
+                          <button
+                            type="button"
+                            className="model-card-open"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenModel(model.id);
+                            }}
+                          >
+                            {displayName(model)}
+                          </button>
                         </span>
                         {showsFreshnessBadge(model, catalogue.state) ? (
                           <span className="u-text-xs" style={{ color: 'var(--accent-blue)' }}>
@@ -516,10 +532,10 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
         <div className="u-center-text u-mt-4" style={{ paddingBottom: '2rem' }}>
           <button
             className="pill-btn u-text-s u-semibold"
-            onClick={() => setDisplayLimit((prev) => prev + 24)}
+            onClick={() => setDisplayLimit((prev) => prev + 60)}
              style={{ padding: '0.65rem 2rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-strong)' }}
           >
-            Load Next Batch ({filteredModels.length - displayLimit} more models)
+            Load Next Batch ({filteredModels.length - displayLimit} more releases)
           </button>
         </div>
       )}
@@ -576,13 +592,15 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 <span className="provider-dot" style={{ backgroundColor: m.creatorLogoColor }} />
                 <span>{m.name}</span>
                 {onToggleCompare && (
-                  <span
+                  <button
+                    type="button"
                     className="compare-tray-chip-remove"
+                    aria-label={`Remove ${m.name} from comparison`}
                     onClick={() => onToggleCompare(m.id)}
                     title="Remove"
                   >
                     <X size={12} />
-                  </span>
+                  </button>
                 )}
               </span>
             ))}

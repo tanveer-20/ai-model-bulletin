@@ -15,6 +15,7 @@ import {
 import type { ModelEntry } from '../types/model';
 import { formatTokenPrice, formatPublishedPricePair } from '../utils/formatters';
 import { measurementValue } from '../domain/measurements';
+import { pickWinner } from '../domain/compare/rows';
 import { MeasurementValue } from './MeasurementValue';
 import { CompareMatrix } from './CompareMatrix';
 import './CompareMatrix.css';
@@ -26,6 +27,15 @@ interface ComparePageProps {
   onClearCompare: () => void;
   onOpenModel: (id: string) => void;
 }
+
+const BENCHMARK_ROWS = [
+  { key: 'sweBench' as const, label: 'SWE-bench Verified', color: 'var(--accent-emerald)', max: 100, isPercent: true },
+  { key: 'chatbotArenaElo' as const, label: 'Chatbot Arena Elo', color: 'var(--accent-amber)', max: 1550, isPercent: false },
+  { key: 'math500' as const, label: 'MATH-500 Reasoning', color: 'var(--accent-indigo)', max: 100, isPercent: true },
+  { key: 'gpqaDiamond' as const, label: 'GPQA Diamond (PhD Level)', color: 'var(--accent-blue)', max: 100, isPercent: true },
+  { key: 'mmluPro' as const, label: 'MMLU-Pro Multi-discipline', color: 'var(--accent-purple)', max: 100, isPercent: true },
+  { key: 'tokensPerSecond' as const, label: 'Generation Speed (tok/s)', color: 'var(--accent-emerald)', max: 160, isPercent: false },
+];
 
 export const ComparePage: React.FC<ComparePageProps> = ({
   allModels,
@@ -48,51 +58,56 @@ export const ComparePage: React.FC<ComparePageProps> = ({
         setIsDropdownOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsDropdownOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    if (isDropdownOpen) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isDropdownOpen]);
 
   const handleApplyPreset = (ids: string[]) => {
     onClearCompare();
     ids.forEach((id) => onToggleCompare(id));
   };
 
-  const benchmarkRows = [
-    { key: 'sweBench' as const, label: 'SWE-bench Verified', color: 'var(--accent-emerald)', max: 100, isPercent: true },
-    { key: 'chatbotArenaElo' as const, label: 'Chatbot Arena Elo', color: 'var(--accent-amber)', max: 1550, isPercent: false },
-    { key: 'math500' as const, label: 'MATH-500 Reasoning', color: 'var(--accent-indigo)', max: 100, isPercent: true },
-    { key: 'gpqaDiamond' as const, label: 'GPQA Diamond (PhD Level)', color: 'var(--accent-blue)', max: 100, isPercent: true },
-    { key: 'mmluPro' as const, label: 'MMLU-Pro Multi-discipline', color: 'var(--accent-purple)', max: 100, isPercent: true },
-    { key: 'tokensPerSecond' as const, label: 'Generation Speed (tok/s)', color: 'var(--accent-emerald)', max: 160, isPercent: false },
-  ];
-
-  // Calculate winner model ID for each benchmark
+  // Calculate winner model ID for each benchmark (reusing domain pickWinner so
+  // unknown readings and ties never receive a false LEADER badge)
   const winners = useMemo(() => {
     const map: Record<string, string | null> = {};
     if (selectedModels.length < 2) return map;
 
-    benchmarkRows.forEach((bench) => {
-      let maxVal = -1;
-      let winnerId: string | null = null;
-      let countWithMax = 0;
-
-      selectedModels.forEach((m) => {
-        const val = measurementValue(m.benchmarks[bench.key]) ?? 0;
-        if (val > maxVal) {
-          maxVal = val;
-          winnerId = m.id;
-          countWithMax = 1;
-        } else if (val === maxVal && val > 0) {
-          countWithMax++;
-        }
-      });
-
-      // Only declare a leader if they strictly beat others and score > 0
-      map[bench.key] = countWithMax === 1 ? winnerId : null;
+    BENCHMARK_ROWS.forEach((bench) => {
+      const winnerIndex = pickWinner(
+        selectedModels.map((m) => measurementValue(m.benchmarks[bench.key]) ?? null),
+        true
+      );
+      map[bench.key] = winnerIndex !== null ? selectedModels[winnerIndex].id : null;
     });
 
     return map;
   }, [selectedModels]);
+
+  const filteredDropdownModels = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return allModels
+      .filter((m) => !comparingIds.includes(m.id))
+      .filter(
+        (m) =>
+          !query ||
+          m.name.toLowerCase().includes(query) ||
+          m.creator.toLowerCase().includes(query) ||
+          (m.badge || '').toLowerCase().includes(query)
+      )
+      .slice(0, 10);
+  }, [allModels, comparingIds, searchQuery]);
 
   return (
     <div className="feed-page">
@@ -177,50 +192,62 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             <input
               type="text"
               placeholder={`Add a release to compare (${selectedModels.length}/3 selected)...`}
+              aria-label="Search releases to add to comparison"
               className="u-full u-radius-md u-border u-primary u-text-s" style={{ padding: '8px 36px 8px 12px', background: 'var(--bg-primary)', outline: 'none' }}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 if (!isDropdownOpen) setIsDropdownOpen(true);
               }}
+              onFocus={() => setIsDropdownOpen(true)}
               onClick={() => setIsDropdownOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setIsDropdownOpen(false);
+                }
+              }}
             />
-            <ChevronDown
-              size={15}
-              className="u-muted" style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
-            />
+            {searchQuery ? (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+                className="u-bg-none u-border-none u-cursor-pointer u-muted u-flex u-items-center u-center"
+                style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', padding: '4px' }}
+              >
+                <X size={14} />
+              </button>
+            ) : (
+              <ChevronDown
+                size={15}
+                className="u-muted" style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+              />
+            )}
           </div>
 
           {isDropdownOpen && (
             <div
               className="u-full u-overflow-y u-radius-lg u-flex u-column" style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, maxHeight: '320px', background: 'var(--bg-card)', backdropFilter: 'blur(16px)', border: '1px solid var(--border-strong)', boxShadow: 'var(--shadow-modal)', zIndex: 100, padding: '8px' }}
             >
-              {allModels
-                .filter((m) => !comparingIds.includes(m.id))
-                .filter((m) =>
-                  m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                  m.creator.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                  m.badge.toLowerCase().includes(searchQuery.toLowerCase())
-                )
-                .slice(0, 10)
-                .map((m) => (
-                  <div
+              {filteredDropdownModels.length > 0 ? (
+                filteredDropdownModels.map((m) => (
+                  <button
                     key={m.id}
-                    className="u-radius-md u-cursor-pointer u-flex u-items-center u-between u-gap-8px" style={{ padding: '10px 12px', transition: 'background var(--transition-fast)' }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-secondary)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                    type="button"
+                    className="compare-dropdown-item u-radius-md u-flex u-items-center u-between u-gap-8px"
                     onClick={() => {
                       onToggleCompare(m.id);
                       setSearchQuery('');
                       setIsDropdownOpen(false);
                     }}
                   >
-                    <div>
+                    <div className="u-left-text">
                       <div className="u-bold u-primary" style={{ fontSize: '0.88rem' }}>
                         {m.name}
                       </div>
                       <div className="u-muted" style={{ fontSize: '0.74rem' }}>
-                        {m.creator} • {m.badge} • SWE:{' '}
+                        {m.creator}{m.badge ? ` • ${m.badge}` : ''} • SWE:{' '}
                         <MeasurementValue
                           measurement={m.benchmarks.sweBench}
                           format={(value) => `${value}%`}
@@ -230,8 +257,15 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                     <span className="u-text-xs u-accent u-semibold">
                       + Add
                     </span>
-                  </div>
-                ))}
+                  </button>
+                ))
+              ) : (
+                <div className="u-text-sm u-muted u-center-text" style={{ padding: '14px 12px' }}>
+                  {searchQuery.trim()
+                    ? `No matching releases found for "${searchQuery.trim()}"`
+                    : 'All available releases are already selected'}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -283,9 +317,11 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                 </div>
 
                 <button
+                  type="button"
                   className="action-icon-btn"
                   onClick={() => onToggleCompare(model.id)}
                   title="Remove from showdown"
+                  aria-label={`Remove ${model.name} from showdown`}
                   style={{ width: 28, height: 28 }}
                 >
                   <X size={14} />
@@ -308,7 +344,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
                   Key Benchmarks
                 </div>
 
-                {benchmarkRows.map((bench) => {
+                {BENCHMARK_ROWS.map((bench) => {
                   const reading = model.benchmarks[bench.key];
                   const val = measurementValue(reading);
                   const isLeader = winners[bench.key] === model.id;

@@ -42,6 +42,7 @@ export function columnsWithValues(
 /** The benchmark columns the table can show. */
 export const BENCHMARK_COLUMNS: { key: BenchmarkKey; label: string }[] = [
   { key: 'sweBench', label: 'SWE-bench' },
+  { key: 'gpqaDiamond', label: 'GPQA Diamond' },
   { key: 'chatbotArenaElo', label: 'Arena Elo' },
   { key: 'tokensPerSecond', label: 'Speed' },
 ];

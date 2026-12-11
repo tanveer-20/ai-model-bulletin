@@ -43,6 +43,7 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
   });
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [copiedPostId, setCopiedPostId] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
 
   // Admin Topic Generator State
   const [adminTopic, setAdminTopic] = useState('');
@@ -51,7 +52,7 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
   const [publishStatus, setPublishStatus] = useState<string | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const shareTimerRef = useRef<number | null>(null);
 
   // Fetch from Supabase and merge with the full curriculum pool
   const fetchPosts = useCallback(async () => {
@@ -239,6 +240,10 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
   /** Copy a link to the article, so it can be shared. */
   const handleShare = async (post: FeedPost) => {
     const link = `${window.location.origin}${window.location.pathname}#/feed`;
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = null;
+    }
 
     try {
       if (navigator.clipboard?.writeText) {
@@ -247,22 +252,39 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
         await window.prompt('Copy this link', `${post.title} — ${link}`);
       }
       setCopiedPostId(post.id);
-      setTimeout(() => setCopiedPostId(null), 2000);
+      setShareStatus(`Copied link to "${post.title}".`);
+      shareTimerRef.current = window.setTimeout(() => {
+        setCopiedPostId(null);
+        setShareStatus(null);
+        shareTimerRef.current = null;
+      }, 2500);
     } catch {
       // The clipboard may be refused; say so rather than failing silently.
       setCopiedPostId(null);
-      setPublishStatus('The link could not be copied.');
+      setShareStatus('The link could not be copied.');
+      shareTimerRef.current = window.setTimeout(() => {
+        setShareStatus(null);
+        shareTimerRef.current = null;
+      }, 3500);
     }
   };
 
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
   const scrollToTop = () => {
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const visible = allPosts.slice(0, visibleCount);
 
   return (
-    <div className="feed-page" ref={scrollContainerRef} style={{ paddingBottom: '100px' }}>
+    <div className="feed-page" style={{ paddingBottom: '100px' }}>
       {/* Header */}
       <div className="feed-header u-mb-3" >
         <div>
@@ -279,6 +301,12 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
           </span>
         </div>
       </div>
+
+      {shareStatus && (
+        <div className="feed-share-status" role="status" aria-live="polite">
+          {shareStatus}
+        </div>
+      )}
 
       {/* Admin Topic Publisher Box */}
       {isAdmin && (
@@ -457,13 +485,15 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
             {/* Tags */}
             <div className="u-flex u-wrap u-mt-4" style={{ gap: '0.4rem' }}>
               {post.tags.map(tag => (
-                <span
+                <button
                   key={tag}
+                  type="button"
                   onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-                  className="u-text-xs u-cursor-pointer u-medium" style={{ padding: '0.2rem 0.6rem', borderRadius: '4px', backgroundColor: activeTag === tag ? 'var(--accent-blue)' : 'var(--bg-secondary)', color: activeTag === tag ? '#fff' : 'var(--text-muted)', transition: 'all 0.15s ease' }}
+                  aria-pressed={activeTag === tag}
+                  className="u-text-xs u-cursor-pointer u-medium u-border-none" style={{ padding: '0.2rem 0.6rem', borderRadius: '4px', backgroundColor: activeTag === tag ? 'var(--accent-blue)' : 'var(--bg-secondary)', color: activeTag === tag ? '#fff' : 'var(--text-muted)', transition: 'all 0.15s ease' }}
                 >
                   {tag}
-                </span>
+                </button>
               ))}
             </div>
 
@@ -540,8 +570,10 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
 
       {/* Scroll to top FAB */}
       <button
+        type="button"
         onClick={scrollToTop}
-        className="u-primary u-flex u-items-center u-center u-cursor-pointer" style={{ position: 'fixed', bottom: '80px', right: '1rem', width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)', zIndex: 50, transition: 'transform 0.2s ease' }}
+        className="feed-scroll-top"
+        aria-label="Back to top"
         title="Back to top"
       >
         <ChevronUp size={18} />

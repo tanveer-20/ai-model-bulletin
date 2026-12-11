@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   ArrowLeft, Star, GitCompare, ExternalLink, ChevronRight,
   Zap, Shield, Brain, Code, DollarSign, Target, AlertTriangle, MessageSquare
 } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
-import { formatPublishedPrice } from '../utils/formatters';
+import { formatPublishedPrice, formatContextWindow } from '../utils/formatters';
 import { displayName } from '../domain/catalog/legacy';
 import { measurementValue } from '../domain/measurements';
 import { MeasurementNote, MeasurementValue } from './MeasurementValue';
@@ -39,6 +39,23 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
   const [activeTab, setActiveTab] = useState<DetailTab>('overview');
   const [noteText, setNoteText] = useState(userNote?.note || '');
   const [noteRating, setNoteRating] = useState(userNote?.rating || 0);
+  const [noteSaved, setNoteSaved] = useState(false);
+  const saveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showReleaseSnapshot =
+    model.summaryPoints.length === 0 &&
+    model.strengths.length === 0 &&
+    model.weaknesses.length === 0 &&
+    model.bestFor.length === 0 &&
+    !model.beatsPredecessor?.highlight;
 
   // A release that has no commentary has no Showdown tab: the tab would be
   // four empty paragraphs, and an empty tab is a slot, not information.
@@ -153,6 +170,51 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
         {/* === OVERVIEW === */}
         {activeTab === 'overview' && (
           <>
+            {/* Release Snapshot when synced/minimal releases lack editorial overview */}
+            {showReleaseSnapshot && (
+              <div className="detail-card">
+                <h3 className="detail-card-title">
+                  <Code size={16} className="u-muted" />
+                  Release Snapshot
+                </h3>
+                <div className="detail-snapshot-grid">
+                  <div className="spec-item">
+                    <span className="spec-label">Context Window</span>
+                    <span className="spec-value mono">
+                      {formatContextWindow(model.specs.contextWindowTokens)}
+                    </span>
+                  </div>
+                  <div className="spec-item">
+                    <span className="spec-label">Pricing (In / Out)</span>
+                    <span
+                      className="spec-value mono"
+                      title={
+                        model.pricing.isFreeTier
+                          ? 'Free access available'
+                          : model.pricing.inputPer1M == null || model.pricing.outputPer1M == null
+                            ? 'No published price for this release.'
+                            : undefined
+                      }
+                    >
+                      {model.pricing.isFreeTier
+                        ? 'Free access'
+                        : model.pricing.inputPer1M == null && model.pricing.outputPer1M == null
+                          ? '—'
+                          : `${formatPublishedPrice(model.pricing.inputPer1M)} / ${formatPublishedPrice(model.pricing.outputPer1M)}`}
+                    </span>
+                  </div>
+                  <div className="spec-item">
+                    <span className="spec-label">Architecture</span>
+                    <span className="spec-value">{model.specs.architecture}</span>
+                  </div>
+                  <div className="spec-item">
+                    <span className="spec-label">License</span>
+                    <span className="spec-value">{model.specs.license}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Summary Points */}
             {model.summaryPoints.length > 0 && (
               <div className="detail-card">
@@ -169,7 +231,7 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             )}
 
             {/* Evolution from Predecessor */}
-            {model.beatsPredecessor?.highlight && model.beatsPredecessor.keyGains.length > 0 && (
+            {model.beatsPredecessor?.highlight && model.beatsPredecessor.keyGains?.length > 0 && (
               <div className="detail-card">
                 <h3 className="detail-card-title">
                   <Zap size={16} className="u-muted" />
@@ -255,6 +317,8 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
+                      type="button"
+                      aria-label={`Rate ${star} out of 5 stars`}
                       onClick={() => setNoteRating(star)}
                       style={{ padding: '0.15rem' }}
                     >
@@ -268,13 +332,30 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
                     </button>
                   ))}
                 </div>
-                <button
-                  className="btn-primary u-text-sm"
-                   style={{ marginLeft: 'auto' }}
-                  onClick={() => onSaveNote(model.id, noteText, noteRating, userNote?.customTags || [])}
-                >
-                  Save Note
-                </button>
+                <div className="u-flex u-items-center u-gap-2" style={{ marginLeft: 'auto' }}>
+                  {noteSaved && (
+                    <span className="note-save-status" role="status" aria-live="polite">
+                      Saved
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-primary u-text-sm"
+                    onClick={() => {
+                      onSaveNote(model.id, noteText, noteRating, userNote?.customTags || []);
+                      setNoteSaved(true);
+                      if (saveTimerRef.current !== null) {
+                        window.clearTimeout(saveTimerRef.current);
+                      }
+                      saveTimerRef.current = window.setTimeout(() => {
+                        setNoteSaved(false);
+                        saveTimerRef.current = null;
+                      }, 2500);
+                    }}
+                  >
+                    Save Note
+                  </button>
+                </div>
               </div>
             </div>
           </>
@@ -332,38 +413,40 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
             </div>
 
             {/* vs Predecessor Side-by-Side */}
-            <div className="detail-card" style={{ padding: '1.25rem' }}>
-              <div className="u-flex u-items-center u-between u-mb-4">
-                <h3 className="detail-card-title" style={{ margin: 0 }}>Generational Leap</h3>
-                <span className="badge badge-frontier u-text-xs" >vs {model.predecessor}</span>
-              </div>
-              <div className="u-flex u-column u-gap-2">
-                {model.beatsPredecessor.benchmarkDelta.split('|').map((item, idx) => {
-                  const parts = item.split(':');
-                  if (parts.length < 2) return <div key={idx} className="mono u-text-sm u-secondary" >{item.trim()}</div>;
-                  
-                  const label = parts[0].trim();
-                  const vsParts = parts[1].split('vs');
-                  
-                  const currentVal = vsParts[0].trim();
-                  const predVal = vsParts.length > 1 ? vsParts[1].replace(/\(.*\)/, '').trim() : '—';
-                  
-                  return (
-                    <div key={idx} className="u-grid u-gap-2 u-items-center u-p-2 u-radius-md" style={{ gridTemplateColumns: '1fr 1fr 1fr', background: 'var(--bg-primary)' }}>
-                      <span className="u-text-xs u-semibold u-muted">{label}</span>
-                      <div className="u-flex u-column u-items-start">
-                        <span className="u-text-xs u-muted u-uppercase">{model.predecessor}</span>
-                        <span className="mono u-text-md u-secondary" >{predVal}</span>
+            {model.beatsPredecessor?.benchmarkDelta && (
+              <div className="detail-card" style={{ padding: '1.25rem' }}>
+                <div className="u-flex u-items-center u-between u-mb-4">
+                  <h3 className="detail-card-title" style={{ margin: 0 }}>Generational Leap</h3>
+                  <span className="badge badge-frontier u-text-xs" >vs {model.predecessor}</span>
+                </div>
+                <div className="u-flex u-column u-gap-2">
+                  {model.beatsPredecessor.benchmarkDelta.split('|').map((item, idx) => {
+                    const parts = item.split(':');
+                    if (parts.length < 2) return <div key={idx} className="mono u-text-sm u-secondary" >{item.trim()}</div>;
+                    
+                    const label = parts[0].trim();
+                    const vsParts = parts[1].split('vs');
+                    
+                    const currentVal = vsParts[0].trim();
+                    const predVal = vsParts.length > 1 ? vsParts[1].replace(/\(.*\)/, '').trim() : '—';
+                    
+                    return (
+                      <div key={idx} className="u-grid u-gap-2 u-items-center u-p-2 u-radius-md" style={{ gridTemplateColumns: '1fr 1fr 1fr', background: 'var(--bg-primary)' }}>
+                        <span className="u-text-xs u-semibold u-muted">{label}</span>
+                        <div className="u-flex u-column u-items-start">
+                          <span className="u-text-xs u-muted u-uppercase">{model.predecessor}</span>
+                          <span className="mono u-text-md u-secondary" >{predVal}</span>
+                        </div>
+                        <div className="u-flex u-column u-items-end" style={{ borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
+                          <span className="u-text-xs u-emerald u-uppercase u-bold">{model.name}</span>
+                          <span className="mono u-text-md u-emerald u-bold" >{currentVal}</span>
+                        </div>
                       </div>
-                      <div className="u-flex u-column u-items-end" style={{ borderLeft: '1px solid var(--border-subtle)', paddingLeft: '0.5rem' }}>
-                        <span className="u-text-xs u-emerald u-uppercase u-bold">{model.name}</span>
-                        <span className="mono u-text-md u-emerald u-bold" >{currentVal}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* vs Successor Side-by-Side (if exists) */}
             {successor && (
@@ -429,70 +512,67 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
         {activeTab === 'showdown' && (
           <>
             {/* Frontier Stance */}
-            <div className="detail-card">
-              <h3 className="detail-card-title">
-                <Zap size={16} className="u-muted" />
-                Frontier Position
-              </h3>
-              <p className="u-text-l u-primary u-lh-16">
-                {model.competesWithFrontier.stance}
-              </p>
-              <p className="u-text-s u-muted u-mt-2">
-                <strong>Key Differentiator:</strong> {model.competesWithFrontier.keyDifferentiator}
-              </p>
-            </div>
+            {(model.competesWithFrontier.stance || model.competesWithFrontier.keyDifferentiator) && (
+              <div className="detail-card">
+                <h3 className="detail-card-title">
+                  <Zap size={16} className="u-muted" />
+                  Frontier Position
+                </h3>
+                {model.competesWithFrontier.stance && (
+                  <p className="u-text-l u-primary u-lh-16">
+                    {model.competesWithFrontier.stance}
+                  </p>
+                )}
+                {model.competesWithFrontier.keyDifferentiator && (
+                  <p className="u-text-s u-muted u-mt-2">
+                    <strong>Key Differentiator:</strong> {model.competesWithFrontier.keyDifferentiator}
+                  </p>
+                )}
+              </div>
+            )}
 
-            {/* vs Anthropic */}
-            <div className="showdown-card" style={{ paddingBottom: '12px' }}>
-              <div className="showdown-header" >
-                <span className="u-heavy" style={{ color: 'var(--accent-amber)' }}>vs Anthropic Claude Fable 5</span>
-              </div>
-              <div className="showdown-body" style={{ paddingBottom: '8px' }}>
-                <p>{model.competesWithFrontier.vsAnthropic}</p>
-              </div>
-              <div style={{ padding: '0 20px 12px 20px' }}>
-                <button 
-                  className="pill-btn u-full" 
-                   
-                  onClick={() => {
-                     // Add both to compare
-                     onToggleCompare(model.id);
-                     if (model.id !== 'claude-fable-5') {
-                        onToggleCompare('claude-fable-5');
-                     }
-                  }}
-                >
-                  <GitCompare size={14} style={{ marginRight: '6px' }} />
-                  Compare Side-by-Side
-                </button>
-              </div>
-            </div>
-
-            {/* vs OpenAI */}
-            <div className="showdown-card" style={{ paddingBottom: '12px' }}>
-              <div className="showdown-header" >
-                <span className="u-heavy" style={{ color: 'var(--accent-amber)' }}>vs OpenAI GPT-5.6 Sol</span>
-              </div>
-              <div className="showdown-body" style={{ paddingBottom: '8px' }}>
-                <p>{model.competesWithFrontier.vsOpenAI}</p>
-              </div>
-              <div style={{ padding: '0 20px 12px 20px' }}>
-                <button 
-                  className="pill-btn u-full" 
-                   
-                  onClick={() => {
-                     // Add both to compare
-                     onToggleCompare(model.id);
-                     if (model.id !== 'gpt-5-6-sol') {
-                        onToggleCompare('gpt-5-6-sol');
-                     }
-                  }}
-                >
-                  <GitCompare size={14} style={{ marginRight: '6px' }} />
-                  Compare Side-by-Side
-                </button>
-              </div>
-            </div>
+            {[
+              {
+                targetId: 'claude-fable-5',
+                selfTitle: 'Within Anthropic Lineup',
+                vsTitle: 'vs Anthropic Claude Fable 5',
+                body: model.competesWithFrontier.vsAnthropic,
+              },
+              {
+                targetId: 'gpt-5-6-sol',
+                selfTitle: 'Within OpenAI Lineup',
+                vsTitle: 'vs OpenAI GPT-5.6 Sol',
+                body: model.competesWithFrontier.vsOpenAI,
+              },
+            ]
+              .filter((card) => Boolean(card.body?.trim()))
+              .map((card) => (
+                <div key={card.targetId} className="showdown-card" style={{ paddingBottom: '12px' }}>
+                  <div className="showdown-header">
+                    <span className="u-heavy" style={{ color: 'var(--accent-amber)' }}>
+                      {model.id === card.targetId ? card.selfTitle : card.vsTitle}
+                    </span>
+                  </div>
+                  <div className="showdown-body" style={{ paddingBottom: '8px' }}>
+                    <p>{card.body}</p>
+                  </div>
+                  {model.id !== card.targetId && allModels.some((m) => m.id === card.targetId) && (
+                    <div style={{ padding: '0 20px 12px 20px' }}>
+                      <button
+                        type="button"
+                        className="pill-btn u-full"
+                        onClick={() => {
+                          onToggleCompare(model.id);
+                          onToggleCompare(card.targetId);
+                        }}
+                      >
+                        <GitCompare size={14} style={{ marginRight: '6px' }} />
+                        Compare Side-by-Side
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
 
             {/* Quick Comparison Links */}
             {allModels.filter((m) => m.id !== model.id && m.categories.includes('frontier')).length > 0 && (

@@ -101,6 +101,19 @@ describe('applyFilter', () => {
 
     expect(result.map((m) => m.id)).toEqual(['c', 'a']);
   });
+
+  it('narrows to releases that publish at least one benchmark', () => {
+    const mixed = [
+      makeModel('scored-gpqa', { benchmarks: { gpqaDiamond: 84.8 } }),
+      makeModel('unscored'),
+      makeModel('invalid-reading', { benchmarks: { sweBench: { value: Number.NaN } } }),
+      makeModel('scored-speed', { benchmarks: { tokensPerSecond: 240 } }),
+    ];
+
+    const result = applyFilter(mixed, { ...DEFAULT_FILTER, category: 'measured' }, context);
+
+    expect(result.map((m) => m.id)).toEqual(['scored-gpqa', 'scored-speed']);
+  });
 });
 
 describe('sortModels', () => {
@@ -110,6 +123,22 @@ describe('sortModels', () => {
 
   it('sorts by benchmark, highest first', () => {
     expect(sortModels(models, 'sweBench').map((m) => m.id)).toEqual(['b', 'a', 'c']);
+  });
+
+  it('sorts by gpqaDiamond descending with unpublished releases last', () => {
+    const gpqaModels = [
+      makeModel('low', { benchmarks: { gpqaDiamond: 71.5 } }),
+      makeModel('unpublished'),
+      makeModel('high', { benchmarks: { gpqaDiamond: 86.4 } }),
+      makeModel('zero', { benchmarks: { gpqaDiamond: 0 } }),
+    ];
+
+    expect(sortModels(gpqaModels, 'gpqaDiamond').map((m) => m.id)).toEqual([
+      'high',
+      'low',
+      'zero',
+      'unpublished',
+    ]);
   });
 
   it('sorts by price, lowest first', () => {
@@ -134,8 +163,21 @@ describe('categoryFacets', () => {
     expect(byCategory.all).toBe(3);
     expect(byCategory.new).toBe(2);
     expect(byCategory.saved).toBe(1);
+    expect(byCategory.measured).toBe(3);
     expect(byCategory['open-weight']).toBe(1);
     expect(byCategory.free).toBe(1);
+  });
+
+  it('places measured right after saved and counts only models with published benchmarks', () => {
+    const mixed = [
+      makeModel('with-gpqa', { benchmarks: { gpqaDiamond: 80.1 } }),
+      makeModel('without-benchmarks'),
+    ];
+    const facets = categoryFacets(mixed, context);
+
+    expect(facets.map((f) => f.category).slice(0, 4)).toEqual(['all', 'new', 'saved', 'measured']);
+    const measuredFacet = facets.find((f) => f.category === 'measured');
+    expect(measuredFacet?.count).toBe(1);
   });
 });
 

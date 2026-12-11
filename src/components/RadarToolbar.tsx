@@ -20,6 +20,7 @@ interface RadarToolbarProps {
   viewMode: 'grid' | 'table';
   onViewModeChange: (mode: 'grid' | 'table') => void;
   resultCount: number;
+  onOpenPalette?: () => void;
 }
 
 /**
@@ -39,12 +40,26 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
   viewMode,
   onViewModeChange,
   resultCount,
+  onOpenPalette,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+
+    requestAnimationFrame(() => {
+      const firstFocusable = dialogRef.current?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (firstFocusable) {
+        firstFocusable.focus();
+      } else {
+        dialogRef.current?.focus();
+      }
+    });
 
     const onPointerDown = (event: MouseEvent) => {
       if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
@@ -52,7 +67,13 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsOpen(false);
+        requestAnimationFrame(() => {
+          filterButtonRef.current?.focus();
+        });
+      }
     };
 
     document.addEventListener('mousedown', onPointerDown);
@@ -95,6 +116,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
 
       <div className="radar-filter-wrap" ref={popoverRef}>
         <button
+          ref={filterButtonRef}
           type="button"
           className={`radar-filter-button ${activeCount > 0 ? 'active' : ''}`}
           onClick={() => setIsOpen((open) => !open)}
@@ -108,7 +130,13 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
         </button>
 
         {isOpen && (
-          <div className="radar-popover" role="dialog" aria-label="Filters">
+          <div
+            ref={dialogRef}
+            className="radar-popover"
+            role="dialog"
+            aria-label="Filters"
+            tabIndex={-1}
+          >
             <div className="radar-popover-section">
               <span className="radar-popover-title">Category</span>
               <div className="radar-popover-list">
@@ -202,6 +230,18 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
           <TableIcon size={15} />
         </button>
       </div>
+
+      {onOpenPalette && (
+        <button
+          type="button"
+          className="radar-palette-btn"
+          onClick={onOpenPalette}
+          title="Open command palette (Ctrl/Cmd+K)"
+        >
+          <span>Commands</span>
+          <kbd className="radar-palette-kbd">⌘K</kbd>
+        </button>
+      )}
 
       <span className="radar-count">
         <strong>{resultCount}</strong>

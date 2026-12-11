@@ -74,6 +74,20 @@ describe('columnsWithValues', () => {
 
     expect(columnsWithValues(models, keys)).toEqual([]);
   });
+
+  it('includes gpqaDiamond when at least three releases publish it and omits it when none do', () => {
+    const withGpqa = [
+      makeModel('a', { benchmarks: { gpqaDiamond: 86.4 } }),
+      makeModel('b', { benchmarks: { gpqaDiamond: 84.8 } }),
+      makeModel('c', { benchmarks: { gpqaDiamond: 71.5 } }),
+      ...Array.from({ length: 15 }, (_, index) => makeModel(`m${index}`)),
+    ];
+
+    expect(columnsWithValues(withGpqa, keys)).toEqual(['gpqaDiamond']);
+
+    const withoutGpqa = Array.from({ length: 18 }, (_, index) => makeModel(`n${index}`));
+    expect(columnsWithValues(withoutGpqa, keys)).toEqual([]);
+  });
 });
 
 describe('hiddenColumnsNote', () => {

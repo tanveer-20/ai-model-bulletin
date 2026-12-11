@@ -121,8 +121,9 @@ export const LiveWireFeed: React.FC = () => {
     <div className="animate-fade-in u-flex u-column u-gap-5">
       {/* Feed Sub-Header */}
       <div className="u-flex u-items-center u-between u-wrap u-gap-4 u-radius-lg u-border" style={{ background: 'var(--bg-secondary)', padding: '0.85rem 1.25rem' }}>
-        <div className="u-flex u-items-center u-gap-2">
+        <div className="wire-tabs-bar">
           <button
+            type="button"
             className={`pill-btn wire-tab ${activeFeedTab === 'news' ? 'active' : ''}`}
             onClick={() => setActiveFeedTab('news')}
           >
@@ -132,6 +133,7 @@ export const LiveWireFeed: React.FC = () => {
           </button>
 
           <button
+            type="button"
             className={`pill-btn wire-tab ${activeFeedTab === 'openrouter' ? 'active' : ''}`}
             onClick={() => setActiveFeedTab('openrouter')}
           >
@@ -141,6 +143,7 @@ export const LiveWireFeed: React.FC = () => {
           </button>
 
           <button
+            type="button"
             className={`pill-btn wire-tab ${activeFeedTab === 'huggingface' ? 'active' : ''}`}
             onClick={() => setActiveFeedTab('huggingface')}
           >
@@ -294,29 +297,50 @@ export const LiveWireFeed: React.FC = () => {
           <p className="u-text-sm u-muted">
             Trending open-weight models and fine-tunes currently dominating the Hugging Face Hub.
           </p>
-          <div className="models-grid">
-            {hfTrending.map((hf) => (
-              <div key={hf.id} className="model-card u-p-4 u-gap-2" >
-                <div className="u-flex u-items-center u-between">
-                  <h4 className="mono u-text-s u-bold" >{hf.id}</h4>
-                  <span className="tag-badge badge-pill">Trending</span>
-                </div>
-                <div className="u-flex u-items-center u-between u-mt-2 u-text-xs u-muted">
-                  <span>Downloads: <strong className="u-primary">{hf.downloads?.toLocaleString() || 0}</strong></span>
-                  <span>Likes: <strong className="u-amber">{hf.likes?.toLocaleString() || 0}</strong></span>
-                  <a
-                    href={`https://huggingface.co/${hf.id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="action-btn-sm"
-                  >
-                    <span>View Model</span>
-                    <ExternalLink size={12} />
-                  </a>
-                </div>
+          {!loading && hfTrending.length === 0 ? (
+            <div className="wire-empty-state">
+              <Rss size={28} className="u-muted" aria-hidden="true" />
+              <div>
+                <h4 className="u-text-md u-bold u-primary">No trending Hugging Face releases available</h4>
+                <p className="u-text-sm u-muted u-mt-1">
+                  The Hugging Face Hub feed could not be loaded or returned no releases right now.
+                </p>
               </div>
-            ))}
-          </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={loadData}
+                style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
+              >
+                <RefreshCw size={13} />
+                <span>Retry Live Feed</span>
+              </button>
+            </div>
+          ) : (
+            <div className="models-grid">
+              {hfTrending.map((hf) => (
+                <div key={hf.id} className="model-card u-p-4 u-gap-2" >
+                  <div className="u-flex u-items-center u-between">
+                    <h4 className="mono u-text-s u-bold" >{hf.id}</h4>
+                    <span className="tag-badge badge-pill">Trending</span>
+                  </div>
+                  <div className="u-flex u-items-center u-between u-mt-2 u-text-xs u-muted">
+                    <span>Downloads: <strong className="u-primary">{hf.downloads?.toLocaleString() || 0}</strong></span>
+                    <span>Likes: <strong className="u-amber">{hf.likes?.toLocaleString() || 0}</strong></span>
+                    <a
+                      href={`https://huggingface.co/${hf.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="action-btn-sm"
+                    >
+                      <span>View Model</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

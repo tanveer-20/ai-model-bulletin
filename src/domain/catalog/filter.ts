@@ -1,6 +1,7 @@
 import type { ModelEntry } from '../../types/model';
 import { syncState } from '../catalog/legacy';
 import { measurementValue } from '../measurements';
+import { BENCHMARK_KEYS } from '../types';
 
 /**
  * What the reader can narrow the catalogue by.
@@ -15,6 +16,7 @@ export type CategoryFacet =
   | 'all'
   | 'new'
   | 'saved'
+  | 'measured'
   | 'frontier'
   | 'open-weight'
   | 'reasoning'
@@ -22,7 +24,7 @@ export type CategoryFacet =
   | 'multimodal'
   | 'free';
 
-export type SortOption = 'latest' | 'sweBench' | 'elo' | 'oldest' | 'price' | 'context';
+export type SortOption = 'latest' | 'sweBench' | 'gpqaDiamond' | 'elo' | 'oldest' | 'price' | 'context';
 
 export interface RadarFilter {
   query: string;
@@ -42,6 +44,7 @@ export const CATEGORY_LABELS: Record<CategoryFacet, string> = {
   all: 'All releases',
   new: 'New drops',
   saved: 'Saved',
+  measured: 'Has benchmarks',
   frontier: 'Frontier',
   'open-weight': 'Open weight',
   reasoning: 'Reasoning',
@@ -53,6 +56,7 @@ export const CATEGORY_LABELS: Record<CategoryFacet, string> = {
 export const SORT_LABELS: Record<SortOption, string> = {
   latest: 'Launch date (newest)',
   sweBench: 'SWE-bench (high to low)',
+  gpqaDiamond: 'GPQA Diamond (high to low)',
   elo: 'Arena Elo (high to low)',
   oldest: 'Launch date (oldest)',
   price: 'Price (low to high)',
@@ -60,6 +64,8 @@ export const SORT_LABELS: Record<SortOption, string> = {
 };
 
 const CATEGORY_MATCHERS: Record<Exclude<CategoryFacet, 'all' | 'new' | 'saved'>, (model: ModelEntry) => boolean> = {
+  measured: (model) =>
+    BENCHMARK_KEYS.some((key) => measurementValue(model.benchmarks[key]) !== undefined),
   frontier: (model) => model.categories.includes('frontier'),
   'open-weight': (model) => model.categories.includes('open-weight'),
   reasoning: (model) => model.categories.includes('reasoning'),
@@ -130,6 +136,15 @@ export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[]
         (a, b) =>
           (measurementValue(b.benchmarks.sweBench) ?? 0) - (measurementValue(a.benchmarks.sweBench) ?? 0)
       );
+    case 'gpqaDiamond':
+      return sorted.sort((a, b) => {
+        const left = measurementValue(a.benchmarks.gpqaDiamond);
+        const right = measurementValue(b.benchmarks.gpqaDiamond);
+        if (left === undefined && right === undefined) return 0;
+        if (left === undefined) return 1;
+        if (right === undefined) return -1;
+        return right - left;
+      });
     case 'elo':
       return sorted.sort(
         (a, b) =>
@@ -196,6 +211,7 @@ export function categoryFacets(
     'all',
     'new',
     'saved',
+    'measured',
     'frontier',
     'open-weight',
     'reasoning',

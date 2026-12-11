@@ -49,6 +49,13 @@ export function App() {
   });
   const { route, navigate } = useRoute();
   const activePage: AppPage = route.kind === 'page' ? route.page : 'models';
+  const [lastListPage, setLastListPage] = useState<AppPage>('models');
+
+  useEffect(() => {
+    if (route.kind === 'page') {
+      setLastListPage(route.page);
+    }
+  }, [route]);
   const [userData, setUserData] = useState<UserPersonalData>(() => loadUserData());
   const [syncedModels, setSyncedModels] = useState<ModelEntry[]>(() => loadSavedSyncedModels());
   const [dbModels, setDbModels] = useState<ModelEntry[]>([]);
@@ -229,11 +236,14 @@ export function App() {
   };
 
   const handleOpenModel = (id: string) => {
+    if (route.kind === 'page') {
+      setLastListPage(route.page);
+    }
     navigate({ kind: 'model', modelId: id });
   };
 
   const handleBackToFeed = () => {
-    navigate({ kind: 'page', page: 'models' });
+    navigate({ kind: 'page', page: lastListPage });
   };
 
   const handleNavigate = (page: AppPage) => {
@@ -269,7 +279,7 @@ export function App() {
       <div className="app-main">
         {/* Sync result, said plainly once */}
         {syncToast && (
-          <div className="sync-toast-banner">
+          <div className="sync-toast-banner" role="status" aria-live="polite">
             <span>{syncToast}</span>
           </div>
         )}
@@ -315,6 +325,7 @@ export function App() {
               comparingIds={comparingIds}
               onToggleCompare={handleToggleCompare}
               onNavigateToCompare={() => handleNavigate('compare')}
+              onOpenPalette={() => setIsPaletteOpen(true)}
             />
           )}
 

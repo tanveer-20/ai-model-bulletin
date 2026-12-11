@@ -123,3 +123,9 @@ body .u-radius-full { border-radius: var(--radius-full); }
 body .u-shadow-sm { box-shadow: var(--shadow-sm); }
 body .u-cursor-pointer { cursor: pointer; }
 body .u-pointer { cursor: pointer; }
+
+@media (max-width: 600px) {
+  body .u-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

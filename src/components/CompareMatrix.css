@@ -105,8 +105,10 @@
 }
 
 .compare-matrix-remove {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
@@ -116,6 +118,15 @@
   color: var(--text-muted);
   cursor: pointer;
   transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+@media (pointer: coarse) {
+  .compare-matrix-remove {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
 }
 
 .compare-matrix-remove:hover {
@@ -205,9 +216,9 @@
 .compare-matrix-value {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.45;
 }
 
 .compare-matrix-cell.unknown .compare-matrix-value {
