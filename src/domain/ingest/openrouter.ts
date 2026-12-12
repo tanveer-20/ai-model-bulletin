@@ -8,6 +8,9 @@ import { normalizeTokenPrice } from '../../utils/formatters';
  */
 export interface OpenRouterModel {
   id: string;
+  canonical_slug?: string;
+  hugging_face_id?: string | null;
+  links?: { details?: string };
   name?: string;
   created?: number;
   description?: string;
@@ -107,23 +110,15 @@ export const DEFAULT_POLICY: NoteworthyPolicy = {
   highContextTokens: 128_000,
 };
 
-export function isNoteworthy(
-  model: OpenRouterModel,
-  now: Date,
-  policy: NoteworthyPolicy = DEFAULT_POLICY
-): boolean {
+export function isNoteworthy(model: OpenRouterModel, now: Date, policy: NoteworthyPolicy = DEFAULT_POLICY): boolean {
   const classification = classify(model);
 
   if (classification.isFree) return true;
 
-  const namespace = model.id.includes('/')
-    ? `${model.id.split('/')[0].toLowerCase()}/`
-    : '';
+  const namespace = model.id.includes('/') ? `${model.id.split('/')[0].toLowerCase()}/` : '';
   if (namespace && policy.knownNamespaces.includes(namespace)) return true;
 
-  const isRecent = model.created
-    ? (now.getTime() / 1000 - model.created) < policy.recentWindowDays * 86_400
-    : false;
+  const isRecent = model.created ? now.getTime() / 1000 - model.created < policy.recentWindowDays * 86_400 : false;
   const isLarge = (model.context_length ?? 0) >= policy.highContextTokens;
 
   return isRecent && (hasReasoningFlag(model) || isLarge);
@@ -155,9 +150,7 @@ export function toModelRecord(model: OpenRouterModel, now: Date): ModelRecord {
     pricing: {
       inputPer1M: classification.inputPer1M,
       outputPer1M: classification.outputPer1M,
-      freeTier: classification.isFree
-        ? { kind: 'endpoint', note: 'Free endpoint on OpenRouter' }
-        : null,
+      freeTier: classification.isFree ? { kind: 'endpoint', note: 'Free endpoint on OpenRouter' } : null,
     },
     specs: {
       contextWindowTokens,

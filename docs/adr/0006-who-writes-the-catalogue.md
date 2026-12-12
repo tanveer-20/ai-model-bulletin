@@ -1,27 +1,14 @@
-# The catalogue is written by the browser, and that is still an open question
+---
+status: accepted
+date: 2026-12-12
+---
 
-The catalogue has two writers: the scheduled job that writes the synced
-catalogue to Supabase, and the browser, which re-reads OpenRouter on a timer
-and merges the result into what the reader sees.
+# The catalogue is written by GitHub Actions CI, and the browser only reads
 
-The plan for this work assumed a single writer — the scheduled job — with the
-browser as a read-only consumer. That was not implemented, because the
-application has to work with no Supabase configuration at all, and a
-read-only browser would have nothing to read.
+GitHub Actions CI (`scripts/autoUpdate.ts` via `.github/workflows/auto-update.yml`) is the single authoritative writer to Supabase (`models` and `external_benchmarks` tables) and commits and pushes the refreshed `src/data/liveSyncedCatalog.json` back to `main`, so Vercel deployments and offline readers always get fresh benchmarks. The browser is a read-only consumer of the shared catalogue: it reads from Supabase when reachable and falls back to the bundled `liveSyncedCatalog.json` snapshot, only falling back to browser-side OpenRouter sync when Supabase is unconfigured or unreachable — without writing to the shared database.
 
-**Why it is still open**: the browser writer has two costs. It makes the
-reader's catalogue differ from the published one, and a change made by one
-reader is visible to the next. It also means the "30 new drops" churn that
-the single-writer decision was meant to remove.
+Previously (when this ADR was `open`), the catalogue had two writers: the scheduled CI job that wrote to Supabase, and the browser, which re-read OpenRouter on a timer and merged the result into what the reader saw. That dual-writer behaviour remained because the application has to work with no Supabase configuration at all, but it carried two costs: it made a reader's catalogue differ from the published one (making a change from one reader visible to the next), and it kept the "30 new drops" churn that the single-writer design was meant to remove. On 2026-12-12, option (b) was accepted.
 
-**Options**: (a) keep the browser writer and label every reading with where
-it came from — which is what the application does today; (b) make the browser
-a reader of the Supabase catalogue and keep the bundled snapshot as the
-offline fallback, so the browser never writes; (c) run the scheduled job
-often enough that a browser writer is unnecessary.
+**Considered options**: (a) keep the browser writer and label every reading with where it came from (rejected — keeps reader divergence and catalogue churn); (b) make GitHub Actions CI the single authoritative writer to Supabase and the bundled `src/data/liveSyncedCatalog.json` snapshot, while the browser reads from Supabase and falls back to the bundled snapshot (or local-only OpenRouter sync when Supabase is unconfigured/unreachable, without writing to the shared database) (**accepted**); (c) run the scheduled job often enough that a browser writer is unnecessary (rejected as insufficient without also stopping browser writes to the shared database and refreshing the bundled snapshot).
 
-**Recommendation**: (b), with the browser falling back to the bundled snapshot
-when Supabase is unreachable. It keeps the property that matters — the
-catalogue is the same for everybody — without removing the application from
-working offline. It is not implemented, because it changes what the
-application does when Supabase is configured, and that is the owner's call.
+**Consequences**: the published catalogue is the same for every reader, Vercel deployments and offline readers always ship an up-to-date `src/data/liveSyncedCatalog.json` snapshot pushed by CI, and environments without Supabase configured still work locally without mutating shared state.

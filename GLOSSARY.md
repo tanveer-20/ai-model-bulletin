@@ -72,6 +72,12 @@ different benchmarks with different scores; a comparison shows them in
 separate rows.
 _Avoid_: Version, Mode, Flavour
 
+**Effort tier**:
+The reasoning-effort configuration (such as `medium`, `high`, `xhigh`, or `max`)
+under which a release is benchmarked. When a source's reading is ambiguous
+across tiers, the measurement stays unknown rather than being guessed.
+_Avoid_: Thinking level, Reasoning mode, Effort setting
+
 **Provenance**:
 Where a figure came from: the first-party source, the date it was read, and
 whether it was read live or restored from a cache.

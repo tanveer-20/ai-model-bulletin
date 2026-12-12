@@ -88,6 +88,24 @@ describe('buildCells', () => {
     expect(proRow[0].text).toBe('—');
   });
 
+  it('matches effort-tiered SWE-bench Verified and Pro labels via prefix while keeping unlabelled excluded', () => {
+    const verifiedHigh = makeModel('vh', {
+      benchmarks: { sweBench: { value: 79.3, label: 'SWE-bench Verified (high)' } },
+    });
+    const proXhigh = makeModel('px', {
+      benchmarks: { sweBench: { value: 68.4, label: 'SWE-bench Pro (xhigh)' } },
+    });
+    const unlabelled = makeModel('u', {
+      benchmarks: { sweBench: 74.0 },
+    });
+
+    const verified = buildCells(row('sweBenchVerified'), [verifiedHigh, proXhigh, unlabelled]);
+    const proRow = buildCells(row('sweBenchPro'), [verifiedHigh, proXhigh, unlabelled]);
+
+    expect(verified.map((c) => c.text)).toEqual(['79.3', '—', '—']);
+    expect(proRow.map((c) => c.text)).toEqual(['—', '68.4', '—']);
+  });
+
   it('shows an unknown value as a dash and never as a winner', () => {
     const cells = buildCells(row('gpqa'), models);
 

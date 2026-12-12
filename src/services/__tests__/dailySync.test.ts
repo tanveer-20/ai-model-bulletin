@@ -26,20 +26,31 @@ const openRouterModel = (
   architecture: { modality: 'text->text', instruct_type: 'Transformer' },
 });
 
+const mockSupabaseState = {
+  configured: true,
+  externalRows: [] as unknown[],
+};
+
+const mockFrom = vi.fn((_table: string) => ({
+  select: vi.fn(() => Promise.resolve({ data: mockSupabaseState.externalRows })),
+}));
+
 vi.mock('../../domain/ingest/fetch', () => ({
   fetchOpenRouterModels: vi.fn(),
 }));
 
 vi.mock('../../supabaseClient', () => ({
+  get isSupabaseConfigured() {
+    return mockSupabaseState.configured;
+  },
   supabase: {
-    from: () => ({
-      select: () => Promise.resolve({ data: [] }),
-    }),
+    from: (table: string) => mockFrom(table),
   },
 }));
 
 import { fetchOpenRouterModels } from '../../domain/ingest/fetch';
-import { runDailySync } from '../dailySync';
+import { loadSavedSyncedModels, resolveCatalogSync, runDailySync } from '../dailySync';
+import { composeCatalog } from '../../domain/catalog/compose';
 import { makeSyncedModel } from '../../test/factories';
 
 const mockedFetch = vi.mocked(fetchOpenRouterModels);
@@ -48,6 +59,9 @@ describe('runDailySync', () => {
   beforeEach(() => {
     localStorage.clear();
     mockedFetch.mockReset();
+    mockFrom.mockClear();
+    mockSupabaseState.configured = true;
+    mockSupabaseState.externalRows = [];
   });
 
   it('reports a genuinely new endpoint and stores it in the synced cache', async () => {
@@ -76,10 +90,7 @@ describe('runDailySync', () => {
   });
 
   it('refreshes an endpoint it already tracks instead of duplicating it', async () => {
-    localStorage.setItem(
-      SYNCED_CACHE_KEY,
-      JSON.stringify([makeSyncedModel('synced-vendor-cached')])
-    );
+    localStorage.setItem(SYNCED_CACHE_KEY, JSON.stringify([makeSyncedModel('synced-vendor-cached')]));
     mockedFetch.mockResolvedValue([openRouterModel('vendor/cached', 'Cached')]);
 
     const result = await runDailySync(new Set<string>());
@@ -139,5 +150,182 @@ describe('runDailySync', () => {
 
     const fresh = result.models.find((model) => model.id === 'synced-vendor-fresh');
     expect(fresh?.origin).toBe('live');
+  });
+
+  it('maps external_benchmarks provenance through observationsFromRow, loadSavedSyncedModels, and composeCatalog', async () => {
+    mockedFetch.mockResolvedValue([openRouterModel('openai/gpt-6.2-astra', 'GPT-6.2 Astra')]);
+    mockSupabaseState.externalRows = [
+      {
+        model_id: 'openai/gpt-6.2-astra',
+        gpqaDiamond: 86.4,
+        sweBench: 78.7,
+        chatbotArenaElo: 1512,
+        provenance: {
+          gpqaDiamond: {
+            source: 'epoch-ai',
+            sourceId: 'https://logs.epoch.ai/inspect-viewer/gpqa-123',
+            observedAt: '2026-12-08',
+            method: 'reported',
+            label: 'GPQA Diamond (high)',
+          },
+          sweBench: {
+            source: 'swe-bench',
+            sourceId: 'https://www.swebench.com/logs/gpt-6-2',
+            observedAt: '2026-12-09',
+            method: 'reported',
+            label: 'SWE-bench Verified (high)',
+          },
+          chatbotArenaElo: {
+            source: 'lmarena',
+            sourceId: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?rank=2',
+            observedAt: '2026-11-22',
+            method: 'reported',
+            label: 'Chatbot Arena Elo (Style Control)',
+          },
+        },
+        updated_at: '2026-12-12T00:00:00.000Z',
+      },
+    ];
+
+    const result = await runDailySync(new Set<string>());
+    const liveEntry = result.models.find((m) => m.id === 'synced-openai-gpt-6-2-astra');
+
+    expect(liveEntry?.benchmarks.gpqaDiamond).toEqual({
+      value: 86.4,
+      source: 'Epoch AI',
+      sourceId: 'https://logs.epoch.ai/inspect-viewer/gpqa-123',
+      observedAt: '2026-12-08',
+      method: 'reported',
+      label: 'GPQA Diamond (high)',
+    });
+    expect(liveEntry?.benchmarks.sweBench).toEqual({
+      value: 78.7,
+      source: 'SWE-bench',
+      sourceId: 'https://www.swebench.com/logs/gpt-6-2',
+      observedAt: '2026-12-09',
+      method: 'reported',
+      label: 'SWE-bench Verified (high)',
+    });
+    expect(liveEntry?.benchmarks.chatbotArenaElo).toEqual({
+      value: 1512,
+      source: 'LMArena',
+      sourceId: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?rank=2',
+      observedAt: '2026-11-22',
+      method: 'reported',
+      label: 'Chatbot Arena Elo (Style Control)',
+    });
+
+    const reloaded = loadSavedSyncedModels().find((m) => m.id === 'synced-openai-gpt-6-2-astra');
+    expect(reloaded?.origin).toBe('cached');
+    expect(reloaded?.benchmarks.gpqaDiamond).toEqual(liveEntry?.benchmarks.gpqaDiamond);
+
+    const composed = composeCatalog({ synced: loadSavedSyncedModels() }).find(
+      (m) => m.id === 'synced-openai-gpt-6-2-astra'
+    );
+    expect(composed?.benchmarks.sweBench).toEqual(liveEntry?.benchmarks.sweBench);
+  });
+
+  it('skips querying Supabase external_benchmarks when Supabase is not configured', async () => {
+    mockSupabaseState.configured = false;
+    mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
+
+    const result = await runDailySync(new Set<string>());
+
+    expect(mockFrom).not.toHaveBeenCalled();
+    expect(result.newCount).toBe(1);
+  });
+});
+
+describe('resolveCatalogSync', () => {
+  it('marks state ready and skips fallback sync when Supabase returns models', async () => {
+    const remoteModel = makeSyncedModel('synced-remote-1', {
+      benchmarks: {
+        gpqaDiamond: {
+          value: 87.2,
+          source: 'Epoch AI',
+          sourceId: 'https://logs.epoch.ai/inspect-viewer/remote-1',
+          observedAt: '2026-12-08',
+          method: 'reported',
+          label: 'GPQA Diamond (high)',
+        },
+      },
+    });
+    const fetchRemoteModels = vi.fn().mockResolvedValue({ data: [remoteModel], error: null });
+    const runFallbackSync = vi.fn();
+
+    const resolution = await resolveCatalogSync({
+      isSupabaseConfigured: true,
+      fetchRemoteModels,
+      runFallbackSync,
+    });
+
+    expect(fetchRemoteModels).toHaveBeenCalledTimes(1);
+    expect(runFallbackSync).not.toHaveBeenCalled();
+    expect(resolution.remoteState).toBe('ready');
+    expect(resolution.remoteModels).toEqual([remoteModel]);
+    expect(resolution.fallbackResult).toBeNull();
+  });
+
+  it('falls back to runFallbackSync when Supabase returns zero rows', async () => {
+    const fallbackModel = makeSyncedModel('synced-fallback-1');
+    const fetchRemoteModels = vi.fn().mockResolvedValue({ data: [], error: null });
+    const runFallbackSync = vi.fn().mockResolvedValue({ newCount: 1, models: [fallbackModel] });
+
+    const resolution = await resolveCatalogSync({
+      isSupabaseConfigured: true,
+      fetchRemoteModels,
+      runFallbackSync,
+    });
+
+    expect(fetchRemoteModels).toHaveBeenCalledTimes(1);
+    expect(runFallbackSync).toHaveBeenCalledTimes(1);
+    expect(resolution.remoteState).toBe('fallback');
+    expect(resolution.remoteModels).toEqual([]);
+    expect(resolution.fallbackResult).toEqual({ newCount: 1, models: [fallbackModel] });
+  });
+
+  it('falls back to runFallbackSync when Supabase returns an error or rejects', async () => {
+    const fallbackModel = makeSyncedModel('synced-fallback-err');
+    const fetchRemoteModels = vi
+      .fn()
+      .mockResolvedValueOnce({ data: null, error: { message: 'timeout' } })
+      .mockRejectedValueOnce(new Error('network error'));
+    const runFallbackSync = vi.fn().mockResolvedValue({ newCount: 0, models: [fallbackModel] });
+
+    const fromError = await resolveCatalogSync({
+      isSupabaseConfigured: true,
+      fetchRemoteModels,
+      runFallbackSync,
+    });
+    expect(fromError.remoteState).toBe('fallback');
+    expect(fromError.remoteError).toBe('timeout');
+    expect(fromError.fallbackResult).toEqual({ newCount: 0, models: [fallbackModel] });
+
+    const fromReject = await resolveCatalogSync({
+      isSupabaseConfigured: true,
+      fetchRemoteModels,
+      runFallbackSync,
+    });
+    expect(fromReject.remoteState).toBe('fallback');
+    expect(fromReject.remoteError).toBe('network error');
+    expect(runFallbackSync).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips querying Supabase and runs fallback sync when Supabase is unconfigured', async () => {
+    const fallbackModel = makeSyncedModel('synced-offline-1');
+    const fetchRemoteModels = vi.fn();
+    const runFallbackSync = vi.fn().mockResolvedValue({ newCount: 0, models: [fallbackModel] });
+
+    const resolution = await resolveCatalogSync({
+      isSupabaseConfigured: false,
+      fetchRemoteModels,
+      runFallbackSync,
+    });
+
+    expect(fetchRemoteModels).not.toHaveBeenCalled();
+    expect(runFallbackSync).toHaveBeenCalledTimes(1);
+    expect(resolution.remoteState).toBe('fallback');
+    expect(resolution.remoteModels).toEqual([]);
+    expect(resolution.fallbackResult).toEqual({ newCount: 0, models: [fallbackModel] });
   });
 });

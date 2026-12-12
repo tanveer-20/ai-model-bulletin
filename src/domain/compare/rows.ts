@@ -182,8 +182,8 @@ export function buildCompareRows(): CompareRow[] {
       // The two variants are different benchmarks; showing one label for both
       // would put two different measurements in the same row.
       value: (model) =>
-        model.benchmarks.sweBench?.label === 'SWE-bench Verified'
-          ? measurementValue(model.benchmarks.sweBench) ?? null
+        model.benchmarks.sweBench?.label?.startsWith('SWE-bench Verified')
+          ? (measurementValue(model.benchmarks.sweBench) ?? null)
           : null,
       unknownNote: 'No published SWE-bench Verified score.',
     },
@@ -194,8 +194,8 @@ export function buildCompareRows(): CompareRow[] {
       kind: 'bar',
       higherIsBetter: true,
       value: (model) =>
-        model.benchmarks.sweBench?.label === 'SWE-bench Pro'
-          ? measurementValue(model.benchmarks.sweBench) ?? null
+        model.benchmarks.sweBench?.label?.startsWith('SWE-bench Pro')
+          ? (measurementValue(model.benchmarks.sweBench) ?? null)
           : null,
       unknownNote: 'No published SWE-bench Pro score.',
     },
@@ -264,10 +264,7 @@ export function buildCompareRows(): CompareRow[] {
 }
 
 /** Work out what each cell of a row should show. */
-export function buildCells(
-  row: CompareRow,
-  models: ModelEntry[]
-): CompareCell[] {
+export function buildCells(row: CompareRow, models: ModelEntry[]): CompareCell[] {
   const raw = models.map((model) => {
     const value = row.value(model);
     if (value === null || value === undefined) return { text: '', numeric: null };
@@ -287,15 +284,9 @@ export function buildCells(
 
   return raw.map((cell, index) => {
     const known = cell.text !== '';
-    const fill =
-      row.kind === 'bar' && cell.numeric !== null && scale > 0
-        ? Math.min(1, cell.numeric / scale)
-        : null;
+    const fill = row.kind === 'bar' && cell.numeric !== null && scale > 0 ? Math.min(1, cell.numeric / scale) : null;
 
-    const text =
-      known && typeof cell.numeric === 'number' && row.format
-        ? row.format(cell.numeric)
-        : cell.text;
+    const text = known && typeof cell.numeric === 'number' && row.format ? row.format(cell.numeric) : cell.text;
 
     return {
       text: known ? text : '—',

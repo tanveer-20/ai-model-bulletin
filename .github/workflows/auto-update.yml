@@ -5,9 +5,15 @@ on:
     - cron: '0 0 * * *' # Runs at midnight UTC every day
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
 jobs:
   update-models:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,9 +39,33 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npx --no-install tsx scripts/uploadModels.ts
 
+      - name: Sync External Benchmarks
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: npx --no-install tsx scripts/syncBenchmarks.ts
+
       - name: Run Auto-Update Script
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }} # Needed for AI to research models
         run: npx --no-install tsx scripts/autoUpdate.ts
+
+      - name: Verify build and bundle budget after snapshot refresh
+        run: |
+          npm run build
+          npm run bundle:budget
+
+      - name: Commit updated catalogue snapshot
+        run: |
+          if git diff --quiet src/data/liveSyncedCatalog.json; then
+            echo "No changes to src/data/liveSyncedCatalog.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/liveSyncedCatalog.json
+          git commit -m "chore(catalog): refresh liveSyncedCatalog.json"
+          git pull --rebase origin main
+          git push

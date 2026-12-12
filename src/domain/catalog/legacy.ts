@@ -14,6 +14,9 @@ const MEASUREMENT_SOURCES: Record<string, string> = {
   'external-benchmarks': 'a published benchmark',
   'bundled-snapshot': 'the offline snapshot',
   curated: 'the curated catalogue',
+  'epoch-ai': 'Epoch AI',
+  lmarena: 'LMArena',
+  'swe-bench': 'SWE-bench',
 };
 
 /**
@@ -119,6 +122,9 @@ const SOURCE_LABELS: Record<string, string> = {
   curated: 'the curated catalogue',
   'external-benchmarks': 'published benchmark results',
   'bundled-snapshot': 'the offline snapshot',
+  'epoch-ai': 'Epoch AI',
+  lmarena: 'LMArena',
+  'swe-bench': 'SWE-bench',
 };
 
 export function sourceLabel(source: string): string {

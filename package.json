@@ -12,6 +12,8 @@
     "sync": "tsx scripts/localAutoSync.ts",
     "sync:watch": "tsx scripts/localAutoSync.ts --watch --interval 15",
     "sync:dry": "tsx scripts/localAutoSync.ts --dry-run",
+    "sync:benchmarks": "tsx scripts/syncBenchmarks.ts",
+    "sync:benchmarks:dry": "tsx scripts/syncBenchmarks.ts --dry-run",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

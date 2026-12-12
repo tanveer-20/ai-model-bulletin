@@ -11,7 +11,7 @@ recording *that* a decision was made and *why*, not in filling out sections.
 | [0003](0003-role-based-admin.md) | Administrator is a role in the account's metadata, not the fact of a session | accepted |
 | [0004](0004-hash-routing.md) | Routing is a hash route, hand-rolled | accepted |
 | [0005](0005-bundle-budget.md) | The initial payload has a budget of 200 kB gzipped | accepted |
-| [0006](0006-who-writes-the-catalogue.md) | The catalogue is written by the browser, and that is still an open question | **open** |
+| [0006](0006-who-writes-the-catalogue.md) | The catalogue is written by GitHub Actions CI, and the browser only reads | accepted |
 
 The vocabulary these decisions use is in [GLOSSARY.md](../../GLOSSARY.md).
 The phase records — what was built, in what order, and how it was verified —

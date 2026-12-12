@@ -1,8 +1,14 @@
-import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
-import { supabase } from './supabaseClient';
+import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import { isSupabaseConfigured, supabase } from './supabaseClient';
 import type { ModelEntry, UserPersonalData } from './types/model';
 import { loadUserData, saveUserData } from './services/storage';
-import { loadSavedSyncedModels, runDailySync, getLastSyncTime } from './services/dailySync';
+import {
+  loadSavedSyncedModels,
+  resolveCatalogSync,
+  runDailySync,
+  getLastSyncTime,
+  type RemoteCatalogState,
+} from './services/dailySync';
 import { useSession } from './services/session';
 import { useRoute, type AppPage } from './services/router';
 import { INITIAL_MODELS } from './data/modelsData';
@@ -24,20 +30,22 @@ import './styles/utilities.css';
  * are fetched when the feed opens.
  */
 const KnowledgeFeed = lazy(() => import('./components/KnowledgeFeed').then((m) => ({ default: m.KnowledgeFeed })));
-const ModelDetailPage = lazy(() => import('./components/ModelDetailPage').then((m) => ({ default: m.ModelDetailPage })));
+const ModelDetailPage = lazy(() =>
+  import('./components/ModelDetailPage').then((m) => ({ default: m.ModelDetailPage }))
+);
 const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({ default: m.ComparePage })));
 const LiveWireFeed = lazy(() => import('./components/LiveWireFeed').then((m) => ({ default: m.LiveWireFeed })));
 const SettingsPage = lazy(() => import('./components/SettingsPage').then((m) => ({ default: m.SettingsPage })));
-const AddCustomModelModal = lazy(() => import('./components/AddCustomModelModal').then((m) => ({ default: m.AddCustomModelModal })));
-const ExportImportModal = lazy(() => import('./components/ExportImportModal').then((m) => ({ default: m.ExportImportModal })));
+const AddCustomModelModal = lazy(() =>
+  import('./components/AddCustomModelModal').then((m) => ({ default: m.AddCustomModelModal }))
+);
+const ExportImportModal = lazy(() =>
+  import('./components/ExportImportModal').then((m) => ({ default: m.ExportImportModal }))
+);
 
 /** What the reader sees while a chunk is on its way. */
 const PageLoading: React.FC<{ label: string }> = ({ label }) => (
-  <div
-    className="page-loading"
-    role="status"
-    aria-live="polite"
-  >
+  <div className="page-loading" role="status" aria-live="polite">
     <span className="page-loading-dot" />
     <span>{label}</span>
   </div>
@@ -59,6 +67,7 @@ export function App() {
   const [userData, setUserData] = useState<UserPersonalData>(() => loadUserData());
   const [syncedModels, setSyncedModels] = useState<ModelEntry[]>(() => loadSavedSyncedModels());
   const [dbModels, setDbModels] = useState<ModelEntry[]>([]);
+  const [remoteState, setRemoteState] = useState<RemoteCatalogState>('loading');
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(() => getLastSyncTime());
 
@@ -97,7 +106,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('frontier_radar_theme', theme);
-    
+
     // Prevent browser from jumping to bottom on refresh due to async model loading
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
@@ -109,19 +118,6 @@ export function App() {
   useEffect(() => {
     saveUserData(userData);
   }, [userData]);
-
-  // Fetch Supabase Models
-  useEffect(() => {
-    async function fetchDbModels() {
-      const { data, error } = await supabase.from('models').select('*');
-      if (error) {
-        console.error('Error fetching Supabase models:', error.message);
-      } else if (data) {
-        setDbModels(data as ModelEntry[]);
-      }
-    }
-    fetchDbModels();
-  }, []);
 
   // Combine models. Precedence rules live in src/domain/catalog/compose.ts so
   // they can be pinned by tests (src/domain/catalog/__tests__/compose.test.ts).
@@ -135,6 +131,11 @@ export function App() {
       }),
     [userData.customModels, dbModels, syncedModels]
   );
+  const allModelsRef = useRef<ModelEntry[]>(allModels);
+  useEffect(() => {
+    allModelsRef.current = allModels;
+  }, [allModels]);
+
   // Auto-Sync Preferences
   const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(() => {
     return localStorage.getItem('frontier_radar_auto_sync') !== 'false';
@@ -143,69 +144,133 @@ export function App() {
     return parseInt(localStorage.getItem('frontier_radar_auto_sync_interval') || '15', 10);
   });
   const [syncToast, setSyncToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(false);
+  const syncSeqRef = useRef(0);
 
-  // Sync with optional user toast
-  const triggerDailySync = useCallback(async (isSilent = false) => {
-    setIsSyncing(true);
-    try {
-      const existingIds = new Set(allModels.filter((m) => !m.id.startsWith('synced-')).map((m) => m.id));
-      const res = await runDailySync(existingIds);
-      setSyncedModels(res.models);
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      setLastSyncTime(timeStr);
-
-      if (res.newCount > 0) {
-        setSyncToast(`${res.newCount} ${res.newCount === 1 ? "release" : "releases"} indexed`);
-        setTimeout(() => setSyncToast(null), 4000);
-      } else if (!isSilent) {
-        setSyncToast(`Catalog verified: ${res.models.length} releases live`);
-        setTimeout(() => setSyncToast(null), 3000);
-      }
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [allModels]);
-  // Initial Sync
   useEffect(() => {
-    triggerDailySync(true);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+    };
   }, []);
 
-  // Background Auto-Sync Timer & Visibility Change Auto-Check
+  const showSyncToast = useCallback((message: string, durationMs = 3000) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setSyncToast(message);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setSyncToast(null);
+    }, durationMs);
+  }, []);
+
+  // Coordinated read-only Supabase fetch with offline/unconfigured fallback sync
+  const triggerDailySync = useCallback(
+    async (isSilent = false, isActive: () => boolean = () => mountedRef.current) => {
+      if (!mountedRef.current || !isActive()) return;
+      const requestId = ++syncSeqRef.current;
+      setIsSyncing(true);
+      try {
+        const existingIds = new Set<string>();
+        for (const model of allModelsRef.current) {
+          if (!model.id.startsWith('synced-')) existingIds.add(model.id);
+          if (model.stableId) existingIds.add(model.stableId);
+        }
+
+        const resolution = await resolveCatalogSync({
+          isSupabaseConfigured,
+          fetchRemoteModels: async () => await supabase.from('models').select('*'),
+          runFallbackSync: () => runDailySync(existingIds),
+        });
+
+        if (!mountedRef.current || !isActive() || requestId !== syncSeqRef.current) return;
+
+        if (resolution.remoteError) {
+          console.error('Error fetching Supabase models:', resolution.remoteError);
+        }
+
+        setRemoteState(resolution.remoteState);
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setLastSyncTime(timeStr);
+
+        if (resolution.remoteState === 'ready') {
+          setDbModels(resolution.remoteModels);
+          if (!isSilent) {
+            showSyncToast(`Catalog verified: ${resolution.remoteModels.length} releases live`);
+          }
+          return;
+        }
+
+        if (resolution.fallbackResult) {
+          setSyncedModels(resolution.fallbackResult.models);
+          if (resolution.fallbackResult.newCount > 0) {
+            const count = resolution.fallbackResult.newCount;
+            showSyncToast(`${count} ${count === 1 ? 'release' : 'releases'} indexed`, 4000);
+          } else if (!isSilent) {
+            showSyncToast(`Catalog verified: ${resolution.fallbackResult.models.length} releases live`);
+          }
+        }
+      } finally {
+        if (mountedRef.current && isActive() && requestId === syncSeqRef.current) {
+          setIsSyncing(false);
+        }
+      }
+    },
+    [showSyncToast]
+  );
+
+  // Initial mount hydration: Supabase first; browser fallback sync only if unavailable
+  useEffect(() => {
+    let active = true;
+    void triggerDailySync(true, () => active && mountedRef.current);
+    return () => {
+      active = false;
+    };
+  }, [triggerDailySync]);
+
+  // Background Auto-Sync Timer & Visibility Change Auto-Check (offline/fallback mode only)
   useEffect(() => {
     localStorage.setItem('frontier_radar_auto_sync', String(autoSyncEnabled));
     localStorage.setItem('frontier_radar_auto_sync_interval', String(autoSyncInterval));
 
-    if (!autoSyncEnabled || autoSyncInterval <= 0) return;
+    if (remoteState !== 'fallback' || !autoSyncEnabled || autoSyncInterval <= 0) return;
 
+    let active = true;
     const intervalMs = autoSyncInterval * 60 * 1000;
-    const intervalTimer = setInterval(() => {
-      triggerDailySync(true);
+    const intervalTimer = window.setInterval(() => {
+      if (active && mountedRef.current) {
+        void triggerDailySync(true, () => active && mountedRef.current);
+      }
     }, intervalMs);
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        triggerDailySync(true);
+      if (active && mountedRef.current && document.visibilityState === 'visible') {
+        void triggerDailySync(true, () => active && mountedRef.current);
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      clearInterval(intervalTimer);
+      active = false;
+      window.clearInterval(intervalTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [autoSyncEnabled, autoSyncInterval, triggerDailySync]);
+  }, [remoteState, autoSyncEnabled, autoSyncInterval, triggerDailySync]);
 
   // Selected model for detail page
-  const selectedModel =
-    route.kind === 'model' ? allModels.find((m) => m.id === route.modelId) || null : null;
+  const selectedModel = route.kind === 'model' ? allModels.find((m) => m.id === route.modelId) || null : null;
 
   // Handlers
   const handleToggleBookmark = (id: string) => {
     setUserData((prev) => ({
       ...prev,
-      bookmarks: prev.bookmarks.includes(id)
-        ? prev.bookmarks.filter((b) => b !== id)
-        : [...prev.bookmarks, id]
+      bookmarks: prev.bookmarks.includes(id) ? prev.bookmarks.filter((b) => b !== id) : [...prev.bookmarks, id],
     }));
   };
 
@@ -222,15 +287,15 @@ export function App() {
       ...prev,
       notes: {
         ...prev.notes,
-        [modelId]: { note, rating, customTags, updatedAt: new Date().toISOString() }
-      }
+        [modelId]: { note, rating, customTags, updatedAt: new Date().toISOString() },
+      },
     }));
   };
 
   const handleAddCustomModel = (newModel: ModelEntry) => {
     setUserData((prev) => ({
       ...prev,
-      customModels: [newModel, ...prev.customModels]
+      customModels: [newModel, ...prev.customModels],
     }));
     navigate({ kind: 'model', modelId: newModel.id });
   };
@@ -270,11 +335,7 @@ export function App() {
     <div className="app-shell">
       {/* One navigation, presented as a rail on a wide screen and a dock on
           a narrow one. */}
-      <AppNav
-        activePage={activePage}
-        onNavigate={handleNavigate}
-        compareCount={comparingIds.length}
-      />
+      <AppNav activePage={activePage} onNavigate={handleNavigate} compareCount={comparingIds.length} />
 
       <div className="app-main">
         {/* Sync result, said plainly once */}
@@ -284,115 +345,117 @@ export function App() {
           </div>
         )}
 
-      {/* If a model is selected, show its detail page */}
-      {selectedModel ? (
-        <div className="page-transition" key={selectedModel.id}>
-          <Suspense fallback={<PageLoading label="Opening the details" />}>
-            <ModelDetailPage
-              model={selectedModel}
-              allModels={allModels}
-              isBookmarked={userData.bookmarks.includes(selectedModel.id)}
-              isComparing={comparingIds.includes(selectedModel.id)}
-              userNote={userData.notes[selectedModel.id]}
-              onBack={handleBackToFeed}
-              onToggleBookmark={handleToggleBookmark}
-              onToggleCompare={(id) => {
-                handleToggleCompare(id);
-                if (!comparingIds.includes(id)) {
-                  // If it was just added to compare, navigate to compare page
-                  handleNavigate('compare');
-                }
-              }}
-              onSaveNote={handleSaveNote}
-              onOpenModel={handleOpenModel}
-            />
-          </Suspense>
-        </div>
-      ) : (
-        <div className="page-transition" key={activePage}>
-          {activePage === 'models' && (
-            <ModelsPage
-              allModels={allModels}
-              userData={userData}
-              isSyncing={isSyncing}
-              lastSyncTime={lastSyncTime}
-              onOpenModel={handleOpenModel}
-              onRunSync={triggerDailySync}
-              onToggleBookmark={handleToggleBookmark}
-              theme={theme}
-              setTheme={setTheme}
-              onOpenAddModal={() => setIsAddModalOpen(true)}
-              comparingIds={comparingIds}
-              onToggleCompare={handleToggleCompare}
-              onNavigateToCompare={() => handleNavigate('compare')}
-              onOpenPalette={() => setIsPaletteOpen(true)}
-            />
-          )}
-
-          {activePage === 'feed' && (
-            <Suspense fallback={<PageLoading label="Opening the feed" />}>
-              <KnowledgeFeed isAdmin={isAdmin} />
-            </Suspense>
-          )}
-
-          {activePage === 'compare' && (
-            <Suspense fallback={<PageLoading label="Setting up the showdown" />}>
-              <ComparePage
+        {/* If a model is selected, show its detail page */}
+        {selectedModel ? (
+          <div className="page-transition" key={selectedModel.id}>
+            <Suspense fallback={<PageLoading label="Opening the details" />}>
+              <ModelDetailPage
+                model={selectedModel}
                 allModels={allModels}
-                comparingIds={comparingIds}
-                onToggleCompare={handleToggleCompare}
-                onClearCompare={() => setComparingIds([])}
+                isBookmarked={userData.bookmarks.includes(selectedModel.id)}
+                isComparing={comparingIds.includes(selectedModel.id)}
+                userNote={userData.notes[selectedModel.id]}
+                onBack={handleBackToFeed}
+                onToggleBookmark={handleToggleBookmark}
+                onToggleCompare={(id) => {
+                  handleToggleCompare(id);
+                  if (!comparingIds.includes(id)) {
+                    // If it was just added to compare, navigate to compare page
+                    handleNavigate('compare');
+                  }
+                }}
+                onSaveNote={handleSaveNote}
                 onOpenModel={handleOpenModel}
               />
             </Suspense>
-          )}
-
-          {activePage === 'live' && (
-            <div className="feed-page">
-              <div className="feed-header">
-                <div>
-                  <h1 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Live Wire</h1>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>AI release news from Hacker News, ArXiv, and more</p>
-                </div>
-              </div>
-              <Suspense fallback={<PageLoading label="Reading the wire" />}>
-                <LiveWireFeed />
-              </Suspense>
-            </div>
-          )}
-
-          {activePage === 'settings' && (
-            <Suspense fallback={<PageLoading label="Opening the settings" />}>
-              <SettingsPage
+          </div>
+        ) : (
+          <div className="page-transition" key={activePage}>
+            {activePage === 'models' && (
+              <ModelsPage
+                allModels={allModels}
+                userData={userData}
+                isSyncing={isSyncing}
+                lastSyncTime={lastSyncTime}
+                onOpenModel={handleOpenModel}
+                onRunSync={() => triggerDailySync(false)}
+                onToggleBookmark={handleToggleBookmark}
                 theme={theme}
                 setTheme={setTheme}
-                userData={userData}
-                allModels={allModels}
-                onOpenExportModal={() => setIsExportModalOpen(true)}
                 onOpenAddModal={() => setIsAddModalOpen(true)}
-                onToggleBookmark={handleToggleBookmark}
-                onOpenModel={handleOpenModel}
-                onSaveNote={handleSaveNote}
-                isAdmin={isAdmin}
-                autoSyncEnabled={autoSyncEnabled}
-                setAutoSyncEnabled={setAutoSyncEnabled}
-                autoSyncInterval={autoSyncInterval}
-                setAutoSyncInterval={setAutoSyncInterval}
-                lastSyncTime={lastSyncTime}
-                isSyncing={isSyncing}
-                onRunSync={() => triggerDailySync(false)}
-                onLogout={async () => {
-                  if (session) {
-                    await supabase.auth.signOut();
-                  }
-                  setHasEnteredApp(false);
-                  localStorage.removeItem('aimb_entered');
-                }}
+                comparingIds={comparingIds}
+                onToggleCompare={handleToggleCompare}
+                onNavigateToCompare={() => handleNavigate('compare')}
+                onOpenPalette={() => setIsPaletteOpen(true)}
               />
-            </Suspense>
-          )}
-        </div>
-      )}
+            )}
+
+            {activePage === 'feed' && (
+              <Suspense fallback={<PageLoading label="Opening the feed" />}>
+                <KnowledgeFeed isAdmin={isAdmin} />
+              </Suspense>
+            )}
+
+            {activePage === 'compare' && (
+              <Suspense fallback={<PageLoading label="Setting up the showdown" />}>
+                <ComparePage
+                  allModels={allModels}
+                  comparingIds={comparingIds}
+                  onToggleCompare={handleToggleCompare}
+                  onClearCompare={() => setComparingIds([])}
+                  onOpenModel={handleOpenModel}
+                />
+              </Suspense>
+            )}
+
+            {activePage === 'live' && (
+              <div className="feed-page">
+                <div className="feed-header">
+                  <div>
+                    <h1 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Live Wire</h1>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                      AI release news from Hacker News, ArXiv, and more
+                    </p>
+                  </div>
+                </div>
+                <Suspense fallback={<PageLoading label="Reading the wire" />}>
+                  <LiveWireFeed />
+                </Suspense>
+              </div>
+            )}
+
+            {activePage === 'settings' && (
+              <Suspense fallback={<PageLoading label="Opening the settings" />}>
+                <SettingsPage
+                  theme={theme}
+                  setTheme={setTheme}
+                  userData={userData}
+                  allModels={allModels}
+                  onOpenExportModal={() => setIsExportModalOpen(true)}
+                  onOpenAddModal={() => setIsAddModalOpen(true)}
+                  onToggleBookmark={handleToggleBookmark}
+                  onOpenModel={handleOpenModel}
+                  onSaveNote={handleSaveNote}
+                  isAdmin={isAdmin}
+                  autoSyncEnabled={autoSyncEnabled}
+                  setAutoSyncEnabled={setAutoSyncEnabled}
+                  autoSyncInterval={autoSyncInterval}
+                  setAutoSyncInterval={setAutoSyncInterval}
+                  lastSyncTime={lastSyncTime}
+                  isSyncing={isSyncing}
+                  onRunSync={() => triggerDailySync(false)}
+                  onLogout={async () => {
+                    if (session) {
+                      await supabase.auth.signOut();
+                    }
+                    setHasEnteredApp(false);
+                    localStorage.removeItem('aimb_entered');
+                  }}
+                />
+              </Suspense>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Modals */}
@@ -409,10 +472,7 @@ export function App() {
       )}
       {isAddModalOpen && (
         <Suspense fallback={null}>
-          <AddCustomModelModal
-            onClose={() => setIsAddModalOpen(false)}
-            onAddModel={handleAddCustomModel}
-          />
+          <AddCustomModelModal onClose={() => setIsAddModalOpen(false)} onAddModel={handleAddCustomModel} />
         </Suspense>
       )}
       {isExportModalOpen && (

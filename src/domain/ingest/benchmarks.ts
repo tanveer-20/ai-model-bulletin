@@ -1,5 +1,17 @@
-import type { BenchmarkKey, Observation } from '../types';
+import type { BenchmarkKey, MeasurementMethod, Observation, SourceId } from '../types';
 import { BENCHMARK_KEYS } from '../types';
+
+/**
+ * Per-metric provenance stored alongside a benchmark row so each score retains
+ * its first-party publisher, observation date, method, and variant/effort label.
+ */
+export interface ExternalBenchmarkProvenance {
+  source: SourceId;
+  sourceId: string;
+  observedAt: string;
+  method: MeasurementMethod;
+  label?: string;
+}
 
 /**
  * A row of the `external_benchmarks` table.
@@ -13,6 +25,8 @@ export interface ExternalBenchmarkRow {
   humanEval?: number | null;
   chatbotArenaElo?: number | null;
   tokensPerSecond?: number | null;
+  provenance?: Partial<Record<BenchmarkKey, ExternalBenchmarkProvenance>>;
+  updated_at?: string;
 }
 
 const LABELS: Partial<Record<BenchmarkKey, string>> = {
@@ -39,15 +53,16 @@ export function observationsFromRow(
 
   for (const key of BENCHMARK_KEYS) {
     const value = row[key];
-    if (value === null || value === undefined) continue;
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
 
+    const meta = row.provenance?.[key];
     observations[key] = {
       value,
-      source: 'external-benchmarks',
-      sourceId: row.model_id,
-      observedAt,
-      method: 'reported',
-      label: LABELS[key],
+      source: meta?.source ?? 'external-benchmarks',
+      sourceId: meta?.sourceId || row.model_id,
+      observedAt: meta?.observedAt || observedAt,
+      method: meta?.method ?? 'reported',
+      label: meta?.label ?? LABELS[key],
     };
   }
 
@@ -55,9 +70,7 @@ export function observationsFromRow(
 }
 
 /** Index benchmark rows by the source model they describe. */
-export function indexBenchmarkRows(
-  rows: ExternalBenchmarkRow[]
-): Map<string, ExternalBenchmarkRow> {
+export function indexBenchmarkRows(rows: ExternalBenchmarkRow[]): Map<string, ExternalBenchmarkRow> {
   const index = new Map<string, ExternalBenchmarkRow>();
   for (const row of rows) {
     if (row?.model_id) index.set(row.model_id, row);

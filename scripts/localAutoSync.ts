@@ -21,6 +21,7 @@ import { createClient } from '@supabase/supabase-js';
 import { fetchOpenRouterModels } from '../src/domain/ingest/fetch';
 import { buildSnapshot } from '../src/domain/ingest/snapshot';
 import type { ExternalBenchmarkRow } from '../src/domain/ingest/benchmarks';
+import { formatBenchmarkLoadSummary } from './benchmarkSummary';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,9 +52,12 @@ async function fetchBenchmarkRows(): Promise<ExternalBenchmarkRow[]> {
 
   try {
     const supabase = createClient(url, key, { auth: { persistSession: false } });
+    // Selects all metric columns along with per-metric `provenance` and `updated_at`.
     const { data, error } = await supabase.from('external_benchmarks').select('*');
     if (error) throw error;
-    return (data ?? []) as ExternalBenchmarkRow[];
+    const rows = (data ?? []) as ExternalBenchmarkRow[];
+    console.log(`  ✓ loaded ${formatBenchmarkLoadSummary(rows)}`);
+    return rows;
   } catch (err) {
     console.warn('  ! could not read external_benchmarks:', (err as Error).message);
     return [];
@@ -113,10 +117,13 @@ async function main() {
 
   if (isWatch) {
     console.log(`\nDaemon active. Next check in ${intervalMins} minutes... (Ctrl+C to stop)`);
-    setInterval(async () => {
-      await performSync();
-      console.log(`Next check in ${intervalMins} minutes...`);
-    }, intervalMins * 60 * 1000);
+    setInterval(
+      async () => {
+        await performSync();
+        console.log(`Next check in ${intervalMins} minutes...`);
+      },
+      intervalMins * 60 * 1000
+    );
   }
 }
 

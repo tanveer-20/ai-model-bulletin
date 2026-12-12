@@ -16,7 +16,10 @@ export type SourceId =
   | 'huggingface'
   | 'curated'
   | 'external-benchmarks'
-  | 'bundled-snapshot';
+  | 'bundled-snapshot'
+  | 'epoch-ai'
+  | 'lmarena'
+  | 'swe-bench';
 
 /** How a measurement came to be. */
 export type MeasurementMethod =
@@ -108,11 +111,7 @@ export interface ModelSpecs {
 }
 
 export type ReasoningCapability =
-  | 'Native Hybrid'
-  | 'Pure RL Reasoning'
-  | 'Standard'
-  | 'Thinking Slider'
-  | 'Unbound Thinking';
+  'Native Hybrid' | 'Pure RL Reasoning' | 'Standard' | 'Thinking Slider' | 'Unbound Thinking';
 
 /**
  * What we know about a model as *fact*. Everything here is either sourced or

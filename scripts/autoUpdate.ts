@@ -16,6 +16,7 @@ import { buildSnapshot } from '../src/domain/ingest/snapshot';
 import { legacyIdFor, toLegacyModel } from '../src/domain/catalog/legacy';
 import type { ExternalBenchmarkRow } from '../src/domain/ingest/benchmarks';
 import type { ModelEntry } from '../src/types/model';
+import { formatBenchmarkLoadSummary } from './benchmarkSummary';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,6 +46,7 @@ function toDatabaseRow(model: ModelEntry) {
 }
 
 async function readBenchmarkRows(): Promise<ExternalBenchmarkRow[]> {
+  // Selects all metric columns along with per-metric `provenance` and `updated_at`.
   const { data, error } = await supabase.from('external_benchmarks').select('*');
   if (error) throw error;
   return (data ?? []) as ExternalBenchmarkRow[];
@@ -57,17 +59,14 @@ async function runAutoUpdate() {
   console.log(`Fetched ${models.length} endpoints from the source.`);
 
   const benchmarkRows = await readBenchmarkRows();
+  console.log(`Loaded ${formatBenchmarkLoadSummary(benchmarkRows)}.`);
   const now = new Date();
 
   // The database stores legacy ids; map them back onto stable identities so
   // the diff knows what it has already seen.
-  const legacyToStable = new Map(
-    models.map((model) => [legacyIdFor(model.id), `openrouter:${model.id}`])
-  );
+  const legacyToStable = new Map(models.map((model) => [legacyIdFor(model.id), `openrouter:${model.id}`]));
 
-  const { data: existingRows, error: existingError } = await supabase
-    .from('models')
-    .select('id');
+  const { data: existingRows, error: existingError } = await supabase.from('models').select('id');
   if (existingError) throw existingError;
 
   const known = new Set<string>();
@@ -83,9 +82,7 @@ async function runAutoUpdate() {
     now,
   });
 
-  const entries = [...result.newEntries, ...result.updatedEntries].map((entry) =>
-    toLegacyModel(entry, now)
-  );
+  const entries = [...result.newEntries, ...result.updatedEntries].map((entry) => toLegacyModel(entry, now));
 
   if (entries.length > 0) {
     const rows = entries.map(toDatabaseRow);

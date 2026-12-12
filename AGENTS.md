@@ -30,3 +30,11 @@ Detailed guidelines are in:
 ## 2. Verification Standards
 - Always run `npm.cmd run build` and `npm.cmd run lint` before committing.
 - Commit all documentation `.md` files alongside the corresponding code changes.
+
+---
+
+## Agent skills
+
+- Issue tracker: see [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)
+- Triage labels: see [docs/agents/triage-labels.md](docs/agents/triage-labels.md)
+- Domain docs: see [docs/agents/domain.md](docs/agents/domain.md)
