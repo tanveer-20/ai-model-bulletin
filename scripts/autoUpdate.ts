@@ -37,11 +37,11 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
 });
 
 /**
- * The database stores the legacy shape, which has no `stableId` or `origin`
- * column.
+ * The database stores the legacy shape, which has no `stableId`, `origin`, or
+ * `isUserAdded` column.
  */
 function toDatabaseRow(model: ModelEntry) {
-  const { stableId: _stableId, origin: _origin, ...row } = model;
+  const { stableId: _stableId, origin: _origin, isUserAdded: _isUserAdded, ...row } = model;
   return row;
 }
 

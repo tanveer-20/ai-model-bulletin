@@ -49,6 +49,7 @@ FrontierRadar's tracked releases currently lack authentic automated benchmark sc
   - SWE-bench Verified precedence combiner (newer `observedAt` wins; Epoch AI breaks ties).
 - **CI Pipeline Seam (`scripts/syncBenchmarks.ts`, `scripts/autoUpdate.ts`, `.github/workflows/auto-update.yml`)**:
   - `scripts/syncBenchmarks.ts` fetches feeds (supporting `--dry-run` and local sample fixtures), runs domain matching, logs unmatched/ambiguous diagnostics, and upserts `external_benchmarks`.
+  - `scripts/autoUpdate.ts` strips UI-only fields (`stableId`, `origin`, `isUserAdded`) in `toDatabaseRow()` so upserts match the live `public.models` schema cleanly.
   - `.github/workflows/auto-update.yml` removes unused `OPENAI_API_KEY`, adds optional `OPENROUTER_API_KEY`, runs `syncBenchmarks.ts` before `autoUpdate.ts`, and commits/pushes `src/data/liveSyncedCatalog.json` back to `main` (without `[skip ci]`, safe from loops since triggers are `schedule` and `workflow_dispatch`).
 - **Browser Read/Fallback Seam (`src/App.tsx`, `src/services/dailySync.ts`)**:
   - Fetch Supabase `models` first on mount; skip automatic `runDailySync()` when Supabase returns rows, keeping `runDailySync()` and `liveSyncedCatalog.json` strictly for offline/unconfigured fallback.
