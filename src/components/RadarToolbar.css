@@ -10,6 +10,10 @@
   gap: 10px;
   margin-bottom: 14px;
   flex-wrap: wrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .radar-search-container {
@@ -30,7 +34,13 @@
   font-family: var(--font-sans);
   font-size: 0.88rem;
   outline: none;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: text;
+  -webkit-user-select: text;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .radar-search-input:focus {
@@ -56,9 +66,19 @@
   border-radius: var(--radius-xs);
   display: flex;
   align-items: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.radar-search-clear:hover {
+@media (hover: hover) and (pointer: fine) {
+  .radar-search-clear:hover {
+    color: var(--text-primary);
+  }
+}
+
+.radar-search-clear:active {
   color: var(--text-primary);
 }
 
@@ -79,13 +99,27 @@
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.radar-filter-button:hover {
+@media (hover: hover) and (pointer: fine) {
+  .radar-filter-button:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+}
+
+.radar-filter-button:active {
   color: var(--text-primary);
   border-color: var(--border-strong);
+  background-color: var(--bg-tertiary);
 }
 
 .radar-filter-button.active {
@@ -114,6 +148,7 @@
   left: 0;
   z-index: 60;
   width: 300px;
+  max-width: calc(100vw - 32px);
   max-height: 60vh;
   overflow-y: auto;
   background: var(--bg-card);
@@ -161,9 +196,20 @@
   font-size: 0.83rem;
   text-align: left;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.radar-popover-item:hover {
+@media (hover: hover) and (pointer: fine) {
+  .radar-popover-item:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+}
+
+.radar-popover-item:active {
   background: var(--bg-tertiary);
   color: var(--text-primary);
 }
@@ -199,11 +245,23 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.radar-popover-clear:hover {
+@media (hover: hover) and (pointer: fine) {
+  .radar-popover-clear:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+}
+
+.radar-popover-clear:active {
   color: var(--text-primary);
   border-color: var(--border-strong);
+  background: var(--bg-tertiary);
 }
 
 .radar-count {
@@ -233,12 +291,27 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-.radar-palette-btn:hover {
+@media (hover: hover) and (pointer: fine) {
+  .radar-palette-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+}
+
+.radar-palette-btn:active {
   color: var(--text-primary);
   border-color: var(--border-strong);
+  background-color: var(--bg-tertiary);
 }
 
 .radar-palette-btn kbd,
@@ -252,4 +325,33 @@
   background: var(--bg-tertiary);
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .radar-search-input {
+    font-size: 16px;
+  }
+
+  .sort-control {
+    min-width: 0;
+    flex: 1 1 0;
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .radar-toolbar {
+    gap: 8px;
+  }
+
+  .radar-search-container {
+    flex: 1 1 100%;
+  }
+}
+
+@media (hover: none), (max-width: 600px) {
+  .radar-palette-kbd,
+  .kbd-hint {
+    display: none;
+  }
 }

@@ -46,13 +46,13 @@ body {
   position: sticky;
   top: 16px;
   z-index: 100;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .detail-back-btn:hover {
   background: var(--bg-secondary);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
 }
 
 .app-shell {
@@ -109,6 +109,10 @@ body {
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-lg);
   z-index: 1000;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .app-nav-brand {
@@ -144,15 +148,32 @@ body {
   font-weight: 500;
   padding: 6px 4px;
   border-radius: var(--radius-full);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
   cursor: pointer;
   /* A button centres its text by default, which is wrong for the rail. */
   text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.app-nav-item:hover {
+@media (hover: hover) and (pointer: fine) {
+  .app-nav-item:hover {
+    color: var(--text-primary);
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+}
+
+.app-nav-item:active {
   color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme='light'] .app-nav-item:active {
+  background-color: rgba(0, 0, 0, 0.05);
 }
 
 .app-nav-item.active {
@@ -354,7 +375,6 @@ body {
   }
 }
 
-
 .feed-filter-row {
   display: flex;
   gap: 8px;
@@ -381,21 +401,33 @@ body {
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
   text-decoration: none;
   color: inherit;
   gap: 14px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.model-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
-  background-color: var(--bg-card-hover);
+@media (hover: hover) and (pointer: fine) {
+  .model-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+    background-color: var(--bg-card-hover);
+  }
 }
 
 .model-tile:active {
   transform: translateY(0);
+  border-color: var(--border-strong);
+  background-color: var(--bg-card-hover);
 }
 
 .model-tile-avatar {
@@ -421,7 +453,6 @@ body {
   flex-direction: column;
   gap: 4px;
 }
-
 
 .model-tile-name {
   font-size: 1.125rem;
@@ -449,13 +480,21 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   border-radius: var(--radius-xs);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.model-tile-open:hover {
-  color: var(--accent-blue);
+@media (hover: hover) and (pointer: fine) {
+  .model-tile-open:hover {
+    color: var(--accent-blue);
+  }
 }
 
-
+.model-tile-open:active {
+  color: inherit;
+}
 
 .model-tile-arrow {
   color: var(--text-muted);
@@ -632,7 +671,6 @@ body {
   gap: 8px;
 }
 
-
 .benchmark-label {
   font-size: 0.875rem;
   font-weight: 600;
@@ -661,7 +699,6 @@ body {
   transition: width 0.8s ease-out;
   width: 0; /* Animated via inline style */
 }
-
 
 @media (min-width: 600px) {
   .showdown-grid {
@@ -739,14 +776,18 @@ body {
 }
 
 .pricing-card {
-  
   border: 1px solid var(--accent-emerald);
 }
 
-.strength-list li::marker { color: var(--accent-emerald); }
-.weakness-list li::marker { color: var(--accent-rose); }
-.best-for-list li::marker { color: var(--accent-blue); }
-
+.strength-list li::marker {
+  color: var(--accent-emerald);
+}
+.weakness-list li::marker {
+  color: var(--accent-rose);
+}
+.best-for-list li::marker {
+  color: var(--accent-blue);
+}
 
 .link-btn {
   display: inline-flex;
@@ -774,7 +815,6 @@ body {
    Comparison Page
 ---------------------------------- */
 
-
 .compare-columns {
   display: grid;
   grid-template-columns: repeat(var(--compare-columns, 1), minmax(0, 1fr));
@@ -800,7 +840,6 @@ body {
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-subtle);
 }
-
 
 /* ----------------------------------
    Shared Components
@@ -869,6 +908,7 @@ body {
 }
 
 .select-control {
+  -webkit-appearance: none;
   appearance: none;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
@@ -881,8 +921,14 @@ body {
   font-weight: 600;
   line-height: 1.4;
   cursor: pointer;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23888%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23888%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E');
   background-repeat: no-repeat;
   background-position: right 12px top 50%;
   background-size: 10px auto;
@@ -894,8 +940,10 @@ body {
   box-shadow: 0 0 0 3px var(--accent-blue-subtle);
 }
 
-.select-control:hover {
-  border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+  .select-control:hover {
+    border-color: var(--border-strong);
+  }
 }
 
 .action-icon-btn {
@@ -963,7 +1011,6 @@ body {
 [data-theme='light'] .badge-frontier {
   border-color: rgba(3, 105, 161, 0.25);
 }
-
 
 .search-input {
   width: 100%;
@@ -1145,9 +1192,6 @@ body {
   flex-shrink: 0;
 }
 
-
-
-
 .model-tile-bookmark {
   width: 28px;
   height: 28px;
@@ -1210,7 +1254,6 @@ body {
 
 .pricing-card.free {
   border-color: var(--accent-emerald);
-  
 }
 
 /* Strength / Weakness / Best-For Lists */
@@ -1227,9 +1270,15 @@ body {
   line-height: 1.5;
 }
 
-.strength-list li::marker { color: var(--accent-emerald); }
-.weakness-list li::marker { color: var(--accent-amber); }
-.best-for-list li::marker { color: var(--accent-blue); }
+.strength-list li::marker {
+  color: var(--accent-emerald);
+}
+.weakness-list li::marker {
+  color: var(--accent-amber);
+}
+.best-for-list li::marker {
+  color: var(--accent-blue);
+}
 
 /* Showdown Card Enhancement */
 .showdown-card {
@@ -1406,8 +1455,12 @@ body {
 
 /* Spin Animation */
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .spin-animation {
@@ -1422,7 +1475,6 @@ body {
   padding: 20px;
   box-shadow: var(--shadow-sm);
 }
-
 
 /* Settings Page */
 .settings-section {
@@ -1476,9 +1528,11 @@ body {
   transition: all var(--transition-fast);
 }
 
-.news-item-card:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+  .news-item-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+  }
 }
 
 .news-content {
@@ -1491,7 +1545,6 @@ body {
   font-size: 0.9rem;
   font-weight: 600;
 }
-
 
 .news-tag {
   font-size: 0.75rem;
@@ -1538,12 +1591,12 @@ body {
   .compare-columns {
     grid-template-columns: 1fr;
   }
-  
+
   .detail-hero-actions {
     flex-direction: column;
     width: 100%;
   }
-  
+
   .detail-hero-actions .btn-primary,
   .detail-hero-actions .btn-secondary {
     width: 100%;
@@ -1556,16 +1609,38 @@ body {
     padding-left: 16px;
     padding-right: 16px;
   }
-  
+
   .feed-page {
     padding: 32px 24px;
   }
 }
 
 @media (max-width: 900px) {
-  .feed-page,
-  .detail-page {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  .app-nav {
+    background-color: rgba(11, 14, 22, 0.94);
+    border-color: var(--border-strong);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  [data-theme='light'] .app-nav {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-color: rgba(15, 23, 42, 0.14);
+    box-shadow:
+      0 10px 28px rgba(15, 23, 42, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .select-control,
+  .radar-search-input {
+    font-size: 16px;
+  }
+
+  .sort-control {
+    min-width: 0;
+    flex: 1 1 0;
+    max-width: none;
   }
 }
 
@@ -1574,9 +1649,6 @@ body {
    ========================================================================== */
 
 /* App Topbar Navigation */
-
-
-
 
 /* A control in a toolbar is sized to its content, not to the toolbar. */
 .sort-control {
@@ -1641,6 +1713,7 @@ body {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .radar-search-icon {
@@ -1659,7 +1732,13 @@ body {
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: text;
+  -webkit-user-select: text;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .radar-search-input:focus {
@@ -1674,10 +1753,16 @@ body {
   color: var(--text-muted);
   cursor: pointer;
   border-radius: 4px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.radar-search-clear:hover {
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .radar-search-clear:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* View Mode Switcher Buttons */
@@ -1689,6 +1774,10 @@ body {
   border-radius: var(--radius-md);
   padding: 3px;
   gap: 2px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .view-mode-btn {
@@ -1701,11 +1790,22 @@ body {
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   transition: all var(--transition-fast);
 }
 
-.view-mode-btn:hover {
+@media (hover: hover) and (pointer: fine) {
+  .view-mode-btn:hover {
+    color: var(--text-primary);
+  }
+}
+
+.view-mode-btn:active {
   color: var(--text-primary);
+  background: var(--bg-tertiary);
 }
 
 .view-mode-btn.active {
@@ -1787,16 +1887,31 @@ body {
   flex-direction: column;
   gap: 14px;
   cursor: pointer;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background var(--transition-fast);
   box-shadow: var(--shadow-sm);
   position: relative;
 }
 
-.model-intel-card:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .model-intel-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    background: var(--bg-card-hover);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.model-intel-card:active {
   border-color: var(--border-strong);
   background: var(--bg-card-hover);
-  box-shadow: var(--shadow-md);
 }
 
 .model-intel-card.is-comparing {
@@ -1861,6 +1976,10 @@ body {
   padding: 0;
   cursor: pointer;
   border-radius: var(--radius-xs);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .model-intel-card .model-card-open::after {
@@ -1870,8 +1989,14 @@ body {
   z-index: 1;
 }
 
-.model-card-open:hover {
-  color: var(--accent-blue);
+@media (hover: hover) and (pointer: fine) {
+  .model-card-open:hover {
+    color: var(--accent-blue);
+  }
+}
+
+.model-card-open:active {
+  color: inherit;
 }
 
 .model-card-headline {
@@ -1924,7 +2049,6 @@ body {
 
 /* Pricing Badge Group & Badges */
 
-
 .pricing-badge.free {
   background: rgba(16, 185, 129, 0.1);
   border-color: rgba(16, 185, 129, 0.25);
@@ -1961,16 +2085,34 @@ body {
   font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   transition: all var(--transition-fast);
 }
 
-.card-compare-btn:hover {
+@media (hover: hover) and (pointer: fine) {
+  .card-compare-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+}
+
+.card-compare-btn:active {
   background: var(--bg-tertiary);
   color: var(--text-primary);
   border-color: var(--border-strong);
 }
 
 .card-compare-btn.active {
+  background: var(--accent-indigo-subtle);
+  border-color: var(--accent-indigo);
+  color: var(--accent-indigo);
+}
+
+.card-compare-btn.active:active {
   background: var(--accent-indigo-subtle);
   border-color: var(--accent-indigo);
   color: var(--accent-indigo);
@@ -1987,15 +2129,32 @@ body {
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   transition: all var(--transition-fast);
 }
 
-.card-star-btn:hover {
+@media (hover: hover) and (pointer: fine) {
+  .card-star-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+}
+
+.card-star-btn:active {
+  background: var(--bg-tertiary);
   color: var(--text-primary);
   border-color: var(--border-strong);
 }
 
 .card-star-btn.bookmarked {
+  color: var(--accent-amber);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.card-star-btn.bookmarked:active {
   color: var(--accent-amber);
   border-color: rgba(245, 158, 11, 0.4);
 }
@@ -2007,9 +2166,6 @@ body {
     min-width: 36px;
   }
 }
-
-
-
 
 /* ==========================================================================
    Terminal Data Table View
@@ -2054,8 +2210,10 @@ body {
   border-bottom: none;
 }
 
-.telemetry-table tr:hover td {
-  background: var(--bg-card-hover);
+@media (hover: hover) and (pointer: fine) {
+  .telemetry-table tr:hover td {
+    background: var(--bg-card-hover);
+  }
 }
 
 .telemetry-table .model-card-open {
@@ -2074,7 +2232,7 @@ body {
    ========================================================================== */
 .floating-compare-tray {
   position: fixed;
-  bottom: 88px;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 32px);
@@ -2202,7 +2360,7 @@ body {
 
 .toggle-slider:before {
   position: absolute;
-  content: "";
+  content: '';
   height: 16px;
   width: 16px;
   left: 3px;
@@ -2221,9 +2379,6 @@ body {
   transform: translateX(18px);
   background-color: #ffffff;
 }
-
-
-
 
 /* ==========================================================================
    Chunk loading
@@ -2249,10 +2404,20 @@ body {
 }
 
 @keyframes page-loading-pulse {
-  0%, 100% { opacity: 0.25; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1); }
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-loading-dot { animation: none; opacity: 0.8; }
+  .page-loading-dot {
+    animation: none;
+    opacity: 0.8;
+  }
 }

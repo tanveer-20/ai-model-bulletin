@@ -1,4 +1,12 @@
-import { classify, isNoteworthy, toModelRecord, type NoteworthyPolicy, type OpenRouterModel, DEFAULT_POLICY } from './openrouter';
+import {
+  canonicalModelId,
+  classify,
+  isNoteworthy,
+  toModelRecord,
+  type NoteworthyPolicy,
+  type OpenRouterModel,
+  DEFAULT_POLICY,
+} from './openrouter';
 import { indexBenchmarkRows, observationsFromRow, type ExternalBenchmarkRow } from './benchmarks';
 import type { CatalogEntry } from '../types';
 
@@ -44,14 +52,35 @@ export function ingestOpenRouter({
   const benchmarkIndex = indexBenchmarkRows(benchmarkRows);
   const observedAt = now.toISOString();
 
-  const sorted = [...models].sort((a, b) => (b.created ?? 0) - (a.created ?? 0));
+  // Deduplicate noteworthy models by canonical base slug before capping at `limit`,
+  // preferring canonical non-`:free` endpoints over `:free` siblings when both exist.
+  const byCanonicalId = new Map<string, OpenRouterModel>();
+  for (const model of models) {
+    if (!isNoteworthy(model, now, policy)) continue;
+
+    const canonicalKey = canonicalModelId(model.id).toLowerCase();
+    const existing = byCanonicalId.get(canonicalKey);
+    if (!existing) {
+      byCanonicalId.set(canonicalKey, model);
+      continue;
+    }
+
+    const existingIsFreeSuffix = /:free$/i.test(existing.id.trim());
+    const incomingIsFreeSuffix = /:free$/i.test(model.id.trim());
+    if (existingIsFreeSuffix && !incomingIsFreeSuffix) {
+      byCanonicalId.set(canonicalKey, model);
+    } else if (existingIsFreeSuffix === incomingIsFreeSuffix && (model.created ?? 0) > (existing.created ?? 0)) {
+      byCanonicalId.set(canonicalKey, model);
+    }
+  }
+
+  const sorted = Array.from(byCanonicalId.values()).sort((a, b) => (b.created ?? 0) - (a.created ?? 0));
 
   const admitted: { entry: CatalogEntry; isNew: boolean }[] = [];
   const seen = new Set<string>();
 
   for (const model of sorted) {
     if (admitted.length >= limit) break;
-    if (!isNoteworthy(model, now, policy)) continue;
 
     const record = toModelRecord(model, now);
     if (seen.has(record.id)) continue;

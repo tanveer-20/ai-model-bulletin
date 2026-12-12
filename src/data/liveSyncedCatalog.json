@@ -54,60 +54,6 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-openai-gpt-6-3-astra-batch",
-    "stableId": "openrouter:openai/gpt-6.3-astra:batch",
-    "origin": "cached",
-    "name": "OpenAI: GPT-6.3 Astra (batch)",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-12-11",
-    "releaseDateFormatted": "Dec 11, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file+audio->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 4,
-      "outputPer1M": 20,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6.3-astra:batch",
-      "playground": "https://openrouter.ai/openai/gpt-6.3-astra:batch"
-    },
-    "isUserAdded": false
-  },
-  {
     "id": "synced-google-gemini-nano-banana-3",
     "stableId": "openrouter:google/gemini-nano-banana-3",
     "origin": "cached",
@@ -288,69 +234,6 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-qwen-qwen4-35b-a3b-tee",
-    "stableId": "openrouter:qwen/qwen4-35b-a3b:tee",
-    "origin": "cached",
-    "name": "Qwen: Qwen4 35B A3B (TEE)",
-    "creator": "Alibaba Cloud",
-    "creatorLogoColor": "#FF6A00",
-    "version": "Live Sync",
-    "releaseDate": "2026-12-04",
-    "releaseDateFormatted": "Dec 4, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Standard",
-      "modality": "text+image+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.039,
-      "outputPer1M": 0.29,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {
-      "gpqaDiamond": {
-        "value": 88,
-        "label": "GPQA Diamond (xhigh)",
-        "source": "Epoch AI",
-        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FSZGDApfMM5CeyBWBD56CvT.eval",
-        "observedAt": "2026-12-04",
-        "method": "reported"
-      }
-    },
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/qwen/qwen4-35b-a3b:tee",
-      "playground": "https://openrouter.ai/qwen/qwen4-35b-a3b:tee"
-    },
-    "isUserAdded": false
-  },
-  {
     "id": "synced-minimax-minimax-m4",
     "stableId": "openrouter:minimax/minimax-m4",
     "origin": "cached",
@@ -401,60 +284,6 @@
     "links": {
       "openRouter": "https://openrouter.ai/minimax/minimax-m4",
       "playground": "https://openrouter.ai/minimax/minimax-m4"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced--recursive-flint-latest-free",
-    "stableId": "openrouter:~recursive/flint-latest:free",
-    "origin": "cached",
-    "name": "Recursive: Flint Latest (free)",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-12-02",
-    "releaseDateFormatted": "Dec 3, 2026",
-    "predecessor": "",
-    "badge": "Free endpoint",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 262144,
-      "contextWindowDisplay": "262k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
-      "license": "Free Open Endpoint"
-    },
-    "pricing": {
-      "inputPer1M": 0,
-      "outputPer1M": 0,
-      "isFreeTier": true,
-      "freeTierDetails": "Free endpoint on OpenRouter"
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/~recursive/flint-latest:free",
-      "playground": "https://openrouter.ai/~recursive/flint-latest:free"
     },
     "isUserAdded": false
   },
@@ -639,69 +468,6 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-amazon-ergo-1-0-tee",
-    "stableId": "openrouter:amazon/ergo-1.0:tee",
-    "origin": "cached",
-    "name": "Amazon Ergo (TEE)",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-12-01",
-    "releaseDateFormatted": "Dec 1, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.765,
-      "outputPer1M": 2.385,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {
-      "gpqaDiamond": {
-        "value": 91.5,
-        "label": "GPQA Diamond",
-        "source": "Epoch AI",
-        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FKnePW5CKfnPUogPwmptYFa.eval",
-        "observedAt": "2026-12-01",
-        "method": "reported"
-      }
-    },
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/amazon/ergo-1.0:tee",
-      "playground": "https://openrouter.ai/amazon/ergo-1.0:tee"
-    },
-    "isUserAdded": false
-  },
-  {
     "id": "synced-scaledown-toolcall-free",
     "stableId": "openrouter:scaledown/toolcall:free",
     "origin": "cached",
@@ -752,222 +518,6 @@
     "links": {
       "openRouter": "https://openrouter.ai/scaledown/toolcall:free",
       "playground": "https://openrouter.ai/scaledown/toolcall:free"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced--google-gemini-hydrogen-latest",
-    "stableId": "openrouter:~google/gemini-hydrogen-latest",
-    "origin": "cached",
-    "name": "Google: Gemini Hydrogen Latest",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-30",
-    "releaseDateFormatted": "Dec 1, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file+audio+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 1.5,
-      "outputPer1M": 7.5,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/~google/gemini-hydrogen-latest",
-      "playground": "https://openrouter.ai/~google/gemini-hydrogen-latest"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced--google-gemini-carbon-latest",
-    "stableId": "openrouter:~google/gemini-carbon-latest",
-    "origin": "cached",
-    "name": "Google: Gemini Carbon Latest",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-30",
-    "releaseDateFormatted": "Dec 1, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file+audio+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 4,
-      "outputPer1M": 20,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/~google/gemini-carbon-latest",
-      "playground": "https://openrouter.ai/~google/gemini-carbon-latest"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced--google-gemini-neon-latest",
-    "stableId": "openrouter:~google/gemini-neon-latest",
-    "origin": "cached",
-    "name": "Google: Gemini Neon Latest",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-30",
-    "releaseDateFormatted": "Dec 1, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file+audio+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 3,
-      "outputPer1M": 15,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/~google/gemini-neon-latest",
-      "playground": "https://openrouter.ai/~google/gemini-neon-latest"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced--moonshotai-kimi-pro-latest",
-    "stableId": "openrouter:~moonshotai/kimi-pro-latest",
-    "origin": "cached",
-    "name": "MoonshotAI: Kimi Pro Latest",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-30",
-    "releaseDateFormatted": "Nov 30, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Standard",
-      "modality": "text+image+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.2403,
-      "outputPer1M": 8.1523,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/~moonshotai/kimi-pro-latest",
-      "playground": "https://openrouter.ai/~moonshotai/kimi-pro-latest"
     },
     "isUserAdded": false
   },
@@ -1350,60 +900,6 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-thinkingmachines-inkling-2-mini-tee",
-    "stableId": "openrouter:thinkingmachines/inkling-2-mini:tee",
-    "origin": "cached",
-    "name": "Thinking Machines: Inkling 2 Mini (TEE)",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-21",
-    "releaseDateFormatted": "Nov 21, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 262144,
-      "contextWindowDisplay": "262k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.0241,
-      "outputPer1M": 0.0965,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/thinkingmachines/inkling-2-mini:tee",
-      "playground": "https://openrouter.ai/thinkingmachines/inkling-2-mini:tee"
-    },
-    "isUserAdded": false
-  },
-  {
     "id": "synced-radixark-daisyrose-27b",
     "stableId": "openrouter:radixark/daisyrose-27b",
     "origin": "cached",
@@ -1575,69 +1071,6 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-google-gemini-4-neon-batch",
-    "stableId": "openrouter:google/gemini-4-neon:batch",
-    "origin": "cached",
-    "name": "Google: Gemini 4 Neon (batch)",
-    "creator": "Google",
-    "creatorLogoColor": "#4285F4",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-18",
-    "releaseDateFormatted": "Nov 18, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file+audio+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 1.5,
-      "outputPer1M": 7.5,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {
-      "gpqaDiamond": {
-        "value": 96.3,
-        "label": "GPQA Diamond (xhigh)",
-        "source": "Epoch AI",
-        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FoRxFiWKdd7DmcfFkg999ph.eval",
-        "observedAt": "2026-11-18",
-        "method": "reported"
-      }
-    },
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/google/gemini-4-neon:batch",
-      "playground": "https://openrouter.ai/google/gemini-4-neon:batch"
-    },
-    "isUserAdded": false
-  },
-  {
     "id": "synced-openai-gpt-6-2-astra-pro",
     "stableId": "openrouter:openai/gpt-6.2-astra-pro",
     "origin": "cached",
@@ -1688,6 +1121,600 @@
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.2-astra-pro",
       "playground": "https://openrouter.ai/openai/gpt-6.2-astra-pro"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-openai-gpt-6-2-astra",
+    "stableId": "openrouter:openai/gpt-6.2-astra",
+    "origin": "cached",
+    "name": "OpenAI: GPT-6.2 Astra",
+    "creator": "OpenAI",
+    "creatorLogoColor": "#10A37F",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-17",
+    "releaseDateFormatted": "Nov 17, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1050000,
+      "contextWindowDisplay": "1.1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 8,
+      "outputPer1M": 40,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 96.8,
+        "label": "GPQA Diamond (max)",
+        "source": "Epoch AI",
+        "sourceId": "epoch-ai:5pwqFHZQ8GvuPUqnDYZuaV",
+        "observedAt": "2026-11-17",
+        "method": "reported"
+      }
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/openai/gpt-6.2-astra",
+      "playground": "https://openrouter.ai/openai/gpt-6.2-astra"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-openai-gpt-6-2-sol-pro",
+    "stableId": "openrouter:openai/gpt-6.2-sol-pro",
+    "origin": "cached",
+    "name": "OpenAI: GPT-6.2 Sol Pro",
+    "creator": "OpenAI",
+    "creatorLogoColor": "#10A37F",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-17",
+    "releaseDateFormatted": "Nov 17, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1050000,
+      "contextWindowDisplay": "1.1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 2,
+      "outputPer1M": 10,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/openai/gpt-6.2-sol-pro",
+      "playground": "https://openrouter.ai/openai/gpt-6.2-sol-pro"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-openai-gpt-6-2-sol",
+    "stableId": "openrouter:openai/gpt-6.2-sol",
+    "origin": "cached",
+    "name": "OpenAI: GPT-6.2 Sol",
+    "creator": "OpenAI",
+    "creatorLogoColor": "#10A37F",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-17",
+    "releaseDateFormatted": "Nov 17, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1050000,
+      "contextWindowDisplay": "1.1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 2,
+      "outputPer1M": 10,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 96.2,
+        "label": "GPQA Diamond (max)",
+        "source": "Epoch AI",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FD2iF9SqjZaKyP3dyi7vHDq.eval",
+        "observedAt": "2026-11-17",
+        "method": "reported"
+      }
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/openai/gpt-6.2-sol",
+      "playground": "https://openrouter.ai/openai/gpt-6.2-sol"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-tencent-hy4-flash",
+    "stableId": "openrouter:tencent/hy4-flash",
+    "origin": "cached",
+    "name": "Tencent: Hy4 flash",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-16",
+    "releaseDateFormatted": "Nov 16, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.07,
+      "outputPer1M": 0.281,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/tencent/hy4-flash",
+      "playground": "https://openrouter.ai/tencent/hy4-flash"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-qwen-qwen4-max",
+    "stableId": "openrouter:qwen/qwen4-max",
+    "origin": "cached",
+    "name": "Qwen: Qwen4 Max",
+    "creator": "Alibaba Cloud",
+    "creatorLogoColor": "#FF6A00",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-16",
+    "releaseDateFormatted": "Nov 16, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 1.425,
+      "outputPer1M": 4.275,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 94,
+        "label": "GPQA Diamond (xhigh)",
+        "source": "Epoch AI",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FJymHNEjNLezBkB7xketUQW.eval",
+        "observedAt": "2026-11-16",
+        "method": "reported"
+      }
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/qwen/qwen4-max",
+      "playground": "https://openrouter.ai/qwen/qwen4-max"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-inclusionai-ling-3-2-flash",
+    "stableId": "openrouter:inclusionai/ling-3.2-flash",
+    "origin": "cached",
+    "name": "inclusionAI: Ling 3.2 Flash",
+    "creator": "InclusionAI",
+    "creatorLogoColor": "#14B8A6",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-13",
+    "releaseDateFormatted": "Nov 13, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 262144,
+      "contextWindowDisplay": "262k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.3,
+      "outputPer1M": 0.9,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/inclusionai/ling-3.2-flash",
+      "playground": "https://openrouter.ai/inclusionai/ling-3.2-flash"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-google-gemini-4-hydrogen",
+    "stableId": "openrouter:google/gemini-4-hydrogen",
+    "origin": "cached",
+    "name": "Google: Gemini 4 Hydrogen",
+    "creator": "Google",
+    "creatorLogoColor": "#4285F4",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-12",
+    "releaseDateFormatted": "Nov 12, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": false,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file+audio+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 1.5,
+      "outputPer1M": 7.5,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 96.8,
+        "label": "GPQA Diamond (xhigh)",
+        "source": "Epoch AI",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FXRQWGQeJDNvVcvSYCn247P.eval",
+        "observedAt": "2026-11-12",
+        "method": "reported"
+      }
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/google/gemini-4-hydrogen",
+      "playground": "https://openrouter.ai/google/gemini-4-hydrogen"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-google-gemini-4-carbon",
+    "stableId": "openrouter:google/gemini-4-carbon",
+    "origin": "cached",
+    "name": "Google: Gemini 4 Carbon",
+    "creator": "Google",
+    "creatorLogoColor": "#4285F4",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-10",
+    "releaseDateFormatted": "Nov 10, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": false,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file+audio+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 4,
+      "outputPer1M": 20,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 96.5,
+        "label": "GPQA Diamond (high)",
+        "source": "Epoch AI",
+        "sourceId": "epoch-ai:WENgYzpWRPdrFHwWWiYAhZ",
+        "observedAt": "2026-11-10",
+        "method": "reported"
+      }
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/google/gemini-4-carbon",
+      "playground": "https://openrouter.ai/google/gemini-4-carbon"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-anthropic-claude-fable-5-2",
+    "stableId": "openrouter:anthropic/claude-fable-5.2",
+    "origin": "cached",
+    "name": "Anthropic: Claude Fable 5.2",
+    "creator": "Anthropic",
+    "creatorLogoColor": "#D97706",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-09",
+    "releaseDateFormatted": "Nov 10, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": false,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 8,
+      "outputPer1M": 40,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 93.9,
+        "label": "GPQA Diamond (max)",
+        "source": "Epoch AI",
+        "sourceId": "epoch-ai:7k4ynWpvmYhTSNgJyDjC3V",
+        "observedAt": "2026-11-09",
+        "method": "reported"
+      }
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/anthropic/claude-fable-5.2",
+      "playground": "https://openrouter.ai/anthropic/claude-fable-5.2"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-meta-muse-ember",
+    "stableId": "openrouter:meta/muse-ember",
+    "origin": "cached",
+    "name": "Meta: Muse Ember",
+    "creator": "Meta AI",
+    "creatorLogoColor": "#0668E1",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-09",
+    "releaseDateFormatted": "Nov 9, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": false,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file+audio+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.1,
+      "outputPer1M": 0.5,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/meta/muse-ember",
+      "playground": "https://openrouter.ai/meta/muse-ember"
     },
     "isUserAdded": false
   }

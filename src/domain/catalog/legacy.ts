@@ -39,18 +39,20 @@ export function toMeasurement(observation?: Observation): Measurement | undefine
   };
 }
 
+const ROUTING_TAG_SUFFIX_RE = /(?:\s*\(\s*(?:free|batch|tee|extended|thinking)\s*\))+$/i;
+
 /**
  * The name as it should be read.
  *
  * Two duplications upstream likes to carry in the name itself:
- * "Vendor: Name" (the maker already has a column of its own) and a
- * "(free)" suffix on free endpoints (pricing already says "Free Tier").
- * Both go. The creator prefix only goes when it agrees with the creator
- * column, so names that genuinely carry colons are left alone.
+ * "Vendor: Name" (the maker already has a column of its own) and trailing
+ * routing-tier suffixes such as "(free)", "(batch)", "(TEE)", "(thinking)",
+ * and "(extended)". Both go. The creator prefix only goes when it agrees with
+ * the creator column, so names that genuinely carry colons are left alone.
  */
 export function displayName(model: ModelEntry): string {
   const name = model.name.trim();
-  const withoutTier = name.replace(/\s*\(\s*free\s*\)$/i, '').trim();
+  const withoutTier = name.replace(ROUTING_TAG_SUFFIX_RE, '').trim();
   const match = withoutTier.match(/^(.{1,48}?):\s*(.*)$/);
   if (match && match[2]) {
     const vendor = match[1].trim();

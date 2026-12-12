@@ -110,7 +110,41 @@ export const DEFAULT_POLICY: NoteworthyPolicy = {
   highContextTokens: 128_000,
 };
 
+const ALL_ROUTING_SUFFIX_RE = /(?::(?:free|batch|tee|extended|thinking|nitro|floor))+$/i;
+const NON_PRIMARY_ROUTING_SUFFIX_RE = /:(?:batch|tee|extended|thinking|nitro|floor)$/i;
+
+/**
+ * Strip OpenRouter routing-tier suffixes (`:free`, `:batch`, `:tee`,
+ * `:extended`, `:thinking`, `:nitro`, `:floor`) from a model identifier.
+ */
+export function canonicalModelId(id: string): string {
+  return id.trim().replace(ALL_ROUTING_SUFFIX_RE, '');
+}
+
+/**
+ * Return true when an OpenRouter model identifier is a floating alias
+ * (`~*` or `*-latest`, including routing-suffixed variants).
+ */
+export function isOpenRouterFloatingAlias(id: string): boolean {
+  const trimmed = id.trim();
+  const baseId = canonicalModelId(trimmed);
+  return trimmed.startsWith('~') || baseId.toLowerCase().endsWith('-latest');
+}
+
+/**
+ * Return true when an OpenRouter model identifier targets a non-primary
+ * routing tier (`:batch`, `:tee`, `:extended`, `:thinking`, `:nitro`, `:floor`).
+ */
+export function isNonPrimaryRoutingVariant(id: string): boolean {
+  const withoutFree = id.trim().replace(/:free$/i, '');
+  return NON_PRIMARY_ROUTING_SUFFIX_RE.test(withoutFree);
+}
+
 export function isNoteworthy(model: OpenRouterModel, now: Date, policy: NoteworthyPolicy = DEFAULT_POLICY): boolean {
+  if (isOpenRouterFloatingAlias(model.id) || isNonPrimaryRoutingVariant(model.id)) {
+    return false;
+  }
+
   const classification = classify(model);
 
   if (classification.isFree) return true;

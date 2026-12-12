@@ -87,8 +87,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
   const context = { savedIds, now };
   const categories = categoryFacets(models, context);
   const creators = creatorFacets(models);
-  const activeCount =
-    (filter.category !== 'all' ? 1 : 0) + (filter.creator !== 'all' ? 1 : 0) + (filter.query ? 1 : 0);
+  const activeCount = (filter.category !== 'all' ? 1 : 0) + (filter.creator !== 'all' ? 1 : 0) + (filter.query ? 1 : 0);
 
   return (
     <div className="radar-toolbar">
@@ -130,13 +129,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
         </button>
 
         {isOpen && (
-          <div
-            ref={dialogRef}
-            className="radar-popover"
-            role="dialog"
-            aria-label="Filters"
-            tabIndex={-1}
-          >
+          <div ref={dialogRef} className="radar-popover" role="dialog" aria-label="Filters" tabIndex={-1}>
             <div className="radar-popover-section">
               <span className="radar-popover-title">Category</span>
               <div className="radar-popover-list">
@@ -198,9 +191,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
       <select
         className="select-control sort-control"
         value={filter.sort}
-        onChange={(event) =>
-          onFilterChange({ ...filter, sort: event.target.value as SortOption })
-        }
+        onChange={(event) => onFilterChange({ ...filter, sort: event.target.value as SortOption })}
         aria-label="Sort the catalogue"
       >
         {(Object.keys(SORT_LABELS) as SortOption[]).map((option) => (
@@ -239,7 +230,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
           title="Open command palette (Ctrl/Cmd+K)"
         >
           <span>Commands</span>
-          <kbd className="radar-palette-kbd">⌘K</kbd>
+          <kbd className="radar-palette-kbd kbd-hint">⌘K</kbd>
         </button>
       )}
 

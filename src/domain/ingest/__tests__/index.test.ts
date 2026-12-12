@@ -26,9 +26,7 @@ describe('ingestOpenRouter', () => {
     });
 
     expect(result.newCount).toBe(1);
-    expect(result.newEntries.map((entry) => entry.record.id)).toEqual([
-      'openrouter:meta/muse-wonder',
-    ]);
+    expect(result.newEntries.map((entry) => entry.record.id)).toEqual(['openrouter:meta/muse-wonder']);
   });
 
   it('does not report a release that is already in the catalog as new', () => {
@@ -43,9 +41,7 @@ describe('ingestOpenRouter', () => {
 
     expect(result.newCount).toBe(0);
     expect(result.newEntries).toHaveLength(0);
-    expect(result.updatedEntries.map((entry) => entry.record.id)).toEqual([
-      'openrouter:meta/muse-wonder',
-    ]);
+    expect(result.updatedEntries.map((entry) => entry.record.id)).toEqual(['openrouter:meta/muse-wonder']);
   });
 
   it('separates new releases from known ones', () => {
@@ -142,5 +138,68 @@ describe('ingestOpenRouter', () => {
     expect(first.newCount).toBe(2);
     expect(second.newCount).toBe(0);
     expect(second.updatedEntries).toHaveLength(2);
+  });
+
+  it('excludes floating aliases and non-primary routing-tier endpoints', () => {
+    const result = ingestOpenRouter({
+      models: [
+        model('openai/gpt-6.3-astra'),
+        model('openai/gpt-6.3-astra:batch'),
+        model('qwen/qwen4-35b-a3b:tee'),
+        model('meta/muse-wonder:extended'),
+        model('meta/muse-wonder:thinking'),
+        model('meta/muse-wonder:nitro'),
+        model('meta/muse-wonder:floor'),
+        model('~google/gemini-hydrogen-latest'),
+        model('recursive/flint-latest:free', { pricing: { prompt: '0', completion: '0' } }),
+        model('~moonshotai/kimi-pro-latest'),
+      ],
+      existingIds: new Set(),
+      now: NOW,
+    });
+
+    expect(result.newEntries.map((e) => e.record.id)).toEqual(['openrouter:openai/gpt-6.3-astra']);
+    expect(result.newCount).toBe(1);
+  });
+
+  it('deduplicates canonical base and :free sibling, preferring the canonical non-:free endpoint', () => {
+    const newerTimestamp = Math.floor(NOW.getTime() / 1000) - DAY;
+    const olderTimestamp = Math.floor(NOW.getTime() / 1000) - 2 * DAY;
+
+    const result = ingestOpenRouter({
+      models: [
+        // Even when :free has a newer timestamp and appears first, canonical non-:free wins.
+        model('openai/gpt-6.3-astra:free', {
+          created: newerTimestamp,
+          pricing: { prompt: '0', completion: '0' },
+        }),
+        model('openai/gpt-6.3-astra', {
+          created: olderTimestamp,
+        }),
+      ],
+      existingIds: new Set(),
+      now: NOW,
+    });
+
+    expect(result.newCount).toBe(1);
+    expect(result.newEntries.map((e) => e.record.id)).toEqual(['openrouter:openai/gpt-6.3-astra']);
+  });
+
+  it('keeps a :free endpoint when no canonical non-:free release exists and preserves distinct -free slugs', () => {
+    const result = ingestOpenRouter({
+      models: [
+        model('meta/muse-ember-1.1:free', { pricing: { prompt: '0', completion: '0' } }),
+        model('meta/llama'),
+        model('meta/llama-free', { pricing: { prompt: '0', completion: '0' } }),
+      ],
+      existingIds: new Set(),
+      now: NOW,
+    });
+
+    expect(result.newEntries.map((e) => e.record.id)).toEqual([
+      'openrouter:meta/muse-ember-1.1:free',
+      'openrouter:meta/llama',
+      'openrouter:meta/llama-free',
+    ]);
   });
 });
