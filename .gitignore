@@ -48,3 +48,8 @@ blob-report/
 
 
 dump.txt
+
+# Claude Code local skills/settings
+.claude/
+.impeccable/
+.scratch/
