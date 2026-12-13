@@ -89,6 +89,29 @@ describe('composeCatalog', () => {
     expect(result[0].isNew).toBe(false);
   });
 
+  it('folds a synced copy of a curated release into the curated entry', () => {
+    // The defect this replaces: a synced endpoint has its own id
+    // ("synced-google-gemini-3-7-flash"), so a release the catalogue already
+    // curates ("gemini-3-7-flash") was listed twice.
+    const result = composeCatalog({
+      bundled: [model('gemini-3-7-flash', { name: 'Gemini 3.7 Flash', creator: 'Google' })],
+      synced: [
+        model('synced-google-gemini-3-7-flash', {
+          name: 'Google: Gemini 3.7 Flash',
+          creator: 'Google',
+          benchmarks: { sweBench: 61 },
+        }),
+        model('synced-google-gemini-3-7-flash-lite', { name: 'Google: Gemini 3.7 Flash Lite', creator: 'Google' }),
+      ],
+      now: NOW,
+    });
+
+    expect(ids(result)).toEqual(['gemini-3-7-flash', 'synced-google-gemini-3-7-flash-lite']);
+    const curated = result.find((m) => m.id === 'gemini-3-7-flash');
+    expect(curated?.name).toBe('Gemini 3.7 Flash');
+    expect(curated?.benchmarks.sweBench).toEqual(expect.objectContaining({ value: 61 }));
+  });
+
   it('carries a sourced reading when a copy of the release cannot read its own', () => {
     // The defect this replaces: a cache written before the readings carried
     // their own numbers overwrote the bundled release wholesale, so a

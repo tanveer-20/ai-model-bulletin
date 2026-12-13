@@ -8,6 +8,7 @@ import type { ExternalBenchmarkRow } from '../domain/ingest/benchmarks';
 import { legacyIdFor, toLegacyModel } from '../domain/catalog/legacy';
 import { COMMUNITY_CREATOR_ID, creatorForSourceId } from '../domain/creators';
 import { settledReadings } from '../domain/measurements';
+import { canonicalModelId, isNonPrimaryRoutingVariant } from '../domain/ingest/openrouter';
 
 const SYNCED_MODELS_STORAGE_KEY = 'frontier_radar_synced_models_v3';
 const LAST_SYNC_TIME_KEY = 'frontier_radar_last_sync_timestamp_v3';
@@ -28,6 +29,52 @@ function healCreatorLabel(model: ModelEntry): ModelEntry {
     return model;
   }
   return { ...model, creator: creator.displayName, creatorLogoColor: creator.color };
+}
+
+const NON_PRIMARY_TIER_NAME_RE = /\(\s*(?:batch|tee|extended|thinking|nitro|floor)\s*\)\s*$/i;
+
+function openRouterSourceId(model: ModelEntry): string | null {
+  return model.stableId && model.stableId.startsWith('openrouter:') ? model.stableId.slice('openrouter:'.length) : null;
+}
+
+/**
+ * Apply ingest's variant rules to a list that was written before them.
+ *
+ * Ingest rejects non-primary routing tiers (`:batch`, `:tee`, …) and folds a
+ * `:free` sibling into its canonical endpoint, but only for what it reads
+ * now. A cache entry is retained until a fresh reading replaces it, and a
+ * tier ingest no longer admits is never read again, so it was retained
+ * forever and rendered as a second row under the same display name. The
+ * list is pruned by the same rules, so the cache heals itself on read.
+ * Order is kept; earlier entries (the fresh readings) win a tie.
+ */
+export function pruneSupersededVariants(models: ModelEntry[]): ModelEntry[] {
+  const kept: ModelEntry[] = [];
+  const indexByCanonical = new Map<string, number>();
+
+  for (const model of models) {
+    const sourceId = openRouterSourceId(model);
+    if (sourceId ? isNonPrimaryRoutingVariant(sourceId) : NON_PRIMARY_TIER_NAME_RE.test(model.name)) continue;
+
+    if (!sourceId) {
+      kept.push(model);
+      continue;
+    }
+
+    const key = canonicalModelId(sourceId).toLowerCase();
+    const at = indexByCanonical.get(key);
+    if (at === undefined) {
+      indexByCanonical.set(key, kept.length);
+      kept.push(model);
+      continue;
+    }
+
+    // Prefer the canonical endpoint over its ":free" sibling.
+    const keptIsFree = /:free$/i.test(openRouterSourceId(kept[at]) ?? '');
+    if (keptIsFree && !/:free$/i.test(sourceId)) kept[at] = model;
+  }
+
+  return kept;
 }
 
 function normalizeCachedModel(model: ModelEntry): ModelEntry {
@@ -68,10 +115,10 @@ export function loadSavedSyncedModels(): ModelEntry[] {
     // on the way out, in case a cache was written before the price maths
     // was fixed; so are benchmark readings, in case one was written before
     // a reading had to carry its own number.
-    return list.map(normalizeCachedModel);
+    return pruneSupersededVariants(list.map(normalizeCachedModel));
   } catch (err) {
     console.error('Error loading synced models from storage:', err);
-    return ((liveCatalogData as unknown as ModelEntry[]) || []).map(normalizeCachedModel);
+    return pruneSupersededVariants(((liveCatalogData as unknown as ModelEntry[]) || []).map(normalizeCachedModel));
   }
 }
 
@@ -149,7 +196,7 @@ export async function runDailySync(existingIds: Set<string>): Promise<{ newCount
     // the bucket every unfamiliar namespace was filed under — so the retained
     // labels are re-derived from the entry's own source identity. The cache
     // heals itself without waiting on an upstream change.
-    const combined = [...refreshed, ...retained].map(healCreatorLabel);
+    const combined = pruneSupersededVariants([...refreshed, ...retained].map(healCreatorLabel));
 
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(SYNCED_MODELS_STORAGE_KEY, JSON.stringify(combined));
@@ -204,7 +251,9 @@ export async function resolveCatalogSync({
       } else if (Array.isArray(data) && data.length > 0) {
         return {
           remoteState: 'ready',
-          remoteModels: data,
+          // The shared table can hold rows written before ingest's
+          // variant rules, so they are held to the same rules here.
+          remoteModels: pruneSupersededVariants(data),
           fallbackResult: null,
         };
       }

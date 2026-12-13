@@ -99,6 +99,51 @@ describe('runDailySync', () => {
     expect(occurrences).toBe(1);
   });
 
+  it('drops a cached non-primary routing tier that ingest no longer admits', async () => {
+    // A cache written before ingest rejected ":batch" kept the batch tier
+    // forever: no fresh reading ever replaced it, so it was always retained,
+    // and it rendered as a second row under the same display name.
+    localStorage.setItem(
+      SYNCED_CACHE_KEY,
+      JSON.stringify([
+        makeSyncedModel('synced-openai-gpt-x', { name: 'OpenAI: GPT-X', stableId: 'openrouter:openai/gpt-x' }),
+        makeSyncedModel('synced-openai-gpt-x-batch', {
+          name: 'OpenAI: GPT-X (batch)',
+          stableId: 'openrouter:openai/gpt-x:batch',
+        }),
+        makeSyncedModel('synced-legacy-batch', { name: 'Legacy: Old Model (batch)' }),
+      ])
+    );
+
+    expect(loadSavedSyncedModels().map((m) => m.id)).toEqual(['synced-openai-gpt-x']);
+
+    mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
+    const result = await runDailySync(new Set<string>());
+    const stored = JSON.parse(localStorage.getItem(SYNCED_CACHE_KEY) ?? '[]');
+    for (const list of [result.models, stored]) {
+      expect(list.map((m: { id: string }) => m.id)).not.toContain('synced-openai-gpt-x-batch');
+      expect(list.map((m: { id: string }) => m.id)).not.toContain('synced-legacy-batch');
+    }
+  });
+
+  it('keeps one entry when a cached ":free" sibling meets the canonical endpoint', async () => {
+    localStorage.setItem(
+      SYNCED_CACHE_KEY,
+      JSON.stringify([
+        makeSyncedModel('synced-minimax-m3-free', {
+          name: 'MiniMax: M3 (free)',
+          stableId: 'openrouter:minimax/m3:free',
+        }),
+      ])
+    );
+    mockedFetch.mockResolvedValue([openRouterModel('minimax/m3', 'MiniMax: M3')]);
+
+    const result = await runDailySync(new Set<string>());
+
+    const m3 = result.models.filter((m) => m.stableId?.startsWith('openrouter:minimax/m3'));
+    expect(m3.map((m) => m.stableId)).toEqual(['openrouter:minimax/m3']);
+  });
+
   it('gives a tracked release a stable identity', async () => {
     mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
 

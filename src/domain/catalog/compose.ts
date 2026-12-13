@@ -1,7 +1,13 @@
 import type { ModelEntry } from '../../types/model';
-import { isRecentRelease } from './legacy';
+import { displayName, isRecentRelease } from './legacy';
+import { canonicalCreatorName } from '../creators';
 import { measurementValue, settledReadings } from '../measurements';
 import type { Measurement } from '../types';
+
+/** One release, however a source spells its name or lab. */
+function releaseKey(model: ModelEntry): string {
+  return `${canonicalCreatorName(model.creator)}|${displayName(model).toLowerCase().replace(/\s+/g, ' ')}`;
+}
 
 /**
  * Catalog composition seam.
@@ -45,33 +51,50 @@ export function composeCatalog({
    * winning entry cannot even read a key the buried one could, the buried
    * reading is carried forward — with the provenance that makes it true.
    */
+  const carryReadings = (model: ModelEntry, buried: ModelEntry): ModelEntry => {
+    const buriedReadings = buried.benchmarks ?? {};
+    const mine = model.benchmarks ?? {};
+    const carried: Partial<Record<string, Measurement>> = {};
+    for (const key of Object.keys(buriedReadings) as (keyof ModelEntry['benchmarks'])[]) {
+      // The settled release wins by precedence unless it cannot read a
+      // key that the buried release could.
+      if (measurementValue(mine[key]) === undefined && measurementValue(buriedReadings[key]) !== undefined) {
+        carried[key] = buriedReadings[key];
+      }
+    }
+    return Object.keys(carried).length > 0 ? { ...model, benchmarks: { ...mine, ...carried } } : model;
+  };
+
+  const settle = (incoming: ModelEntry): ModelEntry => ({
+    ...incoming,
+    benchmarks: settledReadings(incoming.benchmarks),
+  });
+
   const apply = (models: ModelEntry[]) => {
     for (const incoming of models) {
-      const model = { ...incoming, benchmarks: settledReadings(incoming.benchmarks) };
+      const model = settle(incoming);
       const buried = map.get(model.id);
-      if (!buried) {
-        map.set(model.id, model);
-        continue;
-      }
-
-      const buriedReadings = buried.benchmarks ?? {};
-      const mine = model.benchmarks ?? {};
-      const carried: Partial<Record<string, Measurement>> = {};
-      for (const key of Object.keys(buriedReadings) as (keyof ModelEntry['benchmarks'])[]) {
-        // The settled release wins by precedence unless it cannot read a
-        // key that the buried release could.
-        if (measurementValue(mine[key]) === undefined && measurementValue(buriedReadings[key]) !== undefined) {
-          carried[key] = buriedReadings[key];
-        }
-      }
-      map.set(model.id, Object.keys(carried).length > 0
-        ? { ...model, benchmarks: { ...mine, ...carried } }
-        : model);
+      map.set(model.id, buried ? carryReadings(model, buried) : model);
     }
   };
 
   apply(bundled);
-  apply(synced);
+
+  // A synced endpoint carries its own id ("synced-google-gemini-3-7-flash"),
+  // so matching by id alone listed a release the catalogue already curates a
+  // second time. A synced copy of a curated release is folded into the
+  // curated entry: the curated text stands, and any reading only the copy
+  // could take is carried across.
+  const curatedByName = new Map(bundled.map((model) => [releaseKey(model), model.id]));
+  for (const incoming of synced) {
+    const curatedId = map.has(incoming.id) ? undefined : curatedByName.get(releaseKey(incoming));
+    const curated = curatedId ? map.get(curatedId) : undefined;
+    if (curatedId && curated) {
+      map.set(curatedId, carryReadings(curated, settle(incoming)));
+    } else {
+      apply([incoming]);
+    }
+  }
   apply(remote);
   apply(custom);
 
