@@ -30,10 +30,29 @@ import './styles/utilities.css';
  * are fetched when the feed opens.
  */
 const KnowledgeFeed = lazy(() => import('./components/KnowledgeFeed').then((m) => ({ default: m.KnowledgeFeed })));
-const ModelDetailPage = lazy(() =>
-  import('./components/ModelDetailPage').then((m) => ({ default: m.ModelDetailPage }))
-);
-const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({ default: m.ComparePage })));
+const loadModelDetailPage = () => import('./components/ModelDetailPage');
+const loadComparePage = () => import('./components/ComparePage');
+const ModelDetailPage = lazy(() => loadModelDetailPage().then((m) => ({ default: m.ModelDetailPage })));
+const ComparePage = lazy(() => loadComparePage().then((m) => ({ default: m.ComparePage })));
+
+/**
+ * The Radar's two next steps are a model's details and the comparison. Their
+ * chunks are fetched once the browser is idle, so the first click does not
+ * wait on a cold download behind a blank "Opening the details" screen.
+ * The Feed is left out on purpose: its pool is the largest thing shipped.
+ */
+function prefetchNextSteps(): () => void {
+  const run = () => {
+    void loadModelDetailPage();
+    void loadComparePage();
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(run, { timeout: 4000 });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const timer = window.setTimeout(run, 2000);
+  return () => window.clearTimeout(timer);
+}
 const LiveWireFeed = lazy(() => import('./components/LiveWireFeed').then((m) => ({ default: m.LiveWireFeed })));
 const SettingsPage = lazy(() => import('./components/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const AddCustomModelModal = lazy(() =>
@@ -64,6 +83,8 @@ export function App() {
       setLastListPage(route.page);
     }
   }, [route]);
+
+  useEffect(() => prefetchNextSteps(), []);
   const [userData, setUserData] = useState<UserPersonalData>(() => loadUserData());
   const [syncedModels, setSyncedModels] = useState<ModelEntry[]>(() => loadSavedSyncedModels());
   const [dbModels, setDbModels] = useState<ModelEntry[]>([]);
