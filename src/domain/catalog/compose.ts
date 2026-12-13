@@ -51,6 +51,24 @@ function readable(model: ModelEntry): ModelEntry {
 }
 
 /**
+ * A reading someone published does not disappear because a newer copy of the
+ * same release could not read it. `model` wins key by key, except where it
+ * has no number and `buried` does: that reading is carried across, with the
+ * provenance that makes it true.
+ */
+export function carryReadings(model: ModelEntry, buried: ModelEntry): ModelEntry {
+  const buriedReadings = buried.benchmarks ?? {};
+  const mine = model.benchmarks ?? {};
+  const carried: Partial<Record<string, Measurement>> = {};
+  for (const key of Object.keys(buriedReadings) as (keyof ModelEntry['benchmarks'])[]) {
+    if (measurementValue(mine[key]) === undefined && measurementValue(buriedReadings[key]) !== undefined) {
+      carried[key] = buriedReadings[key];
+    }
+  }
+  return Object.keys(carried).length > 0 ? { ...model, benchmarks: { ...mine, ...carried } } : model;
+}
+
+/**
  * Catalog composition seam.
  *
  * Four sources contribute to the catalog:
@@ -92,20 +110,6 @@ export function composeCatalog({
    * winning entry cannot even read a key the buried one could, the buried
    * reading is carried forward — with the provenance that makes it true.
    */
-  const carryReadings = (model: ModelEntry, buried: ModelEntry): ModelEntry => {
-    const buriedReadings = buried.benchmarks ?? {};
-    const mine = model.benchmarks ?? {};
-    const carried: Partial<Record<string, Measurement>> = {};
-    for (const key of Object.keys(buriedReadings) as (keyof ModelEntry['benchmarks'])[]) {
-      // The settled release wins by precedence unless it cannot read a
-      // key that the buried release could.
-      if (measurementValue(mine[key]) === undefined && measurementValue(buriedReadings[key]) !== undefined) {
-        carried[key] = buriedReadings[key];
-      }
-    }
-    return Object.keys(carried).length > 0 ? { ...model, benchmarks: { ...mine, ...carried } } : model;
-  };
-
   const settle = (incoming: ModelEntry): ModelEntry => ({
     ...incoming,
     benchmarks: settledReadings(incoming.benchmarks),

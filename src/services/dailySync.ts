@@ -8,6 +8,7 @@ import type { ExternalBenchmarkRow } from '../domain/ingest/benchmarks';
 import { legacyIdFor, toLegacyModel } from '../domain/catalog/legacy';
 import { COMMUNITY_CREATOR_ID, creatorForSourceId } from '../domain/creators';
 import { settledReadings } from '../domain/measurements';
+import { carryReadings } from '../domain/catalog/compose';
 import { canonicalModelId, isNonPrimaryRoutingVariant } from '../domain/ingest/openrouter';
 
 const SYNCED_MODELS_STORAGE_KEY = 'frontier_radar_synced_models_v3';
@@ -182,9 +183,21 @@ export async function runDailySync(existingIds: Set<string>): Promise<{ newCount
       now,
     });
 
-    const refreshed = [...result.newEntries, ...result.updatedEntries].map((entry) =>
-      toLegacyModel(entry, now, 'live')
-    );
+    // A refresh that reached OpenRouter but not external_benchmarks has no
+    // readings of its own. It used to replace the cached entry wholesale, so
+    // a published score turned into a dash on every partially failed sync.
+    // The fresh reading wins key by key; a key it cannot read keeps the
+    // cached one, with its provenance.
+    const cachedByIdentity = new Map<string, ModelEntry>();
+    for (const model of cached) {
+      cachedByIdentity.set(model.id, model);
+      if (model.stableId) cachedByIdentity.set(model.stableId, model);
+    }
+    const refreshed = [...result.newEntries, ...result.updatedEntries].map((entry) => {
+      const fresh = toLegacyModel(entry, now, 'live');
+      const previous = (fresh.stableId && cachedByIdentity.get(fresh.stableId)) || cachedByIdentity.get(fresh.id);
+      return previous ? carryReadings(fresh, previous) : fresh;
+    });
     const refreshedIds = new Set(refreshed.map((model) => model.id));
     // The cached entries carry a stable identity, and so do the refreshed
     // ones. Comparing the two lists by the display-era id alone let the same

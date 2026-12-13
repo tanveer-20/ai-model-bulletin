@@ -144,6 +144,51 @@ describe('runDailySync', () => {
     expect(m3.map((m) => m.stableId)).toEqual(['openrouter:minimax/m3']);
   });
 
+  it('keeps a cached reading when the refresh could not read benchmarks', async () => {
+    // The defect this replaces: with external_benchmarks unreachable, a sync
+    // that still reached OpenRouter rebuilt the release without readings and
+    // replaced the cached entry wholesale, so a published GPQA turned into "—".
+    mockSupabaseState.externalRows = [];
+    localStorage.setItem(
+      SYNCED_CACHE_KEY,
+      JSON.stringify([
+        makeSyncedModel('synced-qwen-qwen4', {
+          name: 'Qwen: Qwen4',
+          stableId: 'openrouter:qwen/qwen4',
+          benchmarks: { gpqaDiamond: { value: 88, source: 'epoch-ai' } },
+        }),
+      ])
+    );
+    mockedFetch.mockResolvedValue([openRouterModel('qwen/qwen4', 'Qwen: Qwen4')]);
+
+    const result = await runDailySync(new Set<string>());
+
+    const qwen = result.models.find((m) => m.stableId === 'openrouter:qwen/qwen4');
+    expect(qwen?.origin).toBe('live');
+    expect(qwen?.benchmarks.gpqaDiamond).toEqual(expect.objectContaining({ value: 88, source: 'epoch-ai' }));
+    const stored = JSON.parse(localStorage.getItem(SYNCED_CACHE_KEY) ?? '[]');
+    expect(stored.find((m: { stableId?: string }) => m.stableId === 'openrouter:qwen/qwen4').benchmarks.gpqaDiamond.value).toBe(88);
+  });
+
+  it('lets a fresh reading replace the cached one', async () => {
+    mockSupabaseState.externalRows = [{ model_id: 'qwen/qwen4', gpqaDiamond: 90 }];
+    localStorage.setItem(
+      SYNCED_CACHE_KEY,
+      JSON.stringify([
+        makeSyncedModel('synced-qwen-qwen4', {
+          stableId: 'openrouter:qwen/qwen4',
+          benchmarks: { gpqaDiamond: { value: 88, source: 'epoch-ai' } },
+        }),
+      ])
+    );
+    mockedFetch.mockResolvedValue([openRouterModel('qwen/qwen4', 'Qwen: Qwen4')]);
+
+    const result = await runDailySync(new Set<string>());
+
+    const qwen = result.models.find((m) => m.stableId === 'openrouter:qwen/qwen4');
+    expect(qwen?.benchmarks.gpqaDiamond?.value).toBe(90);
+  });
+
   it('gives a tracked release a stable identity', async () => {
     mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
 
