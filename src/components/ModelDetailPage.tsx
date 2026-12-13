@@ -114,10 +114,20 @@ export const ModelDetailPage: React.FC<ModelDetailPageProps> = ({
         <h1 className="detail-hero-title">{displayName(model)}</h1>
         <p className="detail-hero-subtitle">
           <span className="u-bold u-secondary">{model.creator}</span>
-          <span className="detail-hero-dot">·</span>
-          <span>{model.releaseDateFormatted}</span>
-          <span className="detail-hero-dot">·</span>
-          {model.badge && <span className="tag-badge badge-pill u-text-xs">{model.badge}</span>}
+          {/* A separator only sits between two things: a release with no
+              badge used to end on a stray "·". */}
+          {model.releaseDateFormatted && (
+            <>
+              <span className="detail-hero-dot">·</span>
+              <span>{model.releaseDateFormatted}</span>
+            </>
+          )}
+          {model.badge && (
+            <>
+              <span className="detail-hero-dot">·</span>
+              <span className="tag-badge badge-pill u-text-xs">{model.badge}</span>
+            </>
+          )}
         </p>
         {model.headline && <p className="detail-hero-headline">{model.headline}</p>}
 
