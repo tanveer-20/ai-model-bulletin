@@ -89,6 +89,47 @@ describe('composeCatalog', () => {
     expect(result[0].isNew).toBe(false);
   });
 
+  it('serves every entry under its readable name and canonical lab', () => {
+    // Views that printed `model.name` showed "OpenAI: GPT-6.1 Terra (batch)";
+    // a curated "Meta" sat beside a synced "Meta AI" in the creator filter;
+    // "Qwen: …" kept its vendor line because Qwen was not a known alias.
+    const result = composeCatalog({
+      bundled: [model('llama', { name: 'Llama 5', creator: 'Meta' })],
+      synced: [
+        model('synced-terra', { name: 'OpenAI: GPT-6.1 Terra (batch)', creator: 'OpenAI' }),
+        model('synced-qwen', { name: 'Qwen: Qwen4 35B A3B', creator: 'Alibaba Cloud' }),
+        model('synced-odd', { name: 'Acme: Widget', creator: 'Unregistered Lab' }),
+      ],
+      now: NOW,
+    });
+
+    const byId = Object.fromEntries(result.map((m) => [m.id, m]));
+    expect(byId.llama.creator).toBe('Meta AI');
+    expect(byId['synced-terra'].name).toBe('GPT-6.1 Terra');
+    expect(byId['synced-qwen'].name).toBe('Qwen4 35B A3B');
+    expect(byId['synced-odd']).toEqual(expect.objectContaining({ name: 'Acme: Widget', creator: 'Unregistered Lab' }));
+  });
+
+  it('recovers the lab from the vendor line of an entry filed under Open Community', () => {
+    // Caches written before stable ids filed every unfamiliar namespace as
+    // "Open Community", and with no stable id the label could not be healed.
+    const result = composeCatalog({
+      synced: [
+        model('synced-nemotron', { name: 'NVIDIA: Nemotron 3 Super', creator: 'Open Community' }),
+        model('synced-grok', { name: 'SpaceXAI: Grok 4.7', creator: 'xAI' }),
+        model('synced-laguna', { name: 'Poolside: Laguna S 2.1', creator: 'Open Community' }),
+        model('synced-plain', { name: 'Amazon Ergo', creator: 'Open Community' }),
+      ],
+      now: NOW,
+    });
+
+    const byId = Object.fromEntries(result.map((m) => [m.id, m]));
+    expect(byId['synced-nemotron']).toEqual(expect.objectContaining({ name: 'Nemotron 3 Super', creator: 'NVIDIA' }));
+    expect(byId['synced-grok']).toEqual(expect.objectContaining({ name: 'Grok 4.7', creator: 'xAI' }));
+    expect(byId['synced-laguna']).toEqual(expect.objectContaining({ name: 'Laguna S 2.1', creator: 'Poolside' }));
+    expect(byId['synced-plain']).toEqual(expect.objectContaining({ name: 'Amazon Ergo', creator: 'Open Community' }));
+  });
+
   it('folds a synced copy of a curated release into the curated entry', () => {
     // The defect this replaces: a synced endpoint has its own id
     // ("synced-google-gemini-3-7-flash"), so a release the catalogue already

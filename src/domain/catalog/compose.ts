@@ -1,12 +1,53 @@
 import type { ModelEntry } from '../../types/model';
 import { displayName, isRecentRelease } from './legacy';
-import { canonicalCreatorName } from '../creators';
+import {
+  COMMUNITY_CREATOR_ID,
+  canonicalCreatorName,
+  creatorDisplayName,
+  creatorIdForName,
+  getCreator,
+} from '../creators';
 import { measurementValue, settledReadings } from '../measurements';
 import type { Measurement } from '../types';
+
+const COMMUNITY_LABELS = new Set(
+  [creatorDisplayName(COMMUNITY_CREATOR_ID), ...getCreator(COMMUNITY_CREATOR_ID).aliases].map((label) =>
+    label.toLowerCase()
+  )
+);
 
 /** One release, however a source spells its name or lab. */
 function releaseKey(model: ModelEntry): string {
   return `${canonicalCreatorName(model.creator)}|${displayName(model).toLowerCase().replace(/\s+/g, ' ')}`;
+}
+
+/**
+ * The entry as every view should print it: the registry's label for its lab
+ * ("Meta" → "Meta AI"), and its readable name (no "Vendor:" line, no
+ * routing-tier suffix). A lab the registry does not know keeps its own label.
+ */
+function readable(model: ModelEntry): ModelEntry {
+  const creatorId = creatorIdForName(model.creator);
+  let creator = creatorId === COMMUNITY_CREATOR_ID ? model.creator : creatorDisplayName(creatorId);
+  let creatorLogoColor = model.creatorLogoColor;
+
+  // Caches written before stable ids filed every unfamiliar namespace under
+  // "Open Community", and with no stable id the label cannot be re-derived
+  // from the source. Upstream's "Vendor:" line still names the lab.
+  if (COMMUNITY_LABELS.has(model.creator.trim().toLowerCase())) {
+    const vendor = model.name.match(/^(.{1,48}?):\s*\S/)?.[1].trim();
+    if (vendor) {
+      const vendorId = creatorIdForName(vendor);
+      if (vendorId === COMMUNITY_CREATOR_ID) {
+        creator = vendor;
+      } else {
+        creator = creatorDisplayName(vendorId);
+        creatorLogoColor = getCreator(vendorId).color;
+      }
+    }
+  }
+
+  return { ...model, creator, creatorLogoColor, name: displayName({ ...model, creator }) };
 }
 
 /**
@@ -99,7 +140,7 @@ export function composeCatalog({
   apply(custom);
 
   return Array.from(map.values()).map((model) => ({
-    ...model,
+    ...readable(model),
     // "New" is a fact about the release date, not a permanent badge. The
     // catalogue used to mark every synced endpoint as new forever.
     isNew: isRecentRelease(model.releaseDate, now),

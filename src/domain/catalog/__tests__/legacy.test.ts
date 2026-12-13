@@ -46,7 +46,7 @@ describe('displayName routing tag cleanup', () => {
   it('strips trailing routing tags (batch, TEE, free, thinking, extended) case-insensitively', () => {
     expect(displayName(entry('OpenAI: GPT-6.3 Astra (batch)', 'OpenAI'))).toBe('GPT-6.3 Astra');
     expect(displayName(entry('Amazon Ergo (TEE)', 'Open Community'))).toBe('Amazon Ergo');
-    expect(displayName(entry('Qwen: Qwen4 35B A3B (TEE)', 'Alibaba Cloud'))).toBe('Qwen: Qwen4 35B A3B');
+    expect(displayName(entry('Qwen: Qwen4 35B A3B (TEE)', 'Alibaba Cloud'))).toBe('Qwen4 35B A3B');
     expect(displayName(entry('Nemotron 3.5 (FREE)', 'NVIDIA'))).toBe('Nemotron 3.5');
     expect(displayName(entry('DeepSeek R2 (Thinking)', 'DeepSeek'))).toBe('DeepSeek R2');
     expect(displayName(entry('Claude 4.6 Opus (extended)', 'Anthropic'))).toBe('Claude 4.6 Opus');

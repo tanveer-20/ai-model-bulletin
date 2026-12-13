@@ -62,7 +62,7 @@ export const CREATORS: Creator[] = [
     displayName: 'xAI',
     color: '#000000',
     namespaces: ['x-ai/', 'xai/'],
-    aliases: ['xAI'],
+    aliases: ['xAI', 'SpaceXAI', 'SpaceX AI'],
   },
   {
     id: 'mistral',
@@ -76,7 +76,7 @@ export const CREATORS: Creator[] = [
     displayName: 'Alibaba Cloud',
     color: '#FF6A00',
     namespaces: ['qwen/', 'alibaba/', 'alibaba-cloud/'],
-    aliases: ['Alibaba Cloud', 'Alibaba', 'Alibaba Qwen'],
+    aliases: ['Alibaba Cloud', 'Alibaba', 'Alibaba Qwen', 'Qwen'],
   },
   {
     id: 'moonshot',
