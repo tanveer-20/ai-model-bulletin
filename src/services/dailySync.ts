@@ -122,12 +122,17 @@ export function loadSavedSyncedModels(): ModelEntry[] {
   }
 }
 
+/**
+ * When the catalogue was last read, or '' if it never has been. It used to
+ * default to "Just now", so a first visit said "Cached reading, read at Just
+ * now" about a committed snapshot nobody had read.
+ */
 export function getLastSyncTime(): string {
   try {
-    if (typeof localStorage === 'undefined') return 'Just now';
-    return localStorage.getItem(LAST_SYNC_TIME_KEY) || 'Just now';
+    if (typeof localStorage === 'undefined') return '';
+    return localStorage.getItem(LAST_SYNC_TIME_KEY) || '';
   } catch {
-    return 'Just now';
+    return '';
   }
 }
 

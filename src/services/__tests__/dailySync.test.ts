@@ -49,7 +49,7 @@ vi.mock('../../supabaseClient', () => ({
 }));
 
 import { fetchOpenRouterModels } from '../../domain/ingest/fetch';
-import { loadSavedSyncedModels, resolveCatalogSync, runDailySync } from '../dailySync';
+import { getLastSyncTime, loadSavedSyncedModels, resolveCatalogSync, runDailySync } from '../dailySync';
 import { composeCatalog } from '../../domain/catalog/compose';
 import { makeSyncedModel } from '../../test/factories';
 
@@ -372,5 +372,12 @@ describe('resolveCatalogSync', () => {
     expect(resolution.remoteState).toBe('fallback');
     expect(resolution.remoteModels).toEqual([]);
     expect(resolution.fallbackResult).toEqual({ newCount: 0, models: [fallbackModel] });
+  });
+});
+
+describe('getLastSyncTime', () => {
+  it('reports no time when the catalogue has never been read', () => {
+    localStorage.clear();
+    expect(getLastSyncTime()).toBe('');
   });
 });

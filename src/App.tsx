@@ -232,7 +232,7 @@ export function App() {
           setSyncedModels(resolution.fallbackResult.models);
           if (resolution.fallbackResult.newCount > 0) {
             const count = resolution.fallbackResult.newCount;
-            showSyncToast(`${count} ${count === 1 ? 'release' : 'releases'} indexed`, 4000);
+            showSyncToast(`${count} new ${count === 1 ? 'release' : 'releases'} indexed`, 4000);
           } else if (!isSilent) {
             showSyncToast(`Catalog verified: ${resolution.fallbackResult.models.length} releases live`);
           }

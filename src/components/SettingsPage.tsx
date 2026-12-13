@@ -175,7 +175,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className="settings-row-label">
                 <span>Manual sync</span>
                 <span>
-                  Last read <span className="sync-time">{lastSyncTime || 'Just now'}</span> · {allModels.length} releases tracked
+                  {lastSyncTime ? (
+                    <>
+                      Last read <span className="sync-time">{lastSyncTime}</span>
+                    </>
+                  ) : (
+                    'Not read yet'
+                  )}{' '}
+                  · {allModels.length} releases tracked
                 </span>
               </div>
               <button
