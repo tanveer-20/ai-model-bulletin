@@ -4,6 +4,14 @@ import { supabase } from '../supabaseClient';
 import { loadCurriculum } from '../domain/feed/curriculum';
 import { generateEnterpriseArticle, type EnterpriseSource } from '../services/articleGenerator';
 import { describeProvenance, type FeedPost } from '../domain/feed/provenance';
+import {
+  REMOTE_POSTS_TIMEOUT_MS,
+  emptyFeedMessage,
+  mergePublishedPosts,
+  rowToPost,
+  withTimeout,
+  type KnowledgePostRow,
+} from '../domain/feed/pool';
 import './KnowledgeFeed.css';
 
 interface KnowledgeFeedProps {
@@ -56,44 +64,31 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
 
   // Fetch from Supabase and merge with the full curriculum pool
   const fetchPosts = useCallback(async () => {
-    const postMap = new Map<string, FeedPost>();
-
     // The pool is fetched on demand; it is the largest thing the application
     // ships and a reader who never opens the Feed should not pay for it.
-    const pool = await loadCurriculum();
-    pool.forEach(p => postMap.set(p.title, p));
+    // It goes on screen as soon as it is here: the server is not waited on.
+    const pool = Array.from(new Map((await loadCurriculum()).map((p) => [p.title, p] as const)).values());
+    setDbPosts(pool);
+    setShuffled(shuffle(pool));
     setIsLoadingPool(false);
 
-    try {
-      const { data, error } = await supabase.from('knowledge_posts').select('*').order('created_at', { ascending: false });
-      if (data && !error) {
-        data.forEach((row: any) => {
-          if (row.title && row.title !== 'Shared X.com Post') {
-            const post: FeedPost = {
-              id: row.id,
-              author: row.author,
-              authorRole: row.author_role,
-              avatarColor: row.avatar_color,
-              title: row.title,
-              summary: row.summary,
-              paragraphs: row.paragraphs || [],
-              bullets: row.bullets,
-              proTip: row.pro_tip,
-              codeSnippet: row.code_snippet,
-              tags: (row.tags || []).filter((t: string) => t !== 'X'),
-              readTime: row.read_time || '3 min read',
-            };
-            postMap.set(post.title || post.id, post);
-          }
-        });
-      }
-    } catch (err) {
-      console.error('Error fetching Supabase knowledge posts:', err);
+    const { data, error } = await withTimeout(
+      supabase
+        .from('knowledge_posts')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .then((result) => ({ data: result.data as unknown[] | null, error: result.error?.message ?? null })),
+      REMOTE_POSTS_TIMEOUT_MS,
+      { data: null, error: 'Timed out waiting for published posts' }
+    );
+    if (error || !data) {
+      if (error) console.warn('Published posts unavailable; showing the curriculum only:', error);
+      return;
     }
-
-    const merged = Array.from(postMap.values());
-    setDbPosts(merged);
-    setShuffled(shuffle(merged));
+    const published = (data as KnowledgePostRow[]).map(rowToPost).filter((p): p is FeedPost => p !== null);
+    if (published.length === 0) return;
+    setDbPosts((current) => mergePublishedPosts(current, published));
+    setShuffled((current) => mergePublishedPosts(current, published));
   }, []);
 
   useEffect(() => {
@@ -542,9 +537,9 @@ export const KnowledgeFeed: React.FC<KnowledgeFeedProps> = ({ isAdmin = false })
         {allPosts.length === 0 && !isLoadingPool && (
           <div className="empty-state u-center-text"  style={{ padding: '3rem 1.5rem' }}>
             <Bookmark size={32} className="u-muted" style={{ margin: '0 auto 0.75rem' }} />
-            <h3 className="u-bold" style={{ fontSize: '1.1rem', marginBottom: '0.35rem' }}>No saved articles</h3>
+            <h3 className="u-bold" style={{ fontSize: '1.1rem', marginBottom: '0.35rem' }}>{emptyFeedMessage(activeTag).title}</h3>
             <p className="u-text-s u-muted u-mx-auto" style={{ maxWidth: '300px' }}>
-              Tap the "Save" bookmark button at the bottom of any post to easily access it here.
+              {emptyFeedMessage(activeTag).body}
             </p>
           </div>
         )}
