@@ -38,6 +38,13 @@ function sample<T>(data: T, error: unknown): LiveResult<T> {
   };
 }
 
+/**
+ * Illustrative stories carry no age: "1 hour ago" on an entry that was
+ * written into the bundle is a claim about the present that is not true.
+ */
+const asSampleStories = (stories: LiveNewsStory[]): LiveNewsStory[] =>
+  stories.map((story) => ({ ...story, timeAgo: 'Sample entry' }));
+
 const FALLBACK_NEWS: LiveNewsStory[] = [
   {
     id: 'hn-2026-meta-muse-wonder',
@@ -212,10 +219,10 @@ export async function fetchLiveAINews(): Promise<LiveResult<LiveNewsStory[]>> {
       return live(items);
     }
 
-    return sample(FALLBACK_NEWS, new Error('The feed returned no stories.'));
+    return sample(asSampleStories(FALLBACK_NEWS), new Error('The feed returned no stories.'));
   } catch (err) {
     console.warn('Live news fetch fallback:', err);
-    return sample(FALLBACK_NEWS, err);
+    return sample(asSampleStories(FALLBACK_NEWS), err);
   }
 }
 

@@ -41,9 +41,8 @@ const SOURCE_NAMES: Record<WireSource, string> = {
 
 /** The clock, in the reader's own time, without the seconds. */
 export function formatClock(timestamp: number): string {
-  const hours = String(new Date(timestamp).getHours()).padStart(2, '0');
-  const minutes = String(new Date(timestamp).getMinutes()).padStart(2, '0');
-  return `${hours}:${minutes}`;
+  // The same reading as the catalogue's "read at", so the app tells time one way.
+  return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 /**
