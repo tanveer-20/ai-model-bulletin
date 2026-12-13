@@ -2188,7 +2188,9 @@ body {
 }
 
 .telemetry-table th {
-  padding: 12px 14px;
+  /* 10px sides: at 1280px the ten columns fit the wrapper instead of
+     scrolling the Actions column out of view. */
+  padding: 12px 10px;
   background: var(--bg-secondary);
   font-size: 0.75rem;
   font-weight: 700;
@@ -2200,7 +2202,7 @@ body {
 }
 
 .telemetry-table td {
-  padding: 12px 14px;
+  padding: 12px 10px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   vertical-align: middle;
