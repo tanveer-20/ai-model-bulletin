@@ -16,6 +16,7 @@ import type { ModelEntry } from '../types/model';
 import { formatTokenPrice, formatPublishedPricePair } from '../utils/formatters';
 import { measurementValue } from '../domain/measurements';
 import { pickWinner } from '../domain/compare/rows';
+import { buildShowdownPresets, type PresetId } from '../domain/compare/presets';
 import { MeasurementValue } from './MeasurementValue';
 import { CompareMatrix } from './CompareMatrix';
 import './CompareMatrix.css';
@@ -72,6 +73,9 @@ export const ComparePage: React.FC<ComparePageProps> = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isDropdownOpen]);
+
+  const presets = useMemo(() => buildShowdownPresets(allModels), [allModels]);
+  const presetIds = (id: PresetId) => presets.find((preset) => preset.id === id)?.modelIds ?? [];
 
   const handleApplyPreset = (ids: string[]) => {
     onClearCompare();
@@ -145,17 +149,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({
         <div className="u-flex u-gap-2 u-wrap">
           <button
             className="pill-btn u-inline-flex u-items-center u-gap-6px"
-            onClick={() => handleApplyPreset(['gpt-5-6-sol', 'claude-fable-5', 'gemini-3-7-flash'])}
-            
+            onClick={() => handleApplyPreset(presetIds('frontier'))}
+            disabled={presetIds('frontier').length === 0}
           >
             <Sparkles size={14} />
-            <span>2026 Frontier Titans</span>
+            <span>Frontier Titans</span>
           </button>
 
           <button
             className="pill-btn u-inline-flex u-items-center u-gap-6px"
-            onClick={() => handleApplyPreset(['kimi-k3', 'qwen-3-8-max', 'deepseek-r2'])}
-            
+            onClick={() => handleApplyPreset(presetIds('open-weight'))}
+            disabled={presetIds('open-weight').length === 0}
           >
             <Layers size={14} />
             <span>Open Weights Giants</span>
@@ -163,8 +167,8 @@ export const ComparePage: React.FC<ComparePageProps> = ({
 
           <button
             className="pill-btn u-inline-flex u-items-center u-gap-6px"
-            onClick={() => handleApplyPreset(['claude-3-7-sonnet', 'deepseek-v3', 'gpt-4-5'])}
-            
+            onClick={() => handleApplyPreset(presetIds('coding'))}
+            disabled={presetIds('coding').length === 0}
           >
             <Code size={14} />
             <span>Autonomous Code SOTA</span>
@@ -172,8 +176,8 @@ export const ComparePage: React.FC<ComparePageProps> = ({
 
           <button
             className="pill-btn u-inline-flex u-items-center u-gap-6px"
-            onClick={() => handleApplyPreset(['gemini-2-0-flash', 'gpt-4o-mini', 'deepseek-v3'])}
-            
+            onClick={() => handleApplyPreset(presetIds('speed-cost'))}
+            disabled={presetIds('speed-cost').length === 0}
           >
             <Zap size={14} />
             <span>Speed & Cost Optimizers</span>
@@ -483,14 +487,14 @@ export const ComparePage: React.FC<ComparePageProps> = ({
             No releases staged for comparison
           </h3>
           <p className="u-secondary u-text-s" style={{ maxWidth: '380px', margin: '0 auto 1.5rem' }}>
-            Select models from the Frontier Radar using "+ Compare", or click one of the quick showdown presets below to see a side-by-side benchmark breakdown.
+            Select models from the Frontier Radar using "+ Compare", or click one of the quick showdown presets above to see a side-by-side benchmark breakdown.
           </p>
           <button
             className="btn-primary u-mx-auto"
-            onClick={() => handleApplyPreset(['gpt-5-6-sol', 'claude-fable-5', 'gemini-3-7-flash'])}
-            
+            onClick={() => handleApplyPreset(presetIds('frontier'))}
+            disabled={presetIds('frontier').length === 0}
           >
-            Load 2026 Frontier Titans Showdown
+            Load Frontier Titans Showdown
           </button>
         </div>
       )}

@@ -60,7 +60,7 @@ test.describe('smoke', () => {
     await page.getByRole('navigation').getByRole('button', { name: 'Compare', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Model Showdown' })).toBeVisible();
 
-    await page.getByRole('button', { name: /2026 Frontier Titans/i }).first().click();
+    await page.getByRole('button', { name: /Frontier Titans/i }).first().click();
 
     await expect(page.locator('.compare-col')).toHaveCount(3);
   });

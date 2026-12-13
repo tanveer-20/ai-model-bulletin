@@ -126,7 +126,7 @@ test.describe('visual', () => {
     await page.goto('/');
     await page.getByRole('navigation').getByRole('button', { name: 'Compare', exact: true }).click();
     await page.getByRole('heading', { name: 'Model Showdown' }).waitFor();
-    await page.getByRole('button', { name: /2026 Frontier Titans/i }).first().click();
+    await page.getByRole('button', { name: /Frontier Titans/i }).first().click();
     await page.waitForTimeout(600);
 
     await shot(page, 'compare-showdown.png');
