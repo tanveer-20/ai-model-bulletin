@@ -1,5 +1,221 @@
 [
   {
+    "id": "synced-google-lyria-4",
+    "stableId": "openrouter:google/lyria-4",
+    "origin": "cached",
+    "name": "Google: Lyria 4",
+    "creator": "Google",
+    "creatorLogoColor": "#4285F4",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-15",
+    "releaseDateFormatted": "Dec 15, 2026",
+    "predecessor": "",
+    "badge": "Free endpoint",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+audio->text+audio",
+      "license": "Free Open Endpoint"
+    },
+    "pricing": {
+      "inputPer1M": 0,
+      "outputPer1M": 0,
+      "isFreeTier": true,
+      "freeTierDetails": "Free endpoint on OpenRouter"
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/google/lyria-4",
+      "playground": "https://openrouter.ai/google/lyria-4"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-qwen-qwen3-8-flash-next",
+    "stableId": "openrouter:qwen/qwen3.8-flash-next",
+    "origin": "cached",
+    "name": "Qwen: Qwen3.8 Flash Next",
+    "creator": "Alibaba Cloud",
+    "creatorLogoColor": "#FF6A00",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-15",
+    "releaseDateFormatted": "Dec 15, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 262144,
+      "contextWindowDisplay": "262k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image+video->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.5,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/qwen/qwen3.8-flash-next",
+      "playground": "https://openrouter.ai/qwen/qwen3.8-flash-next"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-scaledown-toolcall-fast-free",
+    "stableId": "openrouter:scaledown/toolcall-fast:free",
+    "origin": "cached",
+    "name": "ScaleDown: Toolcall Fast (free)",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-15",
+    "releaseDateFormatted": "Dec 15, 2026",
+    "predecessor": "",
+    "badge": "Free endpoint",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 100000,
+      "contextWindowDisplay": "100k tokens",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text->text",
+      "license": "Free Open Endpoint"
+    },
+    "pricing": {
+      "inputPer1M": 0,
+      "outputPer1M": 0,
+      "isFreeTier": true,
+      "freeTierDetails": "Free endpoint on OpenRouter"
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/scaledown/toolcall-fast:free",
+      "playground": "https://openrouter.ai/scaledown/toolcall-fast:free"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-deepseek-deepseek-v4-1-flash-1214",
+    "stableId": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+    "origin": "cached",
+    "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
+    "creator": "DeepSeek",
+    "creatorLogoColor": "#0EA5E9",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-14",
+    "releaseDateFormatted": "Dec 14, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1048576,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text+image->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.035,
+      "outputPer1M": 0.22,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
+      "playground": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214"
+    },
+    "isUserAdded": false
+  },
+  {
     "id": "synced-openai-gpt-6-3-astra",
     "stableId": "openrouter:openai/gpt-6.3-astra",
     "origin": "cached",
@@ -43,7 +259,24 @@
       "isFreeTier": false,
       "freeTierDetails": ""
     },
-    "benchmarks": {},
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 96.5,
+        "label": "GPQA Diamond (max)",
+        "source": "Epoch AI",
+        "sourceId": "epoch-ai:gvdQyWPUD5FSEbqUcERZfi",
+        "observedAt": "2026-12-11",
+        "method": "reported"
+      },
+      "chatbotArenaElo": {
+        "value": 1549,
+        "label": "Chatbot Arena Elo (Style Control) (max)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=1",
+        "observedAt": "2026-12-15",
+        "method": "reported"
+      }
+    },
     "strengths": [],
     "weaknesses": [],
     "bestFor": [],
@@ -108,17 +341,17 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-meta-muse-ember-1-1-free",
-    "stableId": "openrouter:meta/muse-ember-1.1:free",
+    "id": "synced-meta-muse-ember-1-1",
+    "stableId": "openrouter:meta/muse-ember-1.1",
     "origin": "cached",
-    "name": "Meta: Muse Ember 1.1 (free)",
+    "name": "Meta: Muse Ember 1.1",
     "creator": "Meta AI",
     "creatorLogoColor": "#0668E1",
     "version": "Live Sync",
     "releaseDate": "2026-12-08",
     "releaseDateFormatted": "Dec 8, 2026",
     "predecessor": "",
-    "badge": "Free endpoint",
+    "badge": "",
     "isNew": true,
     "isTrending": true,
     "categories": [],
@@ -143,20 +376,20 @@
       "maxOutputTokens": 8192,
       "reasoningCapability": "Pure RL Reasoning",
       "modality": "text+image+file+audio+video->text",
-      "license": "Free Open Endpoint"
+      "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0,
-      "outputPer1M": 0,
-      "isFreeTier": true,
-      "freeTierDetails": "Free endpoint on OpenRouter"
+      "inputPer1M": 0.07,
+      "outputPer1M": 0.35,
+      "isFreeTier": false,
+      "freeTierDetails": ""
     },
     "benchmarks": {
       "gpqaDiamond": {
         "value": 92.3,
         "label": "GPQA Diamond (max)",
         "source": "Epoch AI",
-        "sourceId": "epoch-ai:eWS7GkVRBou456gV4bfgt6",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FeWS7GkVRBou456gV4bfgt6.eval",
         "observedAt": "2026-12-08",
         "method": "reported"
       }
@@ -165,8 +398,8 @@
     "weaknesses": [],
     "bestFor": [],
     "links": {
-      "openRouter": "https://openrouter.ai/meta/muse-ember-1.1:free",
-      "playground": "https://openrouter.ai/meta/muse-ember-1.1:free"
+      "openRouter": "https://openrouter.ai/meta/muse-ember-1.1",
+      "playground": "https://openrouter.ai/meta/muse-ember-1.1"
     },
     "isUserAdded": false
   },
@@ -277,7 +510,16 @@
       "isFreeTier": false,
       "freeTierDetails": ""
     },
-    "benchmarks": {},
+    "benchmarks": {
+      "chatbotArenaElo": {
+        "value": 1458,
+        "label": "Chatbot Arena Elo (Style Control)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=74",
+        "observedAt": "2026-12-15",
+        "method": "reported"
+      }
+    },
     "strengths": [],
     "weaknesses": [],
     "bestFor": [],
@@ -296,7 +538,7 @@
     "creatorLogoColor": "#6366F1",
     "version": "Live Sync",
     "releaseDate": "2026-12-02",
-    "releaseDateFormatted": "Dec 3, 2026",
+    "releaseDateFormatted": "Dec 2, 2026",
     "predecessor": "",
     "badge": "Free endpoint",
     "isNew": true,
@@ -692,7 +934,7 @@
     "creatorLogoColor": "#6366F1",
     "version": "Live Sync",
     "releaseDate": "2026-11-24",
-    "releaseDateFormatted": "Nov 25, 2026",
+    "releaseDateFormatted": "Nov 24, 2026",
     "predecessor": "",
     "badge": "",
     "isNew": true,
@@ -722,8 +964,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.01,
-      "outputPer1M": 0.04,
+      "inputPer1M": 0.03,
+      "outputPer1M": 0.12,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -746,7 +988,7 @@
     "creatorLogoColor": "#6366F1",
     "version": "Live Sync",
     "releaseDate": "2026-11-24",
-    "releaseDateFormatted": "Nov 25, 2026",
+    "releaseDateFormatted": "Nov 24, 2026",
     "predecessor": "",
     "badge": "",
     "isNew": true,
@@ -884,8 +1126,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.06,
-      "outputPer1M": 0.24,
+      "inputPer1M": 0.075,
+      "outputPer1M": 0.3,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -1059,6 +1301,14 @@
         "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FoRxFiWKdd7DmcfFkg999ph.eval",
         "observedAt": "2026-11-18",
         "method": "reported"
+      },
+      "chatbotArenaElo": {
+        "value": 1511,
+        "label": "Chatbot Arena Elo (Style Control) (xhigh)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=5",
+        "observedAt": "2026-12-15",
+        "method": "reported"
       }
     },
     "strengths": [],
@@ -1175,6 +1425,14 @@
         "source": "Epoch AI",
         "sourceId": "epoch-ai:5pwqFHZQ8GvuPUqnDYZuaV",
         "observedAt": "2026-11-17",
+        "method": "reported"
+      },
+      "chatbotArenaElo": {
+        "value": 1461,
+        "label": "Chatbot Arena Elo (Style Control) (max)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=67",
+        "observedAt": "2026-12-15",
         "method": "reported"
       }
     },
@@ -1293,6 +1551,14 @@
         "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FD2iF9SqjZaKyP3dyi7vHDq.eval",
         "observedAt": "2026-11-17",
         "method": "reported"
+      },
+      "chatbotArenaElo": {
+        "value": 1466,
+        "label": "Chatbot Arena Elo (Style Control) (max)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=58",
+        "observedAt": "2026-12-15",
+        "method": "reported"
       }
     },
     "strengths": [],
@@ -1301,60 +1567,6 @@
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.2-sol",
       "playground": "https://openrouter.ai/openai/gpt-6.2-sol"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-tencent-hy4-flash",
-    "stableId": "openrouter:tencent/hy4-flash",
-    "origin": "cached",
-    "name": "Tencent: Hy4 flash",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-16",
-    "releaseDateFormatted": "Nov 16, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Standard",
-      "modality": "text+image->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.07,
-      "outputPer1M": 0.281,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/tencent/hy4-flash",
-      "playground": "https://openrouter.ai/tencent/hy4-flash"
     },
     "isUserAdded": false
   },
@@ -1370,7 +1582,7 @@
     "releaseDateFormatted": "Nov 16, 2026",
     "predecessor": "",
     "badge": "",
-    "isNew": true,
+    "isNew": false,
     "isTrending": true,
     "categories": [],
     "headline": "",
@@ -1433,7 +1645,7 @@
     "releaseDateFormatted": "Nov 13, 2026",
     "predecessor": "",
     "badge": "",
-    "isNew": true,
+    "isNew": false,
     "isTrending": true,
     "categories": [],
     "headline": "",
@@ -1527,6 +1739,14 @@
         "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FXRQWGQeJDNvVcvSYCn247P.eval",
         "observedAt": "2026-11-12",
         "method": "reported"
+      },
+      "chatbotArenaElo": {
+        "value": 1495,
+        "label": "Chatbot Arena Elo (Style Control) (xhigh)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=15",
+        "observedAt": "2026-12-15",
+        "method": "reported"
       }
     },
     "strengths": [],
@@ -1535,186 +1755,6 @@
     "links": {
       "openRouter": "https://openrouter.ai/google/gemini-4-hydrogen",
       "playground": "https://openrouter.ai/google/gemini-4-hydrogen"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-google-gemini-4-carbon",
-    "stableId": "openrouter:google/gemini-4-carbon",
-    "origin": "cached",
-    "name": "Google: Gemini 4 Carbon",
-    "creator": "Google",
-    "creatorLogoColor": "#4285F4",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-10",
-    "releaseDateFormatted": "Nov 10, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": false,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file+audio+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 4,
-      "outputPer1M": 20,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {
-      "gpqaDiamond": {
-        "value": 96.5,
-        "label": "GPQA Diamond (high)",
-        "source": "Epoch AI",
-        "sourceId": "epoch-ai:WENgYzpWRPdrFHwWWiYAhZ",
-        "observedAt": "2026-11-10",
-        "method": "reported"
-      }
-    },
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/google/gemini-4-carbon",
-      "playground": "https://openrouter.ai/google/gemini-4-carbon"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-anthropic-claude-fable-5-2",
-    "stableId": "openrouter:anthropic/claude-fable-5.2",
-    "origin": "cached",
-    "name": "Anthropic: Claude Fable 5.2",
-    "creator": "Anthropic",
-    "creatorLogoColor": "#D97706",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-09",
-    "releaseDateFormatted": "Nov 10, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": false,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1000000,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 8,
-      "outputPer1M": 40,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {
-      "gpqaDiamond": {
-        "value": 93.9,
-        "label": "GPQA Diamond (max)",
-        "source": "Epoch AI",
-        "sourceId": "epoch-ai:7k4ynWpvmYhTSNgJyDjC3V",
-        "observedAt": "2026-11-09",
-        "method": "reported"
-      }
-    },
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/anthropic/claude-fable-5.2",
-      "playground": "https://openrouter.ai/anthropic/claude-fable-5.2"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-meta-muse-ember",
-    "stableId": "openrouter:meta/muse-ember",
-    "origin": "cached",
-    "name": "Meta: Muse Ember",
-    "creator": "Meta AI",
-    "creatorLogoColor": "#0668E1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-09",
-    "releaseDateFormatted": "Nov 9, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": false,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file+audio+video->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.1,
-      "outputPer1M": 0.5,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/meta/muse-ember",
-      "playground": "https://openrouter.ai/meta/muse-ember"
     },
     "isUserAdded": false
   }
