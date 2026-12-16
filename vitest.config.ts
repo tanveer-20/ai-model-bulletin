@@ -8,7 +8,7 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/**/*.{test,spec}.ts'],
     exclude: ['node_modules/**', 'dist/**', 'tests/e2e/**'],
     passWithNoTests: false,
-    reporters: process.env.CI ? ['default', 'github'] : ['default'],
+    reporters: process.env.CI ? ['default', 'github-actions'] : ['default'],
     coverage: {
       provider: 'v8',
       include: ['src/domain/**', 'src/services/**', 'src/utils/**'],
