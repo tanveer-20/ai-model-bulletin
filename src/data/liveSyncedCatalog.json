@@ -97,7 +97,16 @@
       "isFreeTier": false,
       "freeTierDetails": ""
     },
-    "benchmarks": {},
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 90.3,
+        "label": "GPQA Diamond (xhigh)",
+        "source": "Epoch AI",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FjFe9mRSFygjR94DCwFRwDc.eval",
+        "observedAt": "2026-12-18",
+        "method": "reported"
+      }
+    },
     "strengths": [],
     "weaknesses": [],
     "bestFor": [],
@@ -479,8 +488,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.034,
-      "outputPer1M": 0.6,
+      "inputPer1M": 0.032,
+      "outputPer1M": 0.35,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -964,8 +973,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.78,
-      "outputPer1M": 2.34,
+      "inputPer1M": 1,
+      "outputPer1M": 3,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -1367,114 +1376,6 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-thinkingmachines-inkling-2-mini",
-    "stableId": "openrouter:thinkingmachines/inkling-2-mini",
-    "origin": "cached",
-    "name": "Thinking Machines: Inkling 2 Mini",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-21",
-    "releaseDateFormatted": "Nov 21, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1048576,
-      "contextWindowDisplay": "1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.0248,
-      "outputPer1M": 0.099,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/thinkingmachines/inkling-2-mini",
-      "playground": "https://openrouter.ai/thinkingmachines/inkling-2-mini"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-radixark-daisyrose-27b",
-    "stableId": "openrouter:radixark/daisyrose-27b",
-    "origin": "cached",
-    "name": "RadixArk: DaisyRose 27B",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-21",
-    "releaseDateFormatted": "Nov 21, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 262144,
-      "contextWindowDisplay": "262k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Standard",
-      "modality": "text+image->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 0.2,
-      "outputPer1M": 2.5,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/radixark/daisyrose-27b",
-      "playground": "https://openrouter.ai/radixark/daisyrose-27b"
-    },
-    "isUserAdded": false
-  },
-  {
     "id": "synced-mistralai-pixtral-large-2502",
     "stableId": "openrouter:mistralai/pixtral-large-2502",
     "origin": "cached",
@@ -1721,6 +1622,131 @@
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.2-astra",
       "playground": "https://openrouter.ai/openai/gpt-6.2-astra"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-openai-gpt-6-2-sol-pro",
+    "stableId": "openrouter:openai/gpt-6.2-sol-pro",
+    "origin": "cached",
+    "name": "OpenAI: GPT-6.2 Sol Pro",
+    "creator": "OpenAI",
+    "creatorLogoColor": "#10A37F",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-17",
+    "releaseDateFormatted": "Nov 17, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": false,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1050000,
+      "contextWindowDisplay": "1.1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 2,
+      "outputPer1M": 10,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/openai/gpt-6.2-sol-pro",
+      "playground": "https://openrouter.ai/openai/gpt-6.2-sol-pro"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-openai-gpt-6-2-sol",
+    "stableId": "openrouter:openai/gpt-6.2-sol",
+    "origin": "cached",
+    "name": "OpenAI: GPT-6.2 Sol",
+    "creator": "OpenAI",
+    "creatorLogoColor": "#10A37F",
+    "version": "Live Sync",
+    "releaseDate": "2026-11-17",
+    "releaseDateFormatted": "Nov 17, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": false,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1050000,
+      "contextWindowDisplay": "1.1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 2,
+      "outputPer1M": 10,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {
+      "gpqaDiamond": {
+        "value": 96.2,
+        "label": "GPQA Diamond (max)",
+        "source": "Epoch AI",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FD2iF9SqjZaKyP3dyi7vHDq.eval",
+        "observedAt": "2026-11-17",
+        "method": "reported"
+      },
+      "chatbotArenaElo": {
+        "value": 1465,
+        "label": "Chatbot Arena Elo (Style Control) (max)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=65",
+        "observedAt": "2026-12-18",
+        "method": "reported"
+      }
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/openai/gpt-6.2-sol",
+      "playground": "https://openrouter.ai/openai/gpt-6.2-sol"
     },
     "isUserAdded": false
   }
