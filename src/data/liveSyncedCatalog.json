@@ -1,5 +1,221 @@
 [
   {
+    "id": "synced-openai-gpt-6-2-cyber",
+    "stableId": "openrouter:openai/gpt-6.2-cyber",
+    "origin": "cached",
+    "name": "OpenAI: GPT-6.2 Cyber",
+    "creator": "OpenAI",
+    "creatorLogoColor": "#10A37F",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-21",
+    "releaseDateFormatted": "Dec 21, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1050000,
+      "contextWindowDisplay": "1.1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Standard",
+      "modality": "text->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 40,
+      "outputPer1M": 200,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/openai/gpt-6.2-cyber",
+      "playground": "https://openrouter.ai/openai/gpt-6.2-cyber"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-anthropic-claude-opus-5-6",
+    "stableId": "openrouter:anthropic/claude-opus-5.6",
+    "origin": "cached",
+    "name": "Anthropic: Claude Opus 5.6",
+    "creator": "Anthropic",
+    "creatorLogoColor": "#D97706",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-21",
+    "releaseDateFormatted": "Dec 21, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 4,
+      "outputPer1M": 20,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/anthropic/claude-opus-5.6",
+      "playground": "https://openrouter.ai/anthropic/claude-opus-5.6"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-anthropic-claude-sonnet-5-6",
+    "stableId": "openrouter:anthropic/claude-sonnet-5.6",
+    "origin": "cached",
+    "name": "Anthropic: Claude Sonnet 5.6",
+    "creator": "Anthropic",
+    "creatorLogoColor": "#D97706",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-21",
+    "releaseDateFormatted": "Dec 21, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 1000000,
+      "contextWindowDisplay": "1 Million tokens (1M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 2,
+      "outputPer1M": 10,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/anthropic/claude-sonnet-5.6",
+      "playground": "https://openrouter.ai/anthropic/claude-sonnet-5.6"
+    },
+    "isUserAdded": false
+  },
+  {
+    "id": "synced-subquadratic-subq-savant-1-5",
+    "stableId": "openrouter:subquadratic/subq-savant-1.5",
+    "origin": "cached",
+    "name": "Subquadratic: SubQ Savant 1.5",
+    "creator": "Open Community",
+    "creatorLogoColor": "#6366F1",
+    "version": "Live Sync",
+    "releaseDate": "2026-12-21",
+    "releaseDateFormatted": "Dec 21, 2026",
+    "predecessor": "",
+    "badge": "",
+    "isNew": true,
+    "isTrending": true,
+    "categories": [],
+    "headline": "",
+    "summaryPoints": [],
+    "beatsPredecessor": {
+      "highlight": "",
+      "keyGains": [],
+      "benchmarkDelta": ""
+    },
+    "competesWithFrontier": {
+      "stance": "",
+      "vsAnthropic": "",
+      "vsOpenAI": "",
+      "keyDifferentiator": ""
+    },
+    "specs": {
+      "parameters": "Cloud Routed",
+      "architecture": "Transformer",
+      "contextWindowTokens": 4194304,
+      "contextWindowDisplay": "4.2 Million tokens (4M)",
+      "maxOutputTokens": 8192,
+      "reasoningCapability": "Pure RL Reasoning",
+      "modality": "text+image+file->text",
+      "license": "Commercial API"
+    },
+    "pricing": {
+      "inputPer1M": 0.05,
+      "outputPer1M": 0.25,
+      "isFreeTier": false,
+      "freeTierDetails": ""
+    },
+    "benchmarks": {},
+    "strengths": [],
+    "weaknesses": [],
+    "bestFor": [],
+    "links": {
+      "openRouter": "https://openrouter.ai/subquadratic/subq-savant-1.5",
+      "playground": "https://openrouter.ai/subquadratic/subq-savant-1.5"
+    },
+    "isUserAdded": false
+  },
+  {
     "id": "synced-prime-intellect-intellect-4",
     "stableId": "openrouter:prime-intellect/intellect-4",
     "origin": "cached",
@@ -161,12 +377,20 @@
       "freeTierDetails": ""
     },
     "benchmarks": {
+      "gpqaDiamond": {
+        "value": 93.6,
+        "label": "GPQA Diamond (xhigh)",
+        "source": "Epoch AI",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2F2xXWrBVNs7hQ9AHubDvMSt.eval",
+        "observedAt": "2026-12-18",
+        "method": "reported"
+      },
       "chatbotArenaElo": {
-        "value": 1496,
+        "value": 1497,
         "label": "Chatbot Arena Elo (Style Control) (xhigh)",
         "source": "LMArena",
-        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=15",
-        "observedAt": "2026-12-18",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=14",
+        "observedAt": "2026-12-20",
         "method": "reported"
       }
     },
@@ -223,7 +447,16 @@
       "isFreeTier": false,
       "freeTierDetails": ""
     },
-    "benchmarks": {},
+    "benchmarks": {
+      "chatbotArenaElo": {
+        "value": 1443,
+        "label": "Chatbot Arena Elo (Style Control) (max)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=100",
+        "observedAt": "2026-12-20",
+        "method": "reported"
+      }
+    },
     "strengths": [],
     "weaknesses": [],
     "bestFor": [],
@@ -277,7 +510,16 @@
       "isFreeTier": false,
       "freeTierDetails": ""
     },
-    "benchmarks": {},
+    "benchmarks": {
+      "chatbotArenaElo": {
+        "value": 1425,
+        "label": "Chatbot Arena Elo (Style Control) (max)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=137",
+        "observedAt": "2026-12-20",
+        "method": "reported"
+      }
+    },
     "strengths": [],
     "weaknesses": [],
     "bestFor": [],
@@ -396,60 +638,6 @@
     "isUserAdded": false
   },
   {
-    "id": "synced-scaledown-toolcall-fast-free",
-    "stableId": "openrouter:scaledown/toolcall-fast:free",
-    "origin": "cached",
-    "name": "ScaleDown: Toolcall Fast (free)",
-    "creator": "Open Community",
-    "creatorLogoColor": "#6366F1",
-    "version": "Live Sync",
-    "releaseDate": "2026-12-15",
-    "releaseDateFormatted": "Dec 15, 2026",
-    "predecessor": "",
-    "badge": "Free endpoint",
-    "isNew": true,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 100000,
-      "contextWindowDisplay": "100k tokens",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Standard",
-      "modality": "text->text",
-      "license": "Free Open Endpoint"
-    },
-    "pricing": {
-      "inputPer1M": 0,
-      "outputPer1M": 0,
-      "isFreeTier": true,
-      "freeTierDetails": "Free endpoint on OpenRouter"
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/scaledown/toolcall-fast:free",
-      "playground": "https://openrouter.ai/scaledown/toolcall-fast:free"
-    },
-    "isUserAdded": false
-  },
-  {
     "id": "synced-deepseek-deepseek-v4-1-flash-1214",
     "stableId": "openrouter:deepseek/deepseek-v4.1-flash-1214",
     "origin": "cached",
@@ -488,8 +676,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.032,
-      "outputPer1M": 0.35,
+      "inputPer1M": 0.034,
+      "outputPer1M": 0.46,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -557,11 +745,11 @@
         "method": "reported"
       },
       "chatbotArenaElo": {
-        "value": 1550,
+        "value": 1552,
         "label": "Chatbot Arena Elo (Style Control) (max)",
         "source": "LMArena",
         "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=1",
-        "observedAt": "2026-12-18",
+        "observedAt": "2026-12-20",
         "method": "reported"
       }
     },
@@ -800,11 +988,11 @@
     },
     "benchmarks": {
       "chatbotArenaElo": {
-        "value": 1458,
+        "value": 1459,
         "label": "Chatbot Arena Elo (Style Control)",
         "source": "LMArena",
-        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=75",
-        "observedAt": "2026-12-18",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=73",
+        "observedAt": "2026-12-20",
         "method": "reported"
       }
     },
@@ -1333,7 +1521,7 @@
     "releaseDateFormatted": "Nov 23, 2026",
     "predecessor": "",
     "badge": "",
-    "isNew": true,
+    "isNew": false,
     "isTrending": true,
     "categories": [],
     "headline": "",
@@ -1487,7 +1675,7 @@
         "label": "Chatbot Arena Elo (Style Control) (xhigh)",
         "source": "LMArena",
         "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=4",
-        "observedAt": "2026-12-18",
+        "observedAt": "2026-12-20",
         "method": "reported"
       }
     },
@@ -1551,202 +1739,6 @@
     "links": {
       "openRouter": "https://openrouter.ai/openai/gpt-6.2-astra-pro",
       "playground": "https://openrouter.ai/openai/gpt-6.2-astra-pro"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-2-astra",
-    "stableId": "openrouter:openai/gpt-6.2-astra",
-    "origin": "cached",
-    "name": "OpenAI: GPT-6.2 Astra",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-17",
-    "releaseDateFormatted": "Nov 17, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": false,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 8,
-      "outputPer1M": 40,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {
-      "gpqaDiamond": {
-        "value": 96.8,
-        "label": "GPQA Diamond (max)",
-        "source": "Epoch AI",
-        "sourceId": "epoch-ai:5pwqFHZQ8GvuPUqnDYZuaV",
-        "observedAt": "2026-11-17",
-        "method": "reported"
-      },
-      "chatbotArenaElo": {
-        "value": 1461,
-        "label": "Chatbot Arena Elo (Style Control) (max)",
-        "source": "LMArena",
-        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=69",
-        "observedAt": "2026-12-18",
-        "method": "reported"
-      }
-    },
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6.2-astra",
-      "playground": "https://openrouter.ai/openai/gpt-6.2-astra"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-2-sol-pro",
-    "stableId": "openrouter:openai/gpt-6.2-sol-pro",
-    "origin": "cached",
-    "name": "OpenAI: GPT-6.2 Sol Pro",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-17",
-    "releaseDateFormatted": "Nov 17, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": false,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 2,
-      "outputPer1M": 10,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {},
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6.2-sol-pro",
-      "playground": "https://openrouter.ai/openai/gpt-6.2-sol-pro"
-    },
-    "isUserAdded": false
-  },
-  {
-    "id": "synced-openai-gpt-6-2-sol",
-    "stableId": "openrouter:openai/gpt-6.2-sol",
-    "origin": "cached",
-    "name": "OpenAI: GPT-6.2 Sol",
-    "creator": "OpenAI",
-    "creatorLogoColor": "#10A37F",
-    "version": "Live Sync",
-    "releaseDate": "2026-11-17",
-    "releaseDateFormatted": "Nov 17, 2026",
-    "predecessor": "",
-    "badge": "",
-    "isNew": false,
-    "isTrending": true,
-    "categories": [],
-    "headline": "",
-    "summaryPoints": [],
-    "beatsPredecessor": {
-      "highlight": "",
-      "keyGains": [],
-      "benchmarkDelta": ""
-    },
-    "competesWithFrontier": {
-      "stance": "",
-      "vsAnthropic": "",
-      "vsOpenAI": "",
-      "keyDifferentiator": ""
-    },
-    "specs": {
-      "parameters": "Cloud Routed",
-      "architecture": "Transformer",
-      "contextWindowTokens": 1050000,
-      "contextWindowDisplay": "1.1 Million tokens (1M)",
-      "maxOutputTokens": 8192,
-      "reasoningCapability": "Pure RL Reasoning",
-      "modality": "text+image+file->text",
-      "license": "Commercial API"
-    },
-    "pricing": {
-      "inputPer1M": 2,
-      "outputPer1M": 10,
-      "isFreeTier": false,
-      "freeTierDetails": ""
-    },
-    "benchmarks": {
-      "gpqaDiamond": {
-        "value": 96.2,
-        "label": "GPQA Diamond (max)",
-        "source": "Epoch AI",
-        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FD2iF9SqjZaKyP3dyi7vHDq.eval",
-        "observedAt": "2026-11-17",
-        "method": "reported"
-      },
-      "chatbotArenaElo": {
-        "value": 1465,
-        "label": "Chatbot Arena Elo (Style Control) (max)",
-        "source": "LMArena",
-        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=65",
-        "observedAt": "2026-12-18",
-        "method": "reported"
-      }
-    },
-    "strengths": [],
-    "weaknesses": [],
-    "bestFor": [],
-    "links": {
-      "openRouter": "https://openrouter.ai/openai/gpt-6.2-sol",
-      "playground": "https://openrouter.ai/openai/gpt-6.2-sol"
     },
     "isUserAdded": false
   }
