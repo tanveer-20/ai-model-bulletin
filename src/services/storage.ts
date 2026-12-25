@@ -62,6 +62,56 @@ export function isUsableModel(value: unknown): value is ModelEntry {
   return true;
 }
 
+/** Fill in what a usable entry leaves out, so every screen can read it. */
+function completeModel(model: ModelEntry): ModelEntry {
+  const list = <T>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
+  const text = (value: unknown) => (typeof value === 'string' ? value : '');
+  return {
+    ...model,
+    creator: text(model.creator) || 'Open Community',
+    creatorLogoColor: text(model.creatorLogoColor) || 'var(--ink2)',
+    version: text(model.version),
+    releaseDate: text(model.releaseDate),
+    releaseDateFormatted: text(model.releaseDateFormatted),
+    predecessor: text(model.predecessor),
+    badge: text(model.badge),
+    headline: text(model.headline),
+    categories: list(model.categories),
+    summaryPoints: list(model.summaryPoints),
+    strengths: list(model.strengths),
+    weaknesses: list(model.weaknesses),
+    bestFor: list(model.bestFor),
+    beatsPredecessor: {
+      highlight: text(model.beatsPredecessor?.highlight),
+      keyGains: list(model.beatsPredecessor?.keyGains),
+      benchmarkDelta: text(model.beatsPredecessor?.benchmarkDelta),
+    },
+    competesWithFrontier: {
+      stance: text(model.competesWithFrontier?.stance),
+      vsAnthropic: text(model.competesWithFrontier?.vsAnthropic),
+      vsOpenAI: text(model.competesWithFrontier?.vsOpenAI),
+      keyDifferentiator: text(model.competesWithFrontier?.keyDifferentiator),
+    },
+    specs: {
+      ...model.specs,
+      parameters: text(model.specs.parameters),
+      architecture: text(model.specs.architecture),
+      contextWindowDisplay: text(model.specs.contextWindowDisplay),
+      maxOutputTokens: Number(model.specs.maxOutputTokens) || 0,
+      reasoningCapability: model.specs.reasoningCapability ?? 'Standard',
+      modality: text(model.specs.modality),
+      license: text(model.specs.license),
+    },
+    pricing: {
+      ...model.pricing,
+      isFreeTier: Boolean(model.pricing.isFreeTier),
+      freeTierDetails: text(model.pricing.freeTierDetails),
+    },
+    benchmarks: model.benchmarks && typeof model.benchmarks === 'object' ? model.benchmarks : {},
+    links: model.links && typeof model.links === 'object' ? model.links : {},
+  };
+}
+
 function sanitizeUserData(
   value: unknown,
   { fallbackToDefaults }: { fallbackToDefaults: boolean }
@@ -93,7 +143,7 @@ function sanitizeUserData(
   }
 
   const customModels = Array.isArray(raw.customModels)
-    ? raw.customModels.filter(isUsableModel)
+    ? raw.customModels.filter(isUsableModel).map(completeModel)
     : [];
 
   return { bookmarks, notes, customModels };
@@ -194,6 +244,15 @@ export function importUserDataJSON(jsonStr: string): ImportResult {
   }
 
   const userData = (parsed as { userData: unknown }).userData;
+  // Restoring replaces everything, so a file with nothing in it is refused
+  // rather than taken as an instruction to erase.
+  const holdsSomething =
+    userData !== null &&
+    typeof userData === 'object' &&
+    ('bookmarks' in userData || 'notes' in userData || 'customModels' in userData);
+  if (!holdsSomething) {
+    return { data: null, rejectedModels: 0, reason: 'The file does not contain any user data.' };
+  }
   const sanitized = sanitizeUserData(userData, { fallbackToDefaults: false });
   if (!sanitized) {
     return { data: null, rejectedModels: 0, reason: 'The file does not contain any user data.' };

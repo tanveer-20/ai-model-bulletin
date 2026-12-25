@@ -62,7 +62,7 @@ export const CREATORS: Creator[] = [
     displayName: 'xAI',
     color: '#000000',
     namespaces: ['x-ai/', 'xai/'],
-    aliases: ['xAI', 'SpaceXAI', 'SpaceX AI'],
+    aliases: ['xAI', 'SpaceXAI', 'SpaceX AI', 'SpaceXSI'],
   },
   {
     id: 'mistral',

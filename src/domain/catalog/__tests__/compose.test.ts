@@ -62,9 +62,7 @@ describe('composeCatalog', () => {
       now: NOW,
     });
 
-    expect(ids(result).sort()).toEqual(
-      ['bundled-only', 'custom-only', 'remote-only', 'synced-only'].sort()
-    );
+    expect(ids(result).sort()).toEqual(['bundled-only', 'custom-only', 'remote-only', 'synced-only'].sort());
   });
 
   it('returns an empty catalog when no source has entries', () => {
@@ -188,8 +186,7 @@ describe('composeCatalog', () => {
       now: NOW,
     });
 
-    expect(result.find((m) => m.id === 'shared')?.benchmarks.sweBench)
-      .toEqual(expect.objectContaining({ value: 51 }));
+    expect(result.find((m) => m.id === 'shared')?.benchmarks.sweBench).toEqual(expect.objectContaining({ value: 51 }));
   });
 
   it('carries nothing from a buried release that also cannot read the key', () => {
@@ -202,5 +199,15 @@ describe('composeCatalog', () => {
     const entry = result.find((m) => m.id === 'x');
     expect(entry?.benchmarks.sweBench).toBeUndefined();
     expect(entry?.benchmarks.math500).toEqual(expect.objectContaining({ value: 88 }));
+  });
+
+  it('folds a synced copy into the curated release whose name carries a note', () => {
+    const curated = model('kimi-k3', { name: 'Kimi K3 (Open Weight 2.8T)', creator: 'Moonshot AI' });
+    const synced = model('synced-moonshotai-kimi-k3', {
+      name: 'MoonshotAI: Kimi K3',
+      creator: 'Moonshot AI',
+      stableId: 'openrouter:moonshotai/kimi-k3',
+    });
+    expect(ids(composeCatalog({ bundled: [curated], synced: [synced], now: NOW }))).toEqual(['kimi-k3']);
   });
 });

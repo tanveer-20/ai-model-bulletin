@@ -27,6 +27,10 @@ describe('parseHash', () => {
     expect(parseHash('#/nonsense')).toEqual({ kind: 'page', page: 'models' });
   });
 
+  it('reads a half-typed link without throwing', () => {
+    expect(parseHash('#/models/%')).toEqual({ kind: 'model', modelId: '%' });
+  });
+
   it('ignores a query string', () => {
     expect(parseHash('#/compare?from=radar')).toEqual({ kind: 'page', page: 'compare' });
   });

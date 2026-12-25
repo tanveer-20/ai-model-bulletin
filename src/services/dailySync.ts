@@ -55,6 +55,8 @@ export function pruneSupersededVariants(models: ModelEntry[]): ModelEntry[] {
 
   for (const model of models) {
     const sourceId = openRouterSourceId(model);
+    // Routers were listed before ingest learned that nobody released them.
+    if (sourceId?.startsWith('openrouter/')) continue;
     if (sourceId ? isNonPrimaryRoutingVariant(sourceId) : NON_PRIMARY_TIER_NAME_RE.test(model.name)) continue;
 
     if (!sourceId) {
@@ -87,8 +89,8 @@ function normalizeCachedModel(model: ModelEntry): ModelEntry {
       benchmarks,
       pricing: {
         ...model.pricing,
-        inputPer1M: cleanPriceNumber(model.pricing.inputPer1M),
-        outputPer1M: cleanPriceNumber(model.pricing.outputPer1M),
+        inputPer1M: model.pricing.inputPer1M === null ? null : cleanPriceNumber(model.pricing.inputPer1M),
+        outputPer1M: model.pricing.outputPer1M === null ? null : cleanPriceNumber(model.pricing.outputPer1M),
       },
     };
   }
@@ -107,10 +109,10 @@ export function loadSavedSyncedModels(): ModelEntry[] {
         }
       }
     }
-    if (list.length === 0) {
-      // The committed snapshot is *not* a live reading.
-      list = (liveCatalogData as unknown as ModelEntry[]) || [];
-    }
+    // The committed snapshot is *not* a live reading. It fills in what this
+    // browser's own cache never saw, which may be older than the app itself.
+    const cachedIds = new Set(list.map((model) => model.id));
+    list = [...list, ...(liveCatalogData as unknown as ModelEntry[]).filter((model) => !cachedIds.has(model.id))];
     // Everything read back from a cache is a cached reading, whatever the
     // snapshot or cache recorded when it was written. Prices are sanitized
     // on the way out, in case a cache was written before the price maths
@@ -145,7 +147,14 @@ export function getLastSyncTime(): string {
  * release that is already tracked is refreshed rather than announced as new
  * on every single sync.
  */
-export async function runDailySync(existingIds: Set<string>): Promise<{ newCount: number; models: ModelEntry[] }> {
+export interface SyncResult {
+  newCount: number;
+  models: ModelEntry[];
+  /** The source could not be read, so `models` is what was already saved. */
+  failed?: boolean;
+}
+
+export async function runDailySync(existingIds: Set<string>): Promise<SyncResult> {
   const now = new Date();
 
   try {
@@ -227,7 +236,7 @@ export async function runDailySync(existingIds: Set<string>): Promise<{ newCount
     return { newCount: result.newCount, models: combined };
   } catch (err) {
     console.error('Error during daily sync:', err);
-    return { newCount: 0, models: loadSavedSyncedModels() };
+    return { newCount: 0, models: loadSavedSyncedModels(), failed: true };
   }
 }
 
@@ -236,13 +245,13 @@ export type RemoteCatalogState = 'loading' | 'ready' | 'fallback';
 export interface CatalogSyncDependencies {
   isSupabaseConfigured: boolean;
   fetchRemoteModels: () => Promise<{ data: ModelEntry[] | null; error?: { message: string } | null }>;
-  runFallbackSync: () => Promise<{ newCount: number; models: ModelEntry[] }>;
+  runFallbackSync: () => Promise<SyncResult>;
 }
 
 export interface CatalogSyncResolution {
   remoteState: Exclude<RemoteCatalogState, 'loading'>;
   remoteModels: ModelEntry[];
-  fallbackResult: { newCount: number; models: ModelEntry[] } | null;
+  fallbackResult: SyncResult | null;
   remoteError?: string;
 }
 

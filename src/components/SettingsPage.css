@@ -1,0 +1,41 @@
+.settings { max-width: calc(720px + var(--pad) * 2); }
+.settings > h2 { font-size: 1.125rem; letter-spacing: -.01em; margin: 32px 0 10px; }
+.settings-section { background: var(--fill); border-radius: 22px; overflow: hidden; }
+.settings-section > *, .settings-saved { position: relative; }
+.settings-section > * + *::before, .settings-saved + .settings-saved::before { content: ''; position: absolute; inset: 0 0 auto 20px; border-top: 1px solid var(--line); }
+.settings-saved + .settings-saved::before { left: 78px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; width: 100%; min-height: 64px; padding: 12px 20px; text-align: start; }
+label.settings-row { cursor: pointer; }
+.settings-row > svg { flex: none; width: 18px; height: 18px; color: var(--ink2); }
+.settings-label { flex: 1; }
+.settings-label > * { display: block; overflow-wrap: anywhere; }
+.settings-label > :first-child { font-weight: 550; }
+.settings-label small { color: var(--ink2); font-size: .9375rem; line-height: 1.35; text-wrap: pretty; }
+.settings-label small span { white-space: nowrap; }
+/* A control on a filled group sits one step above it. */
+.settings-section .btn, .settings-section select { background: var(--fill2); }
+.settings-section button:focus-visible { outline-offset: -3px; border-radius: 22px; }
+@media (hover: hover) { button.settings-row:hover, .settings-saved:hover { background: color-mix(in srgb, var(--fill2) 50%, transparent); } }
+
+.choice { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 99px; background: var(--fill2); }
+.choice label { position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 40px; padding: 0 20px; border-radius: 99px; font-weight: 600; font-size: .9375rem; transition: background-color .15s, color .15s; }
+.choice :checked + span { background: var(--ink); color: var(--bg); }
+.choice :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.switch { appearance: none; flex: none; position: relative; width: 58px; height: 34px; margin: 0; border-radius: 99px; background: var(--ink2); cursor: pointer; transition: background-color .2s; }
+.switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); transition: translate .3s var(--out); }
+.switch:checked { background: var(--good); }
+.switch:checked::before { translate: 24px 0; }
+@media (forced-colors: active) { .switch { appearance: auto; } .switch::before { display: none; } }
+
+.settings-saved { display: flex; align-items: center; padding-right: 10px; }
+.settings-saved > :first-child { flex: 1; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 20px; text-align: start; }
+.settings-saved .logo { width: 44px; background-color: var(--fill2); }
+.settings-saved .logo[data-plate='light'] { background-color: #f0f0f2; }
+
+@media (max-width: 480px) {
+  .settings-row:has(.btn, .select) { flex-wrap: wrap; }
+  .settings-row:has(.btn, .select) .settings-label { flex-basis: 100%; }
+}

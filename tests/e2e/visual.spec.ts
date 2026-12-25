@@ -1,13 +1,14 @@
-import { existsSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import {
   blockExternalOrigins,
   enterApp,
   expect,
   freezeClock,
+  openRelease,
   RELEASE,
   test,
-  waitForCatalogToSettle
+  setTheme,
+  waitForCatalogToSettle,
 } from './fixtures';
 
 /**
@@ -15,11 +16,8 @@ import {
  *
  * Baselines are platform-specific (Playwright suffixes them with the platform
  * and project, e.g. `-win32`), so a baseline generated on Windows cannot be
- * compared on Linux. The suite therefore:
- *   - runs in CI only for platforms that have a committed baseline;
- *   - skips (rather than fails) when the current platform has no baseline;
- *   - is always excluded from CI, where the runner platform is not the
- *     platform the baselines were captured on.
+ * compared on Linux. The suite is therefore excluded from CI, where the
+ * runner platform is not the platform the baselines were captured on.
  *
  * Regenerate locally with `npm run e2e:update` after an intentional visual
  * change and commit the refreshed PNGs.
@@ -29,15 +27,17 @@ test.describe('visual', () => {
 
   /**
    * Open the application the way a snapshot needs it: no outside network, and
-   * a clock that does not move.
+   * a clock that does not move. The theme is named, because without a choice
+   * the application follows the system's.
    */
-  const open = async (page: Page) => {
+  const open = async (page: Page, theme: 'dark' | 'light' = 'dark') => {
     await freezeClock(page);
     await blockExternalOrigins(page);
     await enterApp(page);
+    await setTheme(page, theme);
   };
 
-  const shot = async (page: Page, name: string) => {
+  const shot = async (page: Page, name: string, from?: string) => {
     // The app syncs on mount; a screenshot taken mid-sync shows a half-updated
     // catalogue (cached readings replaced by live ones), which is not a
     // stable thing to compare.
@@ -50,11 +50,12 @@ test.describe('visual', () => {
       content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
     });
 
-    // The app does not reset scroll on navigation, so the scroll offset
-    // inherited from the previous view leaks into the screenshot. Reset it
-    // here; the behaviour itself is tracked for Step 3 (routing + scroll
-    // restoration).
-    await page.evaluate(() => window.scrollTo(0, 0));
+    // Every picture starts from a known place: the top, or the element named.
+    await page.evaluate((selector) => {
+      const target = selector ? document.querySelector(selector) : null;
+      if (target) target.scrollIntoView({ block: 'start' });
+      else window.scrollTo(0, 0);
+    }, from);
     await page.waitForTimeout(150);
 
     await expect(page).toHaveScreenshot(name, {
@@ -68,54 +69,39 @@ test.describe('visual', () => {
       // painted over the element's own box, and text that follows a shorter
       // time would end up a few pixels to the left of where the baseline put
       // it.
-      mask: [page.locator('.sync-toast-banner')],
+      mask: [page.locator('.toast')],
     });
   };
 
-  const hasBaseline = (name: string) => {
-    const path = test.info().snapshotPath(`${name}.png`);
-    return existsSync(path);
-  };
-
-  test('models grid', async ({ page }) => {
+  test('models', async ({ page }) => {
     await open(page);
     await page.goto('/');
     await page.locator(RELEASE).first().waitFor();
-    await page.getByRole('button', { name: 'Card view' }).click();
-    await page.waitForTimeout(500);
 
-    await shot(page, 'models-grid.png');
+    await shot(page, 'models.png');
   });
 
-  test('models grid in the light theme', async ({ page }) => {
-    test.skip(!hasBaseline('models-grid-light'), 'No baseline for this platform.');
-
-    await open(page);
+  test('models in the light theme', async ({ page }) => {
+    await open(page, 'light');
     await page.goto('/');
     await page.locator(RELEASE).first().waitFor();
-    await page.getByRole('button', { name: 'Card view' }).click();
-    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-    await page.waitForTimeout(500);
 
-    await shot(page, 'models-grid-light.png');
+    await shot(page, 'models-light.png');
   });
 
-  test('models table', async ({ page }) => {
+  test('models list', async ({ page }) => {
     await open(page);
     await page.goto('/');
     await page.locator(RELEASE).first().waitFor();
-    await page.getByRole('button', { name: 'Table view' }).click();
-    await page.waitForTimeout(400);
 
-    await shot(page, 'models-table.png');
+    await shot(page, 'models-list.png', '#all-title');
   });
 
   test('model detail', async ({ page }) => {
     await open(page);
     await page.goto('/');
     await page.locator(RELEASE).first().waitFor();
-    await page.locator(RELEASE).first().click();
-    await page.locator('.detail-page').waitFor();
+    await openRelease(page);
     await page.waitForTimeout(400);
 
     await shot(page, 'model-detail.png');
@@ -126,7 +112,10 @@ test.describe('visual', () => {
     await page.goto('/');
     await page.getByRole('navigation').getByRole('button', { name: 'Compare', exact: true }).click();
     await page.getByRole('heading', { name: 'Model Showdown' }).waitFor();
-    await page.getByRole('button', { name: /Frontier Titans/i }).first().click();
+    await page
+      .getByRole('button', { name: /Frontier Titans/i })
+      .first()
+      .click();
     await page.waitForTimeout(600);
 
     await shot(page, 'compare-showdown.png');

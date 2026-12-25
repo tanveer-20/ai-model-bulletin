@@ -20,7 +20,9 @@ import * as dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 import { fetchOpenRouterModels } from '../src/domain/ingest/fetch';
 import { buildSnapshot } from '../src/domain/ingest/snapshot';
+import { carryReadings } from '../src/domain/catalog/compose';
 import type { ExternalBenchmarkRow } from '../src/domain/ingest/benchmarks';
+import type { ModelEntry } from '../src/types/model';
 import { formatBenchmarkLoadSummary } from './benchmarkSummary';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -46,7 +48,7 @@ async function fetchBenchmarkRows(): Promise<ExternalBenchmarkRow[]> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !key) {
-    console.log('  · no Supabase credentials — the snapshot will carry no benchmark values');
+    console.log('  · no Supabase credentials — keeping the benchmark values already in the snapshot');
     return [];
   }
 
@@ -60,6 +62,14 @@ async function fetchBenchmarkRows(): Promise<ExternalBenchmarkRow[]> {
     return rows;
   } catch (err) {
     console.warn('  ! could not read external_benchmarks:', (err as Error).message);
+    return [];
+  }
+}
+
+async function readSnapshot(): Promise<ModelEntry[]> {
+  try {
+    return JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf-8')) as ModelEntry[];
+  } catch {
     return [];
   }
 }
@@ -81,7 +91,13 @@ async function performSync(): Promise<number> {
 
   const benchmarkRows = await fetchBenchmarkRows();
   const now = new Date();
-  const snapshot = buildSnapshot({ models, benchmarkRows, now });
+  // Run without credentials, this reads no scores. The published ones already
+  // in the snapshot are kept rather than erased.
+  const previous = new Map((await readSnapshot()).map((entry) => [entry.stableId ?? entry.id, entry]));
+  const snapshot = buildSnapshot({ models, benchmarkRows, now }).map((entry) => {
+    const before = previous.get(entry.stableId ?? entry.id);
+    return before ? carryReadings(entry, before) : entry;
+  });
 
   if (snapshot.length === 0) {
     console.error('  ✗ the snapshot would be empty — refusing to write it');

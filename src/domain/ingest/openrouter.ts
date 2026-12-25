@@ -15,7 +15,8 @@ export interface OpenRouterModel {
   created?: number;
   description?: string;
   context_length?: number;
-  pricing?: { prompt?: string | number; completion?: string | number };
+  /** Per token, plus any flat fee (`request`, `image`). `-1` means the price varies. */
+  pricing?: Record<string, unknown> & { prompt?: string | number; completion?: string | number };
   architecture?: {
     modality?: string;
     instruct_type?: string | null;
@@ -30,8 +31,28 @@ export interface Classification {
   isCoding: boolean;
   isMultimodal: boolean;
   isFree: boolean;
-  inputPer1M: number;
-  outputPer1M: number;
+  /** Null when no fixed price per token is published. */
+  inputPer1M: number | null;
+  outputPer1M: number | null;
+}
+
+/**
+ * What a release costs per million tokens.
+ *
+ * A router quotes `-1` because its price varies, and a music model charges per
+ * song and quotes zero per token. Neither is free, and neither has a price per
+ * token to show.
+ */
+function readPrices(pricing: OpenRouterModel['pricing']) {
+  const input = Number(pricing?.prompt ?? NaN);
+  const output = Number(pricing?.completion ?? NaN);
+  const isPriced = input >= 0 && output >= 0;
+  const hasOtherFee = Object.values(pricing ?? {}).some((fee) => Number(fee) > 0);
+  const isFree = isPriced && !hasOtherFee;
+  if (!isPriced || (input === 0 && output === 0 && !isFree)) {
+    return { inputPer1M: null, outputPer1M: null, isFree: false };
+  }
+  return { inputPer1M: normalizeTokenPrice(input), outputPer1M: normalizeTokenPrice(output), isFree };
 }
 
 const REASONING_CAPABILITIES: Record<string, ReasoningCapability> = {
@@ -42,9 +63,7 @@ const REASONING_CAPABILITIES: Record<string, ReasoningCapability> = {
 
 export function classify(model: OpenRouterModel): Classification {
   const idLower = model.id.toLowerCase();
-  const inputPer1M = normalizeTokenPrice(model.pricing?.prompt);
-  const outputPer1M = normalizeTokenPrice(model.pricing?.completion);
-  const isFree = inputPer1M === 0 && outputPer1M === 0;
+  const { inputPer1M, outputPer1M, isFree } = readPrices(model.pricing);
 
   const isReasoning =
     hasReasoningFlag(model) ||
@@ -100,13 +119,14 @@ export function hasReasoningFlag(model: OpenRouterModel): boolean {
  */
 export interface NoteworthyPolicy {
   knownNamespaces: string[];
-  recentWindowDays: number;
+  /** How far back the catalogue reaches. Older releases are left to the curated list. */
+  catalogueWindowDays: number;
   highContextTokens: number;
 }
 
 export const DEFAULT_POLICY: NoteworthyPolicy = {
   knownNamespaces: KNOWN_NAMESPACES,
-  recentWindowDays: 30,
+  catalogueWindowDays: 365,
   highContextTokens: 128_000,
 };
 
@@ -145,6 +165,10 @@ export function isNoteworthy(model: OpenRouterModel, now: Date, policy: Notewort
     return false;
   }
 
+  // OpenRouter's own namespace holds routers that pick a model for you, which
+  // nobody released.
+  if (model.id.toLowerCase().startsWith('openrouter/')) return false;
+
   const classification = classify(model);
 
   if (classification.isFree) return true;
@@ -152,10 +176,22 @@ export function isNoteworthy(model: OpenRouterModel, now: Date, policy: Notewort
   const namespace = model.id.includes('/') ? `${model.id.split('/')[0].toLowerCase()}/` : '';
   if (namespace && policy.knownNamespaces.includes(namespace)) return true;
 
-  const isRecent = model.created ? now.getTime() / 1000 - model.created < policy.recentWindowDays * 86_400 : false;
+  // A lab the registry does not know is held to a bar, but for as long as
+  // everyone else: it used to vanish after a month.
+  const isRecent = Boolean(model.created) && isWithinCatalogue(model, now, policy);
   const isLarge = (model.context_length ?? 0) >= policy.highContextTokens;
 
   return isRecent && (hasReasoningFlag(model) || isLarge);
+}
+
+/** Whether a release falls inside the span the catalogue covers. An undated one is taken as current. */
+export function isWithinCatalogue(
+  model: OpenRouterModel,
+  now: Date,
+  policy: NoteworthyPolicy = DEFAULT_POLICY
+): boolean {
+  if (!model.created) return true;
+  return now.getTime() / 1000 - model.created <= policy.catalogueWindowDays * 86_400;
 }
 
 export function toModelRecord(model: OpenRouterModel, now: Date): ModelRecord {
@@ -199,6 +235,8 @@ export function toModelRecord(model: OpenRouterModel, now: Date): ModelRecord {
     links: {
       openRouter: `https://openrouter.ai/${model.id}`,
       playground: `https://openrouter.ai/${model.id}`,
+      // Upstream names a repository only when the weights are published.
+      ...(model.hugging_face_id ? { huggingFace: `https://huggingface.co/${model.hugging_face_id}` } : {}),
     },
     source: 'openrouter',
     sourceId: model.id,

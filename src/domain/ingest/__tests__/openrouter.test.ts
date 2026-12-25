@@ -75,7 +75,7 @@ describe('isNoteworthy', () => {
 
   it('rejects an old unknown release', () => {
     expect(
-      isNoteworthy(model({ id: 'someone/old-thing', created: Math.floor(NOW.getTime() / 1000) - 90 * DAY }), NOW)
+      isNoteworthy(model({ id: 'someone/old-thing', created: Math.floor(NOW.getTime() / 1000) - 400 * DAY }), NOW)
     ).toBe(false);
   });
 
@@ -165,5 +165,20 @@ describe('toModelRecord', () => {
 
     expect(Object.keys(record)).not.toContain('headline');
     expect(Object.keys(record)).not.toContain('strengths');
+  });
+});
+
+describe('prices', () => {
+  const priced = (pricing: OpenRouterModel['pricing']) => classify(model({ pricing }));
+
+  it('does not call a price per request, or a varying one, free', () => {
+    const none = { inputPer1M: null, outputPer1M: null, isFree: false };
+    expect(priced({ prompt: '0', completion: '0', request: '0.1' })).toMatchObject(none);
+    expect(priced({ prompt: '-1', completion: '-1' })).toMatchObject(none);
+    expect(priced(undefined)).toMatchObject(none);
+  });
+
+  it('calls zero for everything free', () => {
+    expect(priced({ prompt: '0', completion: '0' })).toMatchObject({ inputPer1M: 0, outputPer1M: 0, isFree: true });
   });
 });

@@ -14,18 +14,25 @@ import { useCallback, useEffect, useState } from 'react';
 
 export type AppPage = 'models' | 'feed' | 'compare' | 'live' | 'settings';
 
-export type Route =
-  | { kind: 'page'; page: AppPage }
-  | { kind: 'model'; modelId: string };
+export type Route = { kind: 'page'; page: AppPage } | { kind: 'model'; modelId: string };
 
 const PAGES: AppPage[] = ['models', 'feed', 'compare', 'live', 'settings'];
 
 const isPage = (value: string): value is AppPage => (PAGES as string[]).includes(value);
 
+/** A half-typed link such as `#/models/%` is read as it stands rather than thrown at. */
+function decode(part: string): string {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}
+
 /** Turn a URL hash into a route. Anything unrecognised is the radar. */
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#\/?/, '').split('?')[0];
-  const [head, ...rest] = path.split('/').filter(Boolean).map(decodeURIComponent);
+  const [head, ...rest] = path.split('/').filter(Boolean).map(decode);
 
   if (!head) return { kind: 'page', page: 'models' };
 
@@ -45,30 +52,77 @@ export function formatHash(route: Route): string {
   return `#/${route.page}`;
 }
 
+interface Place {
+  route: Route;
+  /**
+   * The page a release was opened over, kept in that history entry so Back,
+   * Forward and reload find it again. Null when the release was reached by a
+   * link: the entry before it is then not ours to go back to.
+   */
+  over: AppPage | null;
+}
+
+function currentPlace(): Place {
+  if (typeof window === 'undefined') return { route: { kind: 'page', page: 'models' }, over: null };
+  const route = parseHash(window.location.hash);
+  const over: unknown = window.history.state?.over;
+  return { route, over: route.kind === 'model' && typeof over === 'string' && isPage(over) ? over : null };
+}
+
+const samePlace = (a: Place, b: Place) => formatHash(a.route) === formatHash(b.route) && a.over === b.over;
+
 export function useRoute() {
-  const [route, setRoute] = useState<Route>(() =>
-    parseHash(typeof window === 'undefined' ? '' : window.location.hash)
-  );
+  const [place, setPlace] = useState<Place>(currentPlace);
+
+  const read = useCallback(() => {
+    const next = currentPlace();
+    setPlace((current) => (samePlace(current, next) ? current : next));
+  }, []);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHash(window.location.hash));
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+    window.addEventListener('popstate', read);
+    window.addEventListener('hashchange', read);
+    return () => {
+      window.removeEventListener('popstate', read);
+      window.removeEventListener('hashchange', read);
+    };
+  }, [read]);
 
-  const navigate = useCallback((next: Route, options?: { replace?: boolean }) => {
-    const hash = formatHash(next);
-    if (window.location.hash === hash) {
-      setRoute(next);
+  /** Go somewhere. The route changes at once, so a view transition can capture where it leads. */
+  const navigate = useCallback(
+    (next: Route, options?: { replace?: boolean }) => {
+      const here = currentPlace();
+      const hash = formatHash(next);
+      if (window.location.hash !== hash) {
+        const over = next.kind === 'page' ? null : here.route.kind === 'page' ? here.route.page : here.over;
+        const state = over ? { over } : null;
+        if (options?.replace) window.history.replaceState(state, '', hash);
+        else window.history.pushState(state, '', hash);
+      }
+      read();
+    },
+    [read]
+  );
+
+  /**
+   * Close the release that is open. One opened from a page goes back to it, so
+   * the browser's Back button does not reopen the release; one reached by a
+   * link is replaced.
+   */
+  const closeRelease = useCallback(() => {
+    const { route, over } = currentPlace();
+    if (route.kind !== 'model') return;
+    if (!over) {
+      navigate({ kind: 'page', page: 'models' }, { replace: true });
       return;
     }
-    if (options?.replace) {
-      window.history.replaceState(null, '', hash);
-      setRoute(next);
-    } else {
-      window.location.hash = hash;
-    }
-  }, []);
+    setPlace({ route: { kind: 'page', page: over }, over: null });
+    window.history.back();
+  }, [navigate]);
 
-  return { route, navigate };
+  const { route, over } = place;
+  /** The page on screen: the route itself, or what lies under an open release. */
+  const page: AppPage = route.kind === 'page' ? route.page : (over ?? 'models');
+
+  return { route, page, navigate, closeRelease };
 }

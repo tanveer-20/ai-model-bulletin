@@ -3,6 +3,7 @@ import { formatContextWindow } from '../../utils/formatters';
 import { formatTokenPrice } from '../../utils/formatters';
 import { measurementValue } from '../measurements';
 import { syncState } from '../catalog/legacy';
+import type { Measurement } from '../types';
 
 /**
  * The shape of a comparison.
@@ -32,6 +33,8 @@ export interface CompareRow {
   scaleTo?: number;
   /** How a number is written out. */
   format?: (value: number) => string;
+  /** The published reading behind the value, for a score. */
+  reading?: (model: ModelEntry) => Measurement | undefined;
   /** The explanation shown when the value is unknown. */
   unknownNote?: string;
 }
@@ -174,6 +177,7 @@ export function buildCompareRows(): CompareRow[] {
 
     {
       key: 'sweBenchVerified',
+      reading: (model) => model.benchmarks.sweBench,
       group: 'Benchmarks',
       label: 'SWE-bench Verified',
       kind: 'bar',
@@ -189,6 +193,7 @@ export function buildCompareRows(): CompareRow[] {
     },
     {
       key: 'sweBenchPro',
+      reading: (model) => model.benchmarks.sweBench,
       group: 'Benchmarks',
       label: 'SWE-bench Pro',
       kind: 'bar',
@@ -201,6 +206,7 @@ export function buildCompareRows(): CompareRow[] {
     },
     {
       key: 'math500',
+      reading: (model) => model.benchmarks.math500,
       group: 'Benchmarks',
       label: 'MATH-500',
       kind: 'bar',
@@ -210,6 +216,7 @@ export function buildCompareRows(): CompareRow[] {
     },
     {
       key: 'gpqa',
+      reading: (model) => model.benchmarks.gpqaDiamond,
       group: 'Benchmarks',
       label: 'GPQA Diamond',
       kind: 'bar',
@@ -219,6 +226,7 @@ export function buildCompareRows(): CompareRow[] {
     },
     {
       key: 'mmluPro',
+      reading: (model) => model.benchmarks.mmluPro,
       group: 'Benchmarks',
       label: 'MMLU-Pro',
       kind: 'bar',
@@ -228,6 +236,7 @@ export function buildCompareRows(): CompareRow[] {
     },
     {
       key: 'elo',
+      reading: (model) => model.benchmarks.chatbotArenaElo,
       group: 'Benchmarks',
       label: 'Chatbot Arena Elo',
       kind: 'bar',
@@ -272,13 +281,22 @@ export function buildCells(row: CompareRow, models: ModelEntry[]): CompareCell[]
     return { text: value, numeric: null };
   });
 
-  const winnerIndex =
-    row.kind === 'number' || row.kind === 'bar' || row.kind === 'price'
-      ? pickWinner(
-          raw.map((cell) => cell.numeric),
-          row.higherIsBetter !== false
-        )
-      : null;
+  const written = raw.map((cell) =>
+    typeof cell.numeric === 'number' && row.format ? row.format(cell.numeric) : cell.text
+  );
+
+  // Scores taken at different settings cannot be ranked against each other:
+  // one model at maximum effort has not beaten another at an unstated one.
+  const settings = new Set(models.filter((_, index) => raw[index].text).map((model) => row.reading?.(model)?.label));
+  const isComparable = row.kind === 'number' || row.kind === 'price' || (row.kind === 'bar' && settings.size <= 1);
+  const best = isComparable
+    ? pickWinner(
+        raw.map((cell) => cell.numeric),
+        row.higherIsBetter !== false
+      )
+    : null;
+  // Two values that read the same are a tie, whatever their last digits.
+  const winnerIndex = best !== null && written.filter((text) => text === written[best]).length === 1 ? best : null;
 
   const scale = row.scaleTo ?? Math.max(...raw.map((cell) => cell.numeric ?? 0), 0);
 
@@ -286,10 +304,8 @@ export function buildCells(row: CompareRow, models: ModelEntry[]): CompareCell[]
     const known = cell.text !== '';
     const fill = row.kind === 'bar' && cell.numeric !== null && scale > 0 ? Math.min(1, cell.numeric / scale) : null;
 
-    const text = known && typeof cell.numeric === 'number' && row.format ? row.format(cell.numeric) : cell.text;
-
     return {
-      text: known ? text : '—',
+      text: known ? written[index] : '—',
       numeric: cell.numeric,
       winner: index === winnerIndex,
       fill,

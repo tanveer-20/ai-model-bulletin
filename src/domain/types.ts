@@ -93,10 +93,10 @@ export type FreeTierKind =
   | 'local';
 
 export interface ModelPricing {
-  /** USD per 1M input tokens. */
-  inputPer1M: number;
-  /** USD per 1M output tokens. */
-  outputPer1M: number;
+  /** USD per 1M input tokens. Null when no fixed price is published. */
+  inputPer1M: number | null;
+  /** USD per 1M output tokens. Null when no fixed price is published. */
+  outputPer1M: number | null;
   /** Null when there is no free access at all. */
   freeTier: { kind: FreeTierKind; note: string } | null;
 }

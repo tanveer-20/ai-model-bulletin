@@ -1,13 +1,23 @@
-import { blockExternalOrigins, enterApp, expect, isExpectedNoise, RELEASE, ROUTES, test } from './fixtures';
+import {
+  blockExternalOrigins,
+  enterApp,
+  expect,
+  isExpectedNoise,
+  openRelease,
+  RELEASE,
+  ROUTES,
+  test,
+} from './fixtures';
 
 test.describe('smoke', () => {
-  test('shows the guest entry screen on a cold visit', async ({ page }) => {
+  test('opens straight on the releases on a cold visit', async ({ page }) => {
     await blockExternalOrigins(page);
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { name: 'FrontierRadar' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Explore as Guest/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Admin Login/i })).toBeVisible();
+    const latest = await page.locator(RELEASE).first().locator('.row-open').textContent();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(latest ?? '');
+    await expect(page.getByRole('heading', { name: 'All releases' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Explore as Guest|Admin Login/i })).toHaveCount(0);
   });
 
   test('renders every primary route for a guest', async ({ page, consoleErrors }) => {
@@ -15,10 +25,10 @@ test.describe('smoke', () => {
     await enterApp(page);
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { name: 'Frontier Radar' })).toBeVisible();
-    // The header says how many models are tracked and what state the
-    // catalogue is in. There is no separate strip of figures.
-    await expect(page.locator('.feed-header p').first()).toContainText(/\d+ models · /);
+    await expect(page.getByRole('heading', { name: 'All releases' })).toBeVisible();
+    // The line under the heading says how many releases are tracked and what
+    // state the catalogue is in. There is no separate strip of figures.
+    await expect(page.locator('#all-title + .count')).toContainText(/\d+ releases from \d+ labs\. \S/);
     await expect(page.locator(RELEASE).first()).toBeVisible();
 
     for (const route of ROUTES.slice(1)) {
@@ -33,24 +43,85 @@ test.describe('smoke', () => {
     expect(unexpected).toEqual([]);
   });
 
-  test('opens a model and exposes its tabs', async ({ page }) => {
+  test('opens a model and shows everything about it on one sheet', async ({ page }) => {
     await blockExternalOrigins(page);
     await enterApp(page);
     await page.goto('/');
 
-    await page.locator(RELEASE).first().click();
+    await openRelease(page);
 
-    await expect(page.locator('.detail-page')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+    const sheet = page.locator('.detail-page');
+    await expect(sheet.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
 
-    // Every release has Overview, Benchmarks and Specs & Cost. The Showdown
-    // tab is only there when there is a showdown to read; the first release
-    // in the current list is one without commentary, so assert the three.
-    for (const tab of ['Benchmarks', 'Specs & Cost', 'Overview']) {
-      await expect(page.getByRole('button', { name: tab })).toBeVisible();
+    // What used to be split over Overview, Benchmarks and Specs & Cost.
+    for (const fact of ['Input, per 1M tokens', 'Output, per 1M tokens', 'Context window']) {
+      await expect(sheet.locator('.facts').getByText(fact)).toBeVisible();
     }
-    await expect(page.getByRole('button', { name: 'Showdown' })).toHaveCount(0);
+    await expect(sheet.getByRole('heading', { name: 'Benchmarks' })).toBeAttached();
+
+    // The comparison with its rivals is only there when somebody wrote one.
+    // The newest release in the bundled list has no commentary.
+    await expect(sheet.getByRole('heading', { name: 'Where it stands' })).toHaveCount(0);
+
+    await page.goto('/#/models/gpt-5-6-sol');
+    await expect(sheet.getByRole('heading', { name: 'Where it stands' })).toBeAttached();
   });
+
+  test('saves and compares a release from its sheet', async ({ page }) => {
+    await blockExternalOrigins(page);
+    await enterApp(page);
+    await page.goto('/');
+    const show = page.getByRole('combobox', { name: 'Show' });
+    const savedCount = async () =>
+      Number(/\((\d+)\)/.exec((await show.locator('option[value="saved"]').textContent()) ?? '')?.[1]);
+    // A new reader starts with a few releases already saved.
+    const before = await savedCount();
+
+    const row = await openRelease(page, 1);
+    const name = (await row.textContent()) ?? '';
+    const sheet = page.locator('.detail-page');
+
+    await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(sheet.getByRole('button', { name: 'Saved', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await sheet.getByRole('button', { name: 'Compare', exact: true }).click();
+    await expect(sheet.getByRole('button', { name: 'Comparing', exact: true })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+
+    // The navigation says how many are waiting to be compared.
+    await expect(page.locator('.app-nav-count')).toHaveText('1');
+
+    expect(await savedCount()).toBe(before + 1);
+    await show.selectOption('saved');
+    await expect(page.locator(RELEASE)).toHaveCount(before + 1);
+    await expect(page.locator(RELEASE).filter({ hasText: name })).toHaveCount(1);
+  });
+
+  for (const route of [
+    ...ROUTES.map((r) => ({ path: `/#/${r.name}`, ready: r.ready })),
+    { path: '/#/models/gpt-5-6-sol', ready: '.detail-page' },
+  ]) {
+    test(`${route.path} fits a 320px screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await blockExternalOrigins(page);
+      await enterApp(page);
+      await page.goto(route.path);
+      await page.locator(route.ready).first().waitFor();
+
+      // The page clips sideways overflow, which would hide the fault from the
+      // measurement, so the clip is lifted first.
+      await page.addStyleTag({ content: 'html, body { overflow-x: visible !important; }' });
+      const spill = await page.evaluate(() => {
+        // The width laid out to, which leaves out the strip kept for a scrollbar.
+        const width = Math.floor(document.documentElement.getBoundingClientRect().width);
+        const floating = [...document.querySelectorAll('nav.glass, .tools, .detail-page')].filter((el) => {
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && (box.left < -1 || box.right > width + 1);
+        });
+        return { page: document.documentElement.scrollWidth - width, floating: floating.map((el) => el.className) };
+      });
+      expect(spill).toEqual({ page: 0, floating: [] });
+    });
+  }
 
   test('stages models into the showdown from a preset', async ({ page }) => {
     await blockExternalOrigins(page);
@@ -60,7 +131,10 @@ test.describe('smoke', () => {
     await page.getByRole('navigation').getByRole('button', { name: 'Compare', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Model Showdown' })).toBeVisible();
 
-    await page.getByRole('button', { name: /Frontier Titans/i }).first().click();
+    await page
+      .getByRole('button', { name: /Frontier Titans/i })
+      .first()
+      .click();
 
     await expect(page.locator('.compare-col')).toHaveCount(3);
   });
@@ -75,11 +149,11 @@ test.describe('smoke', () => {
     expect(count).toBeGreaterThan(0);
   });
 
-  test('prints a dash, never `undefined%`, for readings written without a number', async ({ page }) => {
+  test('says there is no score, never `undefined%`, for readings written without a number', async ({ page }) => {
     // The defect this pins: caches written before a reading had to carry its
     // own number held bare numbers and value-less objects, and the table
     // printed whatever came back as `undefined%`. Whatever a cache wrote,
-    // the table shows a figure or the dash.
+    // the list shows a figure or says there is none.
     const staleRelease = (id: string, benchmarks: unknown) => ({
       id,
       stableId: `openrouter:cached/${id}`,
@@ -108,8 +182,8 @@ test.describe('smoke', () => {
     });
 
     // One release carries the legacy *bare-number* shape — its figure must
-    // still show; one carries a value-less object — its key must be the
-    // dash; and one shadows a bundled release that has a sourced reading,
+    // still show; one carries a value-less object — it must
+    // say there is no score; and one shadows a bundled release that has a sourced reading,
     // which the stale copy must not bury.
     const staleCache = [
       staleRelease('stale-numeric', { sweBench: 62.1 }),
@@ -121,7 +195,6 @@ test.describe('smoke', () => {
 
     await blockExternalOrigins(page);
     await page.addInitScript((cache) => {
-      window.localStorage.setItem('aimb_entered', 'true');
       window.localStorage.setItem('frontier_radar_synced_models_v3', cache);
     }, JSON.stringify(staleCache));
     await page.goto('/#/models');
@@ -131,5 +204,6 @@ test.describe('smoke', () => {
     await expect(page.getByText('undefined', { exact: false })).toHaveCount(0);
     // The legacy bare number is still a figure the reader gets to see.
     await expect(page.locator('[data-release-id="stale-numeric"]')).toContainText('62.1%');
+    await expect(page.locator('[data-release-id="stale-object"]')).toContainText('No score');
   });
 });

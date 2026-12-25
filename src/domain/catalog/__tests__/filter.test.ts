@@ -27,7 +27,7 @@ const models = [
     name: 'Beta Two',
     releaseDate: '2026-01-05',
     categories: ['open-weight'],
-    pricing: { inputPer1M: 1, outputPer1M: 2, isFreeTier: true, freeTierDetails: 'Free tier' },
+    pricing: { inputPer1M: 0, outputPer1M: 0, isFreeTier: true, freeTierDetails: 'Free tier' },
     benchmarks: { sweBench: 95, chatbotArenaElo: 1500 },
   }),
   makeModel('c', {
@@ -133,12 +133,7 @@ describe('sortModels', () => {
       makeModel('zero', { benchmarks: { gpqaDiamond: 0 } }),
     ];
 
-    expect(sortModels(gpqaModels, 'gpqaDiamond').map((m) => m.id)).toEqual([
-      'high',
-      'low',
-      'zero',
-      'unpublished',
-    ]);
+    expect(sortModels(gpqaModels, 'gpqaDiamond').map((m) => m.id)).toEqual(['high', 'low', 'zero', 'unpublished']);
   });
 
   it('sorts by price, lowest first', () => {
@@ -169,10 +164,7 @@ describe('categoryFacets', () => {
   });
 
   it('places measured right after saved and counts only models with published benchmarks', () => {
-    const mixed = [
-      makeModel('with-gpqa', { benchmarks: { gpqaDiamond: 80.1 } }),
-      makeModel('without-benchmarks'),
-    ];
+    const mixed = [makeModel('with-gpqa', { benchmarks: { gpqaDiamond: 80.1 } }), makeModel('without-benchmarks')];
     const facets = categoryFacets(mixed, context);
 
     expect(facets.map((f) => f.category).slice(0, 4)).toEqual(['all', 'new', 'saved', 'measured']);
@@ -184,5 +176,23 @@ describe('categoryFacets', () => {
 describe('provenanceLabel', () => {
   it('names where a reading came from', () => {
     expect(provenanceLabel(models[0])).toBe('Curated');
+  });
+});
+
+describe('matchesQuery on a synced release', () => {
+  const synced = makeModel('synced-openai-gpt-5-6-sol', {
+    name: 'GPT-5.6 Sol',
+    stableId: 'openrouter:openai/gpt-5.6-sol',
+    specs: { ...makeModel('x').specs, architecture: 'Transformer', license: 'Commercial API' },
+  });
+
+  it('finds words typed without the hyphen', () => {
+    expect(matchesQuery(synced, 'gpt 5.6')).toBe(true);
+    expect(matchesQuery(synced, 'gpt 5.7')).toBe(false);
+  });
+
+  it('does not match the padding a sync writes', () => {
+    expect(matchesQuery(synced, 'transformer')).toBe(false);
+    expect(matchesQuery(synced, 'commercial')).toBe(false);
   });
 });

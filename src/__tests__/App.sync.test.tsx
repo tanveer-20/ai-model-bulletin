@@ -69,10 +69,6 @@ vi.mock('../components/CommandPalette', () => ({
   CommandPalette: () => null,
 }));
 
-vi.mock('../components/LoginPage', () => ({
-  LoginPage: () => null,
-}));
-
 import { App } from '../App';
 import { runDailySync } from '../services/dailySync';
 
@@ -94,7 +90,6 @@ describe('App catalog startup and fallback sync gating', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
-    localStorage.setItem('aimb_entered', 'true');
     localStorage.setItem('frontier_radar_auto_sync', 'true');
     localStorage.setItem('frontier_radar_auto_sync_interval', '15');
 

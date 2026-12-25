@@ -159,3 +159,25 @@ describe('buildCells', () => {
     expect(cells.map((cell) => cell.text)).toEqual(['1M', '200k']);
   });
 });
+
+describe('what may be called best', () => {
+  const winners = (key: string, pair: ReturnType<typeof makeModel>[]) =>
+    buildCells(
+      buildCompareRows().find((row) => row.key === key)!,
+      pair
+    ).map((cell) => cell.winner);
+  const gpqa = (id: string, value: number, label: string) =>
+    makeModel(id, { benchmarks: { gpqaDiamond: { value, label, source: 'Test Lab' } } });
+
+  it('names no winner between scores taken at different settings', () => {
+    const max = gpqa('a', 96.5, 'GPQA Diamond (max)');
+    expect(winners('gpqa', [max, gpqa('b', 93.6, 'GPQA Diamond (xhigh)')])).toEqual([false, false]);
+    expect(winners('gpqa', [max, gpqa('b', 93.6, 'GPQA Diamond (max)')])).toEqual([true, false]);
+  });
+
+  it('calls two context windows that read the same a tie', () => {
+    const sized = (id: string, contextWindowTokens: number) =>
+      makeModel(id, { specs: { ...makeModel(id).specs, contextWindowTokens } });
+    expect(winners('context', [sized('a', 1_000_000), sized('b', 1_048_576)])).toEqual([false, false]);
+  });
+});

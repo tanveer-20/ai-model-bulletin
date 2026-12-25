@@ -56,9 +56,20 @@ export function mergePublishedPosts(current: FeedPost[], published: FeedPost[]):
     const replacement = byTitle.get(post.title);
     if (!replacement) return post;
     byTitle.delete(post.title);
-    return replacement;
+    // The reader's saves and likes are kept by id, so the id stays.
+    return { ...replacement, id: post.id };
   });
   return [...merged, ...byTitle.values()];
+}
+
+/**
+ * Saves and likes made while a published copy still replaced the id. Each one
+ * moves to the id its article goes by now.
+ */
+export function rekeyMarks(marks: Set<string>, current: FeedPost[], published: FeedPost[]): Set<string> {
+  const idByTitle = new Map(current.map((post) => [post.title, post.id]));
+  const keptId = new Map(published.map((post) => [post.id, idByTitle.get(post.title) ?? post.id]));
+  return new Set([...marks].map((id) => keptId.get(id) ?? id));
 }
 
 /** Resolve to `fallback` if `promise` has not settled within `ms`. */

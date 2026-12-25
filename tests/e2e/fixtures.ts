@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page, type Route } from '@playwright/test';
 
 /**
  * Shared e2e fixtures and the route table used by every spec.
@@ -51,19 +51,14 @@ const BLOCKED_ORIGINS = [
  * run against a half-rendered page and report a different violation count on
  * every run.
  */
-/**
- * A release in the list, whichever view is showing.
- *
- * The radar is a table on a wide screen and cards on a narrow one, so a test
- * that wants "a release" must not name a view.
- */
+/** A release in the list. */
 export const RELEASE = '[data-release-id]';
 
 export const ROUTES = [
-  { name: 'models', nav: 'Models', heading: 'Frontier Radar', ready: RELEASE },
+  { name: 'models', nav: 'Models', heading: 'All releases', ready: RELEASE },
   { name: 'feed', nav: 'Feed', heading: 'Feed', ready: 'article' },
-  { name: 'compare', nav: 'Compare', heading: 'Model Showdown', ready: '.pill-btn' },
-  { name: 'live', nav: 'Live', heading: 'Live Wire', ready: '.news-item-card' },
+  { name: 'compare', nav: 'Compare', heading: 'Model Showdown', ready: 'button:has-text("Frontier Titans")' },
+  { name: 'live', nav: 'Live', heading: 'Live Wire', ready: '.wire-source-note' },
   { name: 'settings', nav: 'Settings', heading: 'Settings', ready: '.settings-section' },
 ] as const;
 
@@ -88,12 +83,8 @@ export const test = base.extend<TestFixtures>({
 
 export { expect };
 
-/** Enter the app as a guest, without touching the real login flow. */
+/** Prepare the app for a repeatable run. There is no login wall to get past. */
 export async function enterApp(page: Page) {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('aimb_entered', 'true');
-  });
-
   // The knowledge feed shuffles its articles with Math.random(), which makes
   // every feed screenshot different. A seeded PRNG keeps the rendered order
   // stable between runs without changing the app's behaviour.
@@ -108,6 +99,37 @@ export async function enterApp(page: Page) {
     };
   });
 }
+
+/** Choose the theme before the application loads. */
+export async function setTheme(page: Page, theme: 'dark' | 'light') {
+  await page.addInitScript((t) => {
+    window.localStorage.setItem('frontier_radar_theme', t);
+  }, theme);
+}
+
+/** Open a release from the list, by its place in it. */
+export async function openRelease(page: Page, index = 0) {
+  const name = page.locator(RELEASE).nth(index).locator('.row-open');
+  await name.click();
+  await expect(page.locator('.detail-page')).toBeVisible();
+  return name;
+}
+
+/** Go down to the list. On a phone the sort and search bar waits for that. */
+export async function goToList(page: Page) {
+  await page.locator('#all-title').evaluate((heading) => heading.scrollIntoView({ behavior: 'instant' }));
+  await page.getByRole('toolbar', { name: 'Sort and search' }).waitFor();
+}
+
+/** Search the catalogue. On a phone the field opens from its button. */
+export async function searchFor(page: Page, query: string) {
+  await goToList(page);
+  await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByLabel('Search the catalogue').fill(query);
+}
+
+export const json = (body: unknown) => (route: Route) =>
+  route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
 
 export async function blockExternalOrigins(page: Page) {
   for (const pattern of BLOCKED_ORIGINS) {
@@ -141,8 +163,8 @@ export function isExpectedNoise(message: string) {
  *
  * The app syncs on mount, and a sync replaces cached readings with live ones.
  * Screenshots and accessibility scans taken mid-sync therefore saw a
- * half-updated catalogue, which made both flaky. The header reports the
- * tracked count, so it is a good signal to watch.
+ * half-updated catalogue, which made both flaky. The count line reports the
+ * tracked releases, so it is a good signal to watch.
  */
 export async function waitForCatalogToSettle(page: Page, timeoutMs = 20_000) {
   const started = Date.now();
@@ -151,9 +173,9 @@ export async function waitForCatalogToSettle(page: Page, timeoutMs = 20_000) {
 
   while (Date.now() - started < timeoutMs) {
     const signature = await page.evaluate(() => {
-      const header = document.querySelector('.feed-header p')?.textContent ?? '';
-      const badges = [...document.querySelectorAll('.model-card-badges > span')].length;
-      return `${header}|${badges}`;
+      const count = document.querySelector('#all-title + .count')?.textContent ?? '';
+      const rows = document.querySelector('.rows')?.textContent ?? '';
+      return `${count}|${rows}`;
     });
 
     stableFor = signature === previous ? stableFor + 1 : 0;

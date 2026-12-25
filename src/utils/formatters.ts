@@ -106,7 +106,8 @@ export function formatContextWindow(tokens: number | undefined | null): string {
   if (!tokens || tokens <= 0) return '—';
   if (tokens >= 1_000_000) {
     const millions = tokens / 1_000_000;
-    const rounded = Math.round(millions * 10) / 10;
+    // Rounded down: 1,048,576 and 1,050,000 are both "1M", never "1.1M".
+    const rounded = Math.floor(millions * 10 + 1e-9) / 10;
     return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}M`;
   }
   return `${Math.round(tokens / 1000)}k`;

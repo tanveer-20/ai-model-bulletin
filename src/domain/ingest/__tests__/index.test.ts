@@ -56,6 +56,29 @@ describe('ingestOpenRouter', () => {
     expect(result.updatedEntries.map((e) => e.record.id)).toEqual(['openrouter:openai/gpt-5.6-sol']);
   });
 
+  it('keeps a release from earlier in the year however many are newer', () => {
+    const daysAgo = (days: number) => Math.floor(NOW.getTime() / 1000) - days * 86_400;
+    const newer = Array.from({ length: 60 }, (_, index) => ({ ...model(`meta/model-${index}`), created: daysAgo(3) }));
+    const spring = { ...model('anthropic/claude-opus-5.5'), created: daysAgo(94) };
+    const ancient = { ...model('anthropic/claude-opus-4.1'), created: daysAgo(500) };
+
+    const ids = ingestOpenRouter({
+      models: [...newer, spring, ancient],
+      existingIds: new Set(),
+      now: NOW,
+    }).newEntries.map((entry) => entry.record.id);
+
+    expect(ids).toHaveLength(61);
+    expect(ids).toContain('openrouter:anthropic/claude-opus-5.5');
+    expect(ids).not.toContain('openrouter:anthropic/claude-opus-4.1');
+  });
+
+  it('does not list a router as a release', () => {
+    const models = [model('openrouter/auto'), model('meta/muse-wonder')];
+    const { newEntries } = ingestOpenRouter({ models, existingIds: new Set(), now: NOW });
+    expect(newEntries.map((entry) => entry.record.id)).toEqual(['openrouter:meta/muse-wonder']);
+  });
+
   it('caps the number of releases admitted in one pass', () => {
     const models = Array.from({ length: 5 }, (_, index) => model(`meta/model-${index}`));
 
@@ -201,5 +224,19 @@ describe('ingestOpenRouter', () => {
       'openrouter:meta/llama',
       'openrouter:meta/llama-free',
     ]);
+  });
+
+  it('lists the paid endpoint when only its free sibling would qualify alone', () => {
+    const created = Math.floor(NOW.getTime() / 1000) - 3 * DAY;
+    const paid = {
+      ...model('someone/small'),
+      created,
+      context_length: 8_000,
+      pricing: { prompt: '0.000001', completion: '0.000002' },
+    };
+    const free = { ...paid, id: 'someone/small:free', pricing: { prompt: '0', completion: '0' } };
+    const { newEntries } = ingestOpenRouter({ models: [free, paid], existingIds: new Set(), now: NOW });
+    expect(newEntries.map((entry) => entry.record.id)).toEqual(['openrouter:someone/small']);
+    expect(newEntries[0].record.pricing.freeTier).toBeNull();
   });
 });

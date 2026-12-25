@@ -197,3 +197,21 @@ describe('storage versioning', () => {
     expect(localStorage.getItem('frontier_radar_user_data_v3')).not.toBeNull();
   });
 });
+
+describe('a damaged backup', () => {
+  it('fills in what a release leaves out, so every page can read it', () => {
+    const bare = {
+      id: 'custom-1',
+      name: 'Bare',
+      pricing: { inputPer1M: null, outputPer1M: null },
+      specs: { contextWindowTokens: 0 },
+    };
+    const { data } = importUserDataJSON(JSON.stringify({ userData: { bookmarks: [], notes: {}, customModels: [bare] } }));
+    expect(data?.customModels[0]).toMatchObject({ creator: 'Open Community', categories: [], benchmarks: {}, links: {} });
+  });
+
+  it('refuses a file with nothing in it instead of erasing what is there', () => {
+    expect(importUserDataJSON('{"userData":{}}').data).toBeNull();
+    expect(importUserDataJSON('{"userData":[]}').data).toBeNull();
+  });
+});

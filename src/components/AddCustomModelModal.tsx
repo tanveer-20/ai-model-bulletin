@@ -1,383 +1,249 @@
-import { useState } from 'react';
-import { X, Plus, Sparkles } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { Dialog } from './Dialog';
 import type { ModelEntry } from '../types/model';
+import type { Measurement } from '../domain/types';
 import { cleanPriceNumber } from '../utils/formatters';
 import { creatorIdForName, getCreator } from '../domain/creators';
+import { longDate } from '../domain/catalog/present';
 
 interface AddCustomModelModalProps {
   onClose: () => void;
   onAddModel: (model: ModelEntry) => void;
 }
 
-export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({
-  onClose,
-  onAddModel
-}) => {
-  const [name, setName] = useState('');
-  const [creatorInput, setCreatorInput] = useState('Google');
-  const [version, setVersion] = useState('1.0');
-  const [predecessor, setPredecessor] = useState('');
-  const [badge, setBadge] = useState('New Release');
-  const [headline, setHeadline] = useState('');
-  const [beatsHighlight, setBeatsHighlight] = useState('');
-  const [vsFrontierStance, setVsFrontierStance] = useState('');
-  const [contextWindow, setContextWindow] = useState('128,000 tokens (128k)');
-  const [inputPrice, setInputPrice] = useState('0.20');
-  const [outputPrice, setOutputPrice] = useState('0.80');
-  const [isFreeTier, setIsFreeTier] = useState(true);
-  const [freeDetails, setFreeDetails] = useState('Free tier available on web & local weights');
-  const [sweBench, setSweBench] = useState('');
-  const [math500, setMath500] = useState('');
-  const [elo, setElo] = useState('');
-  const [playgroundLink, setPlaygroundLink] = useState('');
+const LABS: [value: string, label: string][] = [
+  ['Google', 'Google'],
+  ['Anthropic', 'Anthropic'],
+  ['OpenAI', 'OpenAI'],
+  ['DeepSeek', 'DeepSeek'],
+  ['xAI', 'xAI'],
+  ['Alibaba', 'Alibaba'],
+  ['Meta', 'Meta'],
+  ['Moonshot', 'Moonshot AI'],
+  ['Mistral', 'Mistral AI'],
+  ['Microsoft', 'Microsoft'],
+  ['Community', 'Another lab'],
+];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) return;
+const today = () => {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+};
 
-    // The creator is resolved through the registry, so a model added here is
-    // filed under exactly the same lab as the same model seen elsewhere.
-    const creator = getCreator(creatorIdForName(creatorInput));
+const EMPTY = {
+  name: '',
+  lab: 'Google',
+  released: '',
+  predecessor: '',
+  headline: '',
+  change: '',
+  stance: '',
+  context: '',
+  licence: '',
+  input: '',
+  output: '',
+  freeDetails: '',
+  sweBench: '',
+  math500: '',
+  elo: '',
+  link: '',
+};
 
-    const newModel: ModelEntry = {
-      id: `custom-${Date.now()}`,
-      stableId: `custom:${Date.now()}`,
-      name: name.trim(),
-      creator: creator.displayName,
-      creatorLogoColor: creator.color,
-      version: version.trim() || '1.0',
-      releaseDate: new Date().toISOString().split('T')[0],
-      releaseDateFormatted: 'Recent',
-      predecessor: predecessor.trim() || 'Previous Model',
-      badge: badge.trim() || 'Custom Added',
-      isNew: true,
-      categories: ['frontier', 'reasoning'],
-      headline: headline.trim() || 'Newly released AI model.',
-      summaryPoints: [
-        headline.trim() || 'Newly tracked custom AI model.',
-        `Predecessor: ${predecessor || 'None'}`,
-        isFreeTier ? '100% Free / Local tier available' : 'Commercial API pricing'
-      ],
-      beatsPredecessor: {
-        highlight: beatsHighlight.trim() || 'Performance and efficiency gains over predecessor.',
-        keyGains: ['Improved reasoning benchmark accuracy', 'Lower latency and better instruction following'],
-        benchmarkDelta: 'Substantial upgrade across core tasks'
-      },
-      competesWithFrontier: {
-        stance: vsFrontierStance.trim() || 'Competitive against current frontier standards.',
-        vsAnthropic: 'Strong competition in developer tasks and multi-turn chat.',
-        vsOpenAI: 'Alternative high-efficiency architecture.',
-        keyDifferentiator: 'Optimized intelligence-to-cost ratio.'
-      },
-      specs: {
-        parameters: 'Custom',
-        architecture: 'Transformer / MoE',
-        contextWindowTokens: 128000,
-        contextWindowDisplay: contextWindow,
-        maxOutputTokens: 8192,
-        reasoningCapability: 'Standard',
-        modality: 'Text, Code',
-        license: isFreeTier ? 'Open Weights' : 'API License'
-      },
-      pricing: {
-        inputPer1M: cleanPriceNumber(parseFloat(inputPrice)),
-        outputPer1M: cleanPriceNumber(parseFloat(outputPrice)),
-        isFreeTier,
-        freeTierDetails: freeDetails
-      },
-      benchmarks: {
-        // The reader's own figures. There is no source to point at, so the
-        // reading says who it came from — and nothing is invented: the form
-        // used to give every added model an output speed of 80 tokens per
-        // second, which was a guess presented as a measurement.
-        sweBench: sweBench ? { value: parseFloat(sweBench), source: 'Your own figure' } : undefined,
-        math500: math500 ? { value: parseFloat(math500), source: 'Your own figure' } : undefined,
-        chatbotArenaElo: elo ? { value: parseInt(elo), source: 'Your own figure' } : undefined,
-      },
-      strengths: ['High performance', 'Cost-effective'],
-      weaknesses: ['Recently launched - community evaluations ongoing'],
-      bestFor: ['General development', 'Reasoning and code synthesis'],
-      links: {
-        playground: playgroundLink.trim() || undefined
-      },
-      isUserAdded: true
-    };
+type Draft = typeof EMPTY;
 
-    onAddModel(newModel);
-    onClose();
+/**
+ * The entry holds what the reader wrote and nothing else: a field left blank
+ * stays unknown rather than being filled with a plausible value.
+ */
+function toEntry(draft: Draft, isFree: boolean): ModelEntry {
+  // Resolved through the registry, so a release added here is filed under the
+  // same lab as the same release seen elsewhere.
+  const creator = getCreator(creatorIdForName(draft.lab));
+  const id = `${Date.now()}`;
+  const price = (text: string) => (text ? cleanPriceNumber(Number(text)) : null);
+  const score = (text: string, label: string): Measurement | undefined =>
+    text ? { value: Number(text), source: 'Your own figure', label } : undefined;
+  const contextWindowTokens = Number(draft.context) || 0;
+
+  return {
+    id: `custom-${id}`,
+    stableId: `custom:${id}`,
+    name: draft.name.trim(),
+    creator: creator.displayName,
+    creatorLogoColor: creator.color,
+    version: '',
+    releaseDate: draft.released,
+    releaseDateFormatted: longDate(new Date(`${draft.released}T00:00`)),
+    predecessor: draft.predecessor.trim(),
+    badge: 'Added by you',
+    categories: [],
+    headline: draft.headline.trim(),
+    summaryPoints: [],
+    beatsPredecessor: { highlight: draft.change.trim(), keyGains: [], benchmarkDelta: '' },
+    competesWithFrontier: { stance: draft.stance.trim(), vsAnthropic: '', vsOpenAI: '', keyDifferentiator: '' },
+    specs: {
+      parameters: '',
+      architecture: '',
+      contextWindowTokens,
+      contextWindowDisplay: contextWindowTokens ? `${contextWindowTokens.toLocaleString('en-US')} tokens` : '',
+      maxOutputTokens: 0,
+      reasoningCapability: 'Standard',
+      modality: '',
+      license: draft.licence.trim(),
+    },
+    pricing: {
+      inputPer1M: price(draft.input),
+      outputPer1M: price(draft.output),
+      isFreeTier: isFree || (price(draft.input) === 0 && price(draft.output) === 0),
+      freeTierDetails: isFree ? draft.freeDetails.trim() : '',
+    },
+    benchmarks: {
+      sweBench: score(draft.sweBench, 'SWE-bench Verified'),
+      math500: score(draft.math500, 'MATH-500'),
+      chatbotArenaElo: score(draft.elo, 'Chatbot Arena Elo'),
+    },
+    strengths: [],
+    weaknesses: [],
+    bestFor: [],
+    links: { playground: draft.link.trim() || undefined },
+    isUserAdded: true,
   };
+}
+
+export const AddCustomModelModal: React.FC<AddCustomModelModalProps> = ({ onClose, onAddModel }) => {
+  const [draft, setDraft] = useState<Draft>(() => ({ ...EMPTY, released: today() }));
+  const [isFree, setIsFree] = useState(false);
+  const labId = useId();
+
+  const bind = (key: keyof Draft) => ({
+    className: 'input',
+    value: draft[key],
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setDraft((current) => ({ ...current, [key]: event.target.value })),
+  });
+  const percent = { type: 'number', step: 'any', min: 0, max: 100, inputMode: 'decimal' } as const;
+  const amount = { type: 'number', step: 'any', min: 0, inputMode: 'decimal' } as const;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content animate-slide-up" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640 }}>
-        <div className="modal-header">
-          <div className="u-flex u-items-center u-gap-2">
-            <Sparkles size={18} className="u-accent" />
-            <h3 className="u-text-xl u-bold">Add New AI Model Drop</h3>
+    <Dialog title="Add a release" onClose={onClose} maxWidth={640}>
+      <form
+        className="form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!draft.name.trim()) return;
+          onAddModel(toEntry(draft, isFree));
+          onClose();
+        }}
+      >
+        <p>Only the name and date are needed. Anything you leave out is shown as not published.</p>
+        <label className="field">
+          <span>Name</span>
+          <input {...bind('name')} required data-autofocus autoComplete="off" />
+        </label>
+        <div className="form-pair">
+          <div className="field">
+            <span id={labId}>Lab</span>
+            <span className="select select-block">
+              <select
+                aria-labelledby={labId}
+                value={draft.lab}
+                onChange={(event) => setDraft((current) => ({ ...current, lab: event.target.value }))}
+              >
+                {LABS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" />
+            </span>
           </div>
-          <button className="action-icon-btn" onClick={onClose}>
-            <X size={18} />
-          </button>
+          <label className="field">
+            <span>Released</span>
+            <input {...bind('released')} type="date" max={today()} required />
+          </label>
+        </div>
+        <label className="field">
+          <span>What it is, in a sentence</span>
+          <input {...bind('headline')} />
+        </label>
+
+        <h3>Price, in dollars per million tokens</h3>
+        <div className="form-pair">
+          <label className="field">
+            <span>Input</span>
+            <input {...bind('input')} {...amount} required={draft.output !== ''} />
+          </label>
+          <label className="field">
+            <span>Output</span>
+            <input {...bind('output')} {...amount} required={draft.input !== ''} />
+          </label>
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={isFree} onChange={(event) => setIsFree(event.target.checked)} />
+          There is a free way to use it
+        </label>
+        {isFree && (
+          <label className="field">
+            <span>Where it is free</span>
+            <input {...bind('freeDetails')} />
+          </label>
+        )}
+
+        <h3>Scores and size</h3>
+        <div className="form-pair">
+          <label className="field">
+            <span>SWE-bench Verified, %</span>
+            <input {...bind('sweBench')} {...percent} />
+          </label>
+          <label className="field">
+            <span>MATH-500, %</span>
+            <input {...bind('math500')} {...percent} />
+          </label>
+          <label className="field">
+            <span>Chatbot Arena Elo</span>
+            <input {...bind('elo')} {...amount} />
+          </label>
+          <label className="field">
+            <span>Context window, in tokens</span>
+            <input {...bind('context')} type="number" min={1} step={1} inputMode="numeric" placeholder="128000" />
+          </label>
         </div>
 
-        <form onSubmit={handleSubmit} className="u-flex u-column u-overflow-y" style={{ gap: '1.2rem', padding: '1.5rem', maxHeight: '75vh' }}>
-          <div className="u-grid u-grid-2 u-gap-4">
-            <div>
-              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-                Model Name *
-              </label>
-              <input
-                type="text"
-                required
-                className="search-input"
-                placeholder="e.g. Gemini 3.8 Flash or Qwen 3 Max"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
+        <h3>How it compares</h3>
+        <div className="form-pair">
+          <label className="field">
+            <span>Replaces</span>
+            <input {...bind('predecessor')} />
+          </label>
+          <label className="field">
+            <span>Licence</span>
+            <input {...bind('licence')} />
+          </label>
+        </div>
+        <label className="field">
+          <span>What changed from the last one</span>
+          <textarea {...bind('change')} />
+        </label>
+        <label className="field">
+          <span>How it stands against other labs</span>
+          <textarea {...bind('stance')} />
+        </label>
+        <label className="field">
+          <span>Link to try it</span>
+          <input {...bind('link')} type="url" placeholder="https://" />
+        </label>
 
-            <div>
-              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-                Creator / Lab
-              </label>
-              <select
-                className="search-input"
-                value={creatorInput}
-                onChange={(e) => setCreatorInput(e.target.value)}
-              >
-                <option value="Google">Google</option>
-                <option value="Anthropic">Anthropic</option>
-                <option value="OpenAI">OpenAI</option>
-                <option value="DeepSeek">DeepSeek</option>
-                <option value="xAI">xAI</option>
-                <option value="Alibaba">Alibaba</option>
-                <option value="Meta">Meta</option>
-                <option value="Moonshot">Moonshot AI</option>
-                <option value="Mistral">Mistral AI</option>
-                <option value="Microsoft">Microsoft</option>
-                <option value="Community">Other / Open Source</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="u-grid u-grid-2 u-gap-4">
-            <div>
-              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-                Predecessor Model
-              </label>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="e.g. Gemini 3.7 Flash or Qwen 2.5"
-                value={predecessor}
-                onChange={(e) => setPredecessor(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-                Badge / Tagline
-              </label>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="e.g. Hybrid Reasoning SOTA"
-                value={badge}
-                onChange={(e) => setBadge(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-              Headline Summary
-            </label>
-            <input
-              type="text"
-              className="search-input"
-              placeholder="What makes this release significant in 1 sentence..."
-              value={headline}
-              onChange={(e) => setHeadline(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="u-accent u-block u-semibold" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-              How It Beats Its Predecessor
-            </label>
-            <textarea
-              className="notes-input-area"
-              style={{ minHeight: 60 }}
-              placeholder="e.g. 2x faster token generation, +25% on coding benchmarks, lower hallucination rate..."
-              value={beatsHighlight}
-              onChange={(e) => setBeatsHighlight(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="u-muted u-block u-semibold" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-              Frontier Stance vs OpenAI & Anthropic
-            </label>
-            <textarea
-              className="notes-input-area"
-              style={{ minHeight: 60 }}
-              placeholder="e.g. Beats Claude 3.5 on speed and cost; matches o3-mini in coding while providing 2M context..."
-              value={vsFrontierStance}
-              onChange={(e) => setVsFrontierStance(e.target.value)}
-            />
-          </div>
-
-          <div className="u-grid u-gap-3" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-            <div>
-              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
-                SWE-bench (%)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                className="search-input"
-                placeholder="e.g. 70.3"
-                value={sweBench}
-                onChange={(e) => setSweBench(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
-                MATH-500 (%)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                className="search-input"
-                placeholder="e.g. 96.2"
-                value={math500}
-                onChange={(e) => setMath500(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
-                Chatbot Arena Elo
-              </label>
-              <input
-                type="number"
-                className="search-input"
-                placeholder="e.g. 1395"
-                value={elo}
-                onChange={(e) => setElo(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="u-grid u-grid-2 u-gap-4">
-            <div>
-              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
-                Input Price ($ / 1M tokens)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                className="search-input"
-                value={inputPrice}
-                onChange={(e) => setInputPrice(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
-                Output Price ($ / 1M tokens)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                className="search-input"
-                value={outputPrice}
-                onChange={(e) => setOutputPrice(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="u-grid u-grid-2 u-gap-4">
-            <div>
-              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-                Version
-              </label>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="e.g. 3.7 Flash or 1.0"
-                value={version}
-                onChange={(e) => setVersion(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="u-muted u-block" style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
-                Context Window
-              </label>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="e.g. 128,000 tokens (128k)"
-                value={contextWindow}
-                onChange={(e) => setContextWindow(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="u-flex u-items-center u-gap-2">
-            <input
-              type="checkbox"
-              id="freeTierCheck"
-              checked={isFreeTier}
-              onChange={(e) => setIsFreeTier(e.target.checked)}
-              style={{ accentColor: 'var(--accent-emerald)', width: 16, height: 16 }}
-            />
-            <label htmlFor="freeTierCheck" className="u-primary u-cursor-pointer" style={{ fontSize: '0.825rem' }}>
-              Has 100% Free / Local Execution Tier (e.g. Google AI Studio, Ollama, OpenRouter free)
-            </label>
-          </div>
-
-          {isFreeTier && (
-            <div>
-              <label className="u-text-xs u-emerald u-block" style={{ marginBottom: '0.3rem' }}>
-                Free Tier Details & Access Method
-              </label>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="e.g. Free Tier on Google AI Studio / Ollama local weights"
-                value={freeDetails}
-                onChange={(e) => setFreeDetails(e.target.value)}
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="u-text-xs u-muted u-block" style={{ marginBottom: '0.3rem' }}>
-              Free Playground or Announcement Link
-            </label>
-            <input
-              type="url"
-              className="search-input"
-              placeholder="https://..."
-              value={playgroundLink}
-              onChange={(e) => setPlaygroundLink(e.target.value)}
-            />
-          </div>
-
-          <div className="modal-footer" style={{ padding: '1rem 0 0 0', background: 'transparent' }}>
-            <button type="button" className="btn-secondary" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="submit" className="btn-primary">
-              <Plus size={15} />
-              <span>Save & Track Model</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="form-foot">
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-main">
+            Add release
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 };

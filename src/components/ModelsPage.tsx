@@ -1,36 +1,37 @@
-import { useState, useMemo } from 'react';
-import {
-  Search,
-  X,
-  RefreshCw,
-  Sun,
-  Moon,
-  Plus,
-  Star,
-  GitCompare,
-  Check,
-  ArrowRight
-} from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, Bookmark, ChevronDown, GitCompare, Search, X } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
-import { formatTokenPrice, formatPublishedPricePair, formatContextWindow } from '../utils/formatters';
-import { syncState } from '../domain/catalog/legacy';
 import {
-  applyFilter,
+  CATEGORY_LABELS,
   DEFAULT_FILTER,
+  applyFilter,
+  categoryFacets,
+  creatorFacets,
+  type CategoryFacet,
   type RadarFilter,
 } from '../domain/catalog/filter';
-import { catalogueStatus, showsFreshnessBadge } from '../domain/catalog/status';
+import { ORDERS, nextOrder, orderReleases, type Order, type OrderKey } from '../domain/catalog/order';
 import {
-  BENCHMARK_COLUMNS,
-  columnsWithValues,
-  hiddenColumnsNote
-} from '../domain/catalog/columns';
-import { displayName } from '../domain/catalog/legacy';
-import { MeasurementValue } from './MeasurementValue';
-import { RadarToolbar } from './RadarToolbar';
-import './RadarToolbar.css';
-
-type ViewMode = 'grid' | 'table';
+  ago,
+  contextLabel,
+  daysSince,
+  dollars,
+  effortOf,
+  isFresh,
+  priceOf,
+  releaseDay,
+  scoresOf,
+  shortDate,
+  type Price,
+} from '../domain/catalog/present';
+import { catalogueStatus } from '../domain/catalog/status';
+import { provenanceNote } from '../domain/measurements';
+import { prefersCalm } from '../services/motion';
+import { LabMark, ModelLogo } from './BrandMark';
+import { Glass } from './Glass';
+import { ReleaseYear } from './ReleaseYear';
+import { Segments } from './Segments';
+import './ModelsPage.css';
 
 interface ModelsPageProps {
   allModels: ModelEntry[];
@@ -40,13 +41,103 @@ interface ModelsPageProps {
   onOpenModel: (id: string) => void;
   onRunSync: () => void;
   onToggleBookmark: (id: string) => void;
-  theme: 'dark' | 'light';
-  setTheme: (t: 'dark' | 'light') => void;
-  onOpenAddModal: () => void;
   comparingIds?: string[];
   onToggleCompare?: (id: string) => void;
-  onNavigateToCompare?: () => void;
-  onOpenPalette?: () => void;
+}
+
+const SHELF_SIZE = 10;
+
+const DIRECTION_LABELS = {
+  date: { asc: 'oldest first', desc: 'newest first' },
+  size: { asc: 'lowest first', desc: 'highest first' },
+};
+
+/** Judgements only the curated entries carry, so a filter by them would hide most of what fits. */
+const CURATED_ONLY = new Set<CategoryFacet>(['frontier', 'reasoning', 'coding']);
+
+/** The lab filter's words, so a category reads as what the list will show. */
+const FACET_LABELS: Record<CategoryFacet, string> = {
+  ...CATEGORY_LABELS,
+  new: 'Last 30 days',
+  measured: 'With a score',
+  free: 'Free to use',
+};
+
+function heroLine(model: ModelEntry, now: Date): string {
+  const day = releaseDay(model);
+  const price = priceOf(model);
+  const context = contextLabel(model);
+  const cost =
+    price.kind === 'free'
+      ? 'Free to use'
+      : price.kind === 'none'
+        ? 'No price published'
+        : `${dollars(price.input)} in and ${dollars(price.output)} out per million tokens`;
+  return `The newest release, from ${model.creator}${day ? `, ${ago(daysSince(day, now))}` : ''}. ${cost}${
+    context ? `, with a ${context} context window` : ''
+  }.`;
+}
+
+const PriceText: React.FC<{ price: Price }> = ({ price }) =>
+  price.kind === 'none' ? (
+    <span className="none">No price</span>
+  ) : price.kind === 'free' ? (
+    'Free'
+  ) : (
+    `${dollars(price.input)} / ${dollars(price.output)}`
+  );
+
+/** The list's score: GPQA where it was published, else another benchmark under its own name. */
+const ScoreText: React.FC<{ model: ModelEntry; best: number }> = ({ model, best }) => {
+  const [score] = scoresOf(model);
+  if (!score) return <span className="none">No score</span>;
+  const isGpqa = score.key === 'gpqaDiamond';
+  const effort = effortOf(score.reading);
+  return (
+    <span className="score" title={provenanceNote(score.reading)}>
+      <b>{score.text}</b>
+      <small>{!isGpqa ? score.name : score.value === best ? 'Highest' : effort ? `${effort} effort` : ''}</small>
+      {isGpqa && (
+        <span className="bar" aria-hidden="true">
+          <i style={{ '--v': score.percent } as React.CSSProperties} />
+        </span>
+      )}
+    </span>
+  );
+};
+
+/** Rows slide to their new place when the order or the filter changes. */
+function useSlide(list: React.RefObject<HTMLUListElement | null>, order: string) {
+  const tops = useRef(new Map<string, number>());
+  const previous = useRef(order);
+
+  useLayoutEffect(() => {
+    const rows = [...(list.current?.children ?? [])] as HTMLElement[];
+    const before = tops.current;
+    tops.current = new Map(rows.map((row) => [row.dataset.releaseId ?? '', row.offsetTop]));
+    if (previous.current === order) return;
+    previous.current = order;
+    if (prefersCalm()) return;
+
+    const reach = window.innerHeight;
+    for (const row of rows) {
+      const top = row.getBoundingClientRect().top;
+      if (top > reach || top < -90) continue;
+      const from = before.get(row.dataset.releaseId ?? '');
+      row.getAnimations().forEach((animation) => animation.cancel());
+      if (from === undefined) {
+        row.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+        continue;
+      }
+      const distance = Math.max(-reach, Math.min(reach, from - row.offsetTop));
+      if (distance) {
+        row.animate([{ transform: `translateY(${distance}px)` }, { transform: 'none' }], {
+          duration: 300,
+          easing: 'cubic-bezier(.22, 1, .36, 1)',
+        });
+      }
+    }
+  });
 }
 
 export const ModelsPage: React.FC<ModelsPageProps> = ({
@@ -57,567 +148,342 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
   onOpenModel,
   onRunSync,
   onToggleBookmark,
-  theme,
-  setTheme,
-  onOpenAddModal,
   comparingIds = [],
   onToggleCompare,
-  onNavigateToCompare,
-  onOpenPalette,
 }) => {
   const [filter, setFilter] = useState<RadarFilter>(DEFAULT_FILTER);
-  // The table is the better surface for a wide screen: it aligns the values,
-  // and it can hide the columns that have nothing in them. The cards are the
-  // mobile surface. An explicit choice by the reader sticks.
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
-      ? 'table'
-      : 'grid'
-  );
-  const [displayLimit, setDisplayLimit] = useState(60);
+  const [order, setOrder] = useState<Order>({ key: 'date', direction: 'desc' });
+  const [isSearching, setIsSearching] = useState(false);
+  const [now] = useState(() => new Date());
+  const list = useRef<HTMLUListElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const shelf = useRef<HTMLUListElement>(null);
 
-  // The state of the catalogue, said once at the top of the list.
-  const catalogue = useMemo(
-    () => catalogueStatus(allModels, lastSyncTime),
-    [allModels, lastSyncTime]
+  const context = useMemo(() => ({ savedIds: userData.bookmarks, now }), [userData.bookmarks, now]);
+  const newest = useMemo(() => orderReleases(allModels, { key: 'date', direction: 'desc' }), [allModels]);
+  const releases = useMemo(
+    () => orderReleases(applyFilter(allModels, filter, context), order),
+    [allModels, filter, context, order]
   );
-
-  // Filtering & Sorting — the rules live in the domain layer, so they are the
-  // same rules the facet counts are computed from.
-  const filteredModels = useMemo(
+  const labs = useMemo(() => creatorFacets(allModels), [allModels]);
+  const facets = useMemo(
     () =>
-      applyFilter(allModels, filter, {
-        savedIds: userData.bookmarks,
-        now: new Date(),
-      }),
-    [allModels, filter, userData.bookmarks]
+      categoryFacets(allModels, context).filter(
+        ({ category, count }) => !CURATED_ONLY.has(category) && (count > 0 || category === 'saved')
+      ),
+    [allModels, context]
   );
+  const status = catalogueStatus(allModels, lastSyncTime);
+  const best = Math.max(0, ...allModels.map((model) => model.benchmarks.gpqaDiamond?.value ?? 0));
 
-  // The benchmark columns worth showing. The rule is computed on the reader's
-  // filtered list, not on the slice a sort or a scroll dictates; a sort
-  // cannot hide the data.
-  const shownColumns = useMemo(() => {
-    const withValues = columnsWithValues(
-      filteredModels,
-      BENCHMARK_COLUMNS.map((column) => column.key)
-    );
-    return BENCHMARK_COLUMNS.filter((column) => withValues.includes(column.key));
-  }, [filteredModels]);
+  useSlide(list, `${order.key} ${order.direction} ${releases.map((model) => model.id).join()}`);
 
-  const hiddenColumns = useMemo(
-    () => BENCHMARK_COLUMNS.filter((column) => !shownColumns.includes(column)),
-    [shownColumns]
-  );
-
-  const getDaysAgo = (dateStr: string) => {
-    const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Yesterday';
-    return `${diff}d ago`;
+  // A control that changes something off screen brings it into view.
+  const reveal = () => {
+    const top = section.current?.getBoundingClientRect().top ?? 0;
+    if (top < window.innerHeight * 0.45 && top > -window.innerHeight) return;
+    const clearance = window.matchMedia('(max-width: 760px)').matches ? 0 : 40;
+    window.scrollTo({ top: window.scrollY + top - clearance, behavior: prefersCalm() ? 'auto' : 'smooth' });
   };
 
-  const stagedForCompare = allModels.filter((m) => comparingIds.includes(m.id));
+  const narrow = (change: Partial<RadarFilter>) => setFilter((current) => ({ ...current, ...change }));
+
+  const sortBy = (key: OrderKey, how: 'press' | 'drag') => {
+    if (how === 'drag' && key === order.key) return;
+    setOrder(nextOrder(order, key));
+    reveal();
+  };
+
+  const openSearch = () => {
+    setIsSearching(true);
+    requestAnimationFrame(() => search.current?.focus());
+  };
+  const closeSearch = () => {
+    narrow({ query: '' });
+    setIsSearching(false);
+  };
+
+  // "/" goes to search, as it does everywhere else on the web.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
+      if (event.key !== '/' || typing || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      openSearch();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const [latest] = newest;
+
+  // Scroll snapping holds on to the old first card when a newer one arrives.
+  useLayoutEffect(() => {
+    if (shelf.current) shelf.current.scrollLeft = 0;
+  }, [latest?.id]);
+
+  const isWhole = releases.length === allModels.length;
+  const have = (test: (model: ModelEntry) => boolean) => `${releases.filter(test).length} of ${releases.length}`;
+  const hasGpqa = (model: ModelEntry) => model.benchmarks.gpqaDiamond !== undefined;
+
+  const heading = (key: OrderKey, label: string, note?: string) => (
+    <span className={`c-${key} ${key === 'score' ? '' : 'num'}`}>
+      <b>{label}</b>
+      {note}
+    </span>
+  );
 
   return (
-    <div className="feed-page">
-      {/* Feed Header */}
-      <div className="feed-header">
-        <div>
-          <div className="u-flex u-items-center" style={{ gap: '0.6rem' }}>
-            <h1 className="u-text-4xl u-heavy u-ls-tighter">
-              Frontier Radar
-            </h1>
+    <div className="releases">
+      {latest && (
+        <header className="hero" data-release-hero={latest.id}>
+          <div className="hero-in">
+            <ModelLogo model={latest} className="hero-logo" />
+            <div className="hero-text">
+              <h1>{latest.name}</h1>
+              <p>{heroLine(latest, now)}</p>
+              <button type="button" className="btn btn-main hero-go" onClick={() => onOpenModel(latest.id)}>
+                See details
+              </button>
+            </div>
           </div>
-          <p className="u-muted" style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
-            {allModels.length} models · {catalogue.label}
-          </p>
-        </div>
+        </header>
+      )}
 
-        <div className="topbar-actions">
-          {comparingIds.length > 0 && onNavigateToCompare && (
-            <button
-              type="button"
-              className="topbar-compare-badge"
-              onClick={onNavigateToCompare}
-              title="Open comparison showdown"
-            >
-              <GitCompare size={14} />
-              <span>Showdown ({comparingIds.length}/3)</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            className="action-icon-btn"
-            onClick={onRunSync}
-            title="Sync latest drops"
-            aria-label="Sync latest drops"
-          >
-            <RefreshCw size={16} className={isSyncing ? 'spin-animation' : ''} />
-          </button>
-          <button
-            type="button"
-            className="action-icon-btn"
-            onClick={onOpenAddModal}
-            title="Add custom model"
-            aria-label="Add custom model"
-          >
-            <Plus size={16} />
-          </button>
-          <button
-            type="button"
-            className="action-icon-btn"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            title="Toggle color theme"
-            aria-label="Toggle color theme"
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-        </div>
-      </div>
-
-      {/* One row of controls: search, filters, sort, view, and the count. */}
-      <RadarToolbar
-        filter={filter}
-        onFilterChange={(next) => {
-          setFilter(next);
-          setDisplayLimit(60);
-        }}
-        models={allModels}
-        savedIds={userData.bookmarks}
-        now={new Date()}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        resultCount={filteredModels.length}
-        onOpenPalette={onOpenPalette}
-      />
-
-      {/* ====================================================================
-          View 1: Grid View (Rich Intelligence Cards)
-          ==================================================================== */}
-      {viewMode === 'grid' && (
-        <div className="model-intel-grid">
-          {filteredModels.slice(0, displayLimit).map((model, idx) => {
-            const isComparing = comparingIds.includes(model.id);
-            const isBookmarked = userData.bookmarks.includes(model.id);
-
+      <section aria-labelledby="shelf-title">
+        <h2 id="shelf-title">Just before it</h2>
+        <ul ref={shelf} className="shelf">
+          {newest.slice(1, SHELF_SIZE + 1).map((model) => {
+            const day = releaseDay(model);
             return (
-              <div
-                key={model.id}
-                data-release-id={model.id}
-                className={`model-intel-card animate-fade-in ${isComparing ? 'is-comparing' : ''}`}
-                style={{ animationDelay: `${(idx % 12) * 35}ms` }}
-              >
-                {/* Card Top: Creator + Recency + Badge */}
-                <div className="model-card-top">
-                  <div className="model-card-creator-pill">
-                    <span
-                      className="provider-dot"
-                      style={{ backgroundColor: model.creatorLogoColor }}
-                    />
-                    <span>{model.creator}</span>
-                  </div>
-
-                  <div className="model-card-badges">
-                    <span className="u-text-xs u-muted">
-                      {getDaysAgo(model.releaseDate)}
-                    </span>
-                    {/* The catalogue's state is stated once, at the top of the
-                        list. A badge on every card would say the same thing
-                        forty-eight times. */}
-                    {showsFreshnessBadge(model, catalogue.state) && (
-                      <span className="tag-badge new u-text-xs"  style={{ padding: '2px 7px' }}>
-                        {syncState(model) === 'live' ? 'Live' : 'Cached'}
-                      </span>
-                    )}
-                    {model.badge && !model.id.startsWith('synced-') && (
-                      <span className="tag-badge badge-pill u-text-xs"  style={{ padding: '2px 7px' }}>
-                        {model.badge}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card Main: Title + Architecture + Headline */}
-                <div className="model-card-main">
-                  <div className="model-card-title-row">
-                    {/* The name is the card's real control. The card itself
-                        is only a mouse convenience, so a keyboard user has
-                        the same path to the details. */}
-                    <h3 className="model-card-name">
-                      <button type="button" className="model-card-open" onClick={() => onOpenModel(model.id)}>
-                        {displayName(model)}
-                      </button>
-                    </h3>
-                  </div>
-
-                  {model.headline && <p className="model-card-headline">{model.headline}</p>}
-
-                  <div className="u-flex u-items-center u-gap-6px u-wrap" style={{ marginTop: '2px' }}>
-                    <span className="u-text-xs u-muted">
-                      {model.specs.architecture}
-                    </span>
-                    <span className="u-text-xs u-muted">•</span>
-                    <span className="u-text-xs u-muted">
-                      {model.specs.license}
-                    </span>
-                  </div>
-                </div>
-
-                {/* The figures this release has. A cell with nothing in it is
-                    left out: a row of dashes is not information. */}
-                <div className="model-telemetry-matrix">
-                  {[
-                    { key: 'sweBench' as const, label: 'SWE', format: (value: number) => `${value}%` },
-                    { key: 'gpqaDiamond' as const, label: 'GPQA', format: (value: number) => `${value}%` },
-                    { key: 'chatbotArenaElo' as const, label: 'Elo' },
-                    { key: 'tokensPerSecond' as const, label: 'Speed', format: (value: number) => `${value} t/s` },
-                  ].map((cell) =>
-                    model.benchmarks[cell.key] ? (
-                      <div key={cell.key} className="telemetry-cell">
-                        <span className="telemetry-cell-label">{cell.label}</span>
-                        <MeasurementValue
-                          measurement={model.benchmarks[cell.key]}
-                          format={cell.format}
-                          className="telemetry-cell-value mono tabular-nums"
-                        />
-                      </div>
-                    ) : null
-                  )}
-
-                  <div className="telemetry-cell">
-                    <span className="telemetry-cell-label">Context</span>
-                    <span className="telemetry-cell-value mono tabular-nums">
-                      {formatContextWindow(model.specs.contextWindowTokens)}
-                    </span>
-                  </div>
-
-                  <div className="telemetry-cell">
-                    <span className="telemetry-cell-label">1M In/Out</span>
-                    <span
-                      className="telemetry-cell-value mono tabular-nums u-text-sm"
-                       style={{ color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'inherit' }}
-                      title={
-                        model.pricing.isFreeTier
-                          ? 'Free endpoint'
-                          : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
-                            ? 'No published price for this release.'
-                            : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
-                      }
-                    >
-                      {model.pricing.isFreeTier
-                        ? 'Free'
-                        : formatPublishedPricePair(model.pricing.inputPer1M, model.pricing.outputPer1M, '/')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card Action Footer */}
-                <div className="model-card-footer">
-                  <div className="card-action-group">
-                    {onToggleCompare && (
-                      <button
-                        type="button"
-                        className={`card-compare-btn ${isComparing ? 'active' : ''}`}
-                        onClick={() => onToggleCompare(model.id)}
-                        title={isComparing ? 'Remove from comparison' : 'Add to side-by-side comparison'}
-                      >
-                        {isComparing ? (
-                          <>
-                            <Check size={12} />
-                            <span>Comparing</span>
-                          </>
-                        ) : (
-                          <>
-                            <GitCompare size={12} />
-                            <span>Compare</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-
-                    <button
-                      className={`card-star-btn ${isBookmarked ? 'bookmarked' : ''}`}
-                      onClick={() => onToggleBookmark(model.id)}
-                      title={isBookmarked ? 'Remove bookmark' : 'Bookmark model'}
-                      aria-label={isBookmarked ? `Remove bookmark for ${model.name}` : `Bookmark ${model.name}`}
-                    >
-                      <Star
-                        size={13}
-                        style={{
-                          fill: isBookmarked ? 'var(--accent-amber)' : 'none',
-                        }}
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <li key={model.id}>
+                <button type="button" className="card" onClick={() => onOpenModel(model.id)}>
+                  <ModelLogo model={model} />
+                  <b>{model.name}</b>
+                  <span>
+                    {model.creator}
+                    {day && `, ${shortDate(day, now)}`}
+                  </span>
+                </button>
+              </li>
             );
           })}
-        </div>
-      )}
+        </ul>
+      </section>
 
-      {/* ====================================================================
-          View 2: Table View (Dense Terminal Matrix)
-          ==================================================================== */}
-      {viewMode === 'table' && (
-        <div className="telemetry-table-wrapper">
-          {/* The columns that were left out, and why — said before the list,
-              not as a footnote after it. */}
-          {hiddenColumnsNote(hiddenColumns, filteredModels) && (
-            <p className="u-text-xs u-muted" style={{ padding: '0 0.25rem 0.5rem' }}>
-              {hiddenColumnsNote(hiddenColumns, filteredModels)}
-            </p>
-          )}
-          <table className="telemetry-table">
-            <thead>
-              <tr>
-                <th className="u-center-text" style={{ width: '40px' }}>Compare</th>
-                <th>Model</th>
-                <th>Creator</th>
-                {shownColumns.map((column) => (
-                  <th key={column.key}>{column.label}</th>
-                ))}
-                <th>Context</th>
-                <th>Pricing (In / Out)</th>
-                <th style={{ textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredModels.slice(0, displayLimit).map((model) => {
-                const isComparing = comparingIds.includes(model.id);
-                const isBookmarked = userData.bookmarks.includes(model.id);
-
-                return (
-                  <tr
-                    key={model.id}
-                    data-release-id={model.id}
-                    onClick={() => onOpenModel(model.id)}
-                    className="u-cursor-pointer"
-                  >
-                    {/* Compare Checkbox */}
-                    <td
-                      className="u-center-text"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (onToggleCompare) onToggleCompare(model.id);
-                      }}
-                    >
-                      <button
-                        className={`card-compare-btn ${isComparing ? 'active' : ''}`}
-                        style={{ padding: '4px 7px' }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (onToggleCompare) onToggleCompare(model.id);
-                        }}
-                        aria-label={
-                          isComparing
-                            ? `Remove ${displayName(model)} from the comparison`
-                            : `Add ${displayName(model)} to the comparison`
-                        }
-                      >
-                        {isComparing ? <Check size={12} /> : <GitCompare size={12} />}
-                      </button>
-                    </td>
-
-                    {/* Model Name */}
-                    <td>
-                      <div className="u-flex u-column" style={{ gap: '2px' }}>
-                        <span className="u-bold u-primary">
-                          <button
-                            type="button"
-                            className="model-card-open"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenModel(model.id);
-                            }}
-                          >
-                            {displayName(model)}
-                          </button>
-                        </span>
-                        {showsFreshnessBadge(model, catalogue.state) ? (
-                          <span className="u-text-xs" style={{ color: 'var(--accent-blue)' }}>
-                            {syncState(model) === 'live' ? 'Live' : 'Cached'}
-                          </span>
-                        ) : model.badge && !model.id.startsWith('synced-') ? (
-                          <span className="u-text-xs u-muted">{model.badge}</span>
-                        ) : null}
-                      </div>
-                    </td>
-
-                    {/* Creator */}
-                    <td>
-                      <div className="u-flex u-items-center u-gap-6px">
-                        <span
-                          className="provider-dot"
-                          style={{ backgroundColor: model.creatorLogoColor }}
-                        />
-                        <span className="u-secondary">{model.creator}</span>
-                      </div>
-                    </td>
-
-                    {shownColumns.map((column) => (
-                      <td key={column.key}>
-                        <MeasurementValue
-                          measurement={model.benchmarks[column.key]}
-                          format={(value) =>
-                            column.key === 'chatbotArenaElo'
-                              ? value
-                              : column.key === 'tokensPerSecond'
-                                ? `${value} t/s`
-                                : `${value}%`
-                          }
-                          className="mono tabular-nums u-bold"
-                        />
-                      </td>
-                    ))}
-
-                    {/* Context */}
-                    <td>
-                      <span className="mono tabular-nums u-secondary" >
-                        {formatContextWindow(model.specs.contextWindowTokens)}
-                      </span>
-                    </td>
-
-                    {/* Pricing */}
-                    <td>
-                      <span
-                        className="mono tabular-nums"
-                        style={{
-                          color: model.pricing.isFreeTier ? 'var(--accent-emerald)' : 'var(--text-secondary)',
-                          fontWeight: model.pricing.isFreeTier ? 700 : 500,
-                        }}
-                        title={
-                          model.pricing.isFreeTier
-                            ? 'Free endpoint'
-                            : model.pricing.inputPer1M === null || model.pricing.outputPer1M === null
-                              ? 'No published price for this release.'
-                              : `$${formatTokenPrice(model.pricing.inputPer1M)} Input / $${formatTokenPrice(model.pricing.outputPer1M)} Output per 1M tokens`
-                        }
-                      >
-                        {model.pricing.isFreeTier
-                          ? 'Free Tier'
-                          : formatPublishedPricePair(model.pricing.inputPer1M, model.pricing.outputPer1M, ' / ')}
-                      </span>
-                    </td>
-
-                    {/* Actions */}
-                    <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
-                      <div className="u-inline-flex u-items-center u-gap-6px">
-                        <button
-                          className={`card-star-btn ${isBookmarked ? 'bookmarked' : ''}`}
-                          onClick={() => onToggleBookmark(model.id)}
-                          title={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
-                          aria-label={isBookmarked ? `Remove bookmark for ${model.name}` : `Bookmark ${model.name}`}
-                        >
-                          <Star
-                            size={12}
-                            style={{
-                              fill: isBookmarked ? 'var(--accent-amber)' : 'none',
-                            }}
-                          />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Load More Button */}
-      {displayLimit < filteredModels.length && (
-        <div className="u-center-text u-mt-4" style={{ paddingBottom: '2rem' }}>
-          <button
-            className="pill-btn u-text-s u-semibold"
-            onClick={() => setDisplayLimit((prev) => prev + 60)}
-             style={{ padding: '0.65rem 2rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-strong)' }}
-          >
-            Load Next Batch ({filteredModels.length - displayLimit} more releases)
-          </button>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {filteredModels.length === 0 && (
-        <div className="empty-state u-center-text"  style={{ padding: '3.5rem 1.5rem' }}>
-          {filter.category === 'saved' ? (
-            <>
-              <Star
-                size={36}
-                className="u-amber" style={{ margin: '0 auto 0.75rem', fill: 'var(--accent-amber)' }}
-              />
-              <h3 className="u-text-xl u-heavy" style={{ marginBottom: '0.35rem' }}>
-                No bookmarked releases yet
-              </h3>
-              <p
-                className="u-text-s u-muted u-mx-auto u-lh-15" style={{ maxWidth: '360px' }}
-              >
-                Click the star on any model card in the radar to save it for quick lookup and benchmark tracking.
-              </p>
-            </>
-          ) : (
-            <>
-              <Search size={36} className="u-muted" style={{ margin: '0 auto 0.75rem' }} />
-              <h3 className="u-text-xl u-heavy" style={{ marginBottom: '0.35rem' }}>
-                No matching models found
-              </h3>
-              <p className="u-text-s u-muted">
-                Try a different search, or clear the filters to see the whole catalogue.
-              </p>
-              <button
-                className="btn-secondary u-mt-4"
-                onClick={() => {
-                  setFilter({ ...DEFAULT_FILTER, sort: filter.sort });
-                }}
-              >
-                Reset Filters
-              </button>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Floating Compare Dock (Appears when 1+ models staged) */}
-      {stagedForCompare.length > 0 && onNavigateToCompare && (
-        <div className="floating-compare-tray">
-          <div className="compare-tray-chips hide-scrollbar">
-            <span className="u-text-xs u-muted u-uppercase u-bold" style={{ marginRight: '4px' }}>
-              Staged ({stagedForCompare.length}/3):
-            </span>
-            {stagedForCompare.map((m) => (
-              <span key={m.id} className="compare-tray-chip">
-                <span className="provider-dot" style={{ backgroundColor: m.creatorLogoColor }} />
-                <span>{m.name}</span>
-                {onToggleCompare && (
-                  <button
-                    type="button"
-                    className="compare-tray-chip-remove"
-                    aria-label={`Remove ${m.name} from comparison`}
-                    onClick={() => onToggleCompare(m.id)}
-                    title="Remove"
-                  >
-                    <X size={12} />
-                  </button>
+      {/* It floats, so it stands before the list it controls, not after it. */}
+      <div className={`tools ${isSearching ? 'is-searching' : ''}`} role="toolbar" aria-label="Sort and search">
+        <Segments
+          className="sort"
+          label="Sort releases by"
+          value={order.key}
+          onSelect={sortBy}
+          segments={ORDERS.map(({ key, label }) => ({
+            id: key,
+            content: (
+              <>
+                {label}
+                {order.key === key && (
+                  <ArrowDown
+                    className="sort-arrow"
+                    data-up={order.direction === 'asc' || undefined}
+                    aria-label={DIRECTION_LABELS[order.key === 'date' ? 'date' : 'size'][order.direction]}
+                  />
                 )}
-              </span>
+              </>
+            ),
+          }))}
+        />
+        <Glass className="find" role="search">
+          <button type="button" className="find-go" onClick={openSearch} aria-label="Search">
+            <Search aria-hidden="true" />
+          </button>
+          <input
+            ref={search}
+            type="search"
+            placeholder="Models or labs"
+            aria-label="Search the catalogue"
+            autoComplete="off"
+            spellCheck={false}
+            value={filter.query}
+            onChange={(event) => {
+              narrow({ query: event.target.value });
+              reveal();
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape') return;
+              closeSearch();
+              event.currentTarget.blur();
+            }}
+          />
+          {(filter.query || isSearching) && (
+            <button type="button" className="find-clear" onClick={closeSearch} aria-label="Clear the search">
+              <X aria-hidden="true" />
+            </button>
+          )}
+        </Glass>
+      </div>
+
+      <section ref={section} aria-labelledby="all-title">
+        <h2 id="all-title">All releases</h2>
+        <p className="count" aria-live="polite">
+          {isWhole
+            ? `${allModels.length} releases from ${labs.length} labs.`
+            : `${releases.length} of ${allModels.length} releases.`}{' '}
+          <span className="catalogue-state">{status.label}.</span>{' '}
+          <button type="button" className="link-btn" onClick={onRunSync} disabled={isSyncing}>
+            {isSyncing ? 'Checking for new ones' : 'Check for new ones'}
+          </button>
+        </p>
+
+        <div className="filters">
+          <label className="select">
+            <span className="vh">Show</span>
+            <select
+              value={filter.category}
+              onChange={(event) => narrow({ category: event.target.value as CategoryFacet })}
+              aria-label="Show"
+            >
+              {facets.map(({ category, count }) => (
+                <option key={category} value={category}>
+                  {FACET_LABELS[category]} ({count})
+                </option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden="true" />
+          </label>
+          <div className="pills" role="group" aria-label="Filter by lab">
+            <button
+              type="button"
+              className="pill"
+              aria-pressed={filter.creator === 'all'}
+              onClick={() => narrow({ creator: 'all' })}
+            >
+              All labs
+            </button>
+            {labs.map(({ creator, count }) => (
+              <button
+                key={creator}
+                type="button"
+                className="pill"
+                aria-pressed={filter.creator === creator}
+                onClick={() => narrow({ creator: filter.creator === creator ? 'all' : creator })}
+              >
+                <LabMark lab={creator} />
+                {creator} <span className="n">{count}</span>
+              </button>
             ))}
           </div>
+        </div>
 
-          <div className="compare-tray-actions">
+        {releases.length > 0 ? (
+          <>
+            <div className="cols" data-order={order.key} aria-hidden="true">
+              <span />
+              {heading('date', 'Released')}
+              {heading(
+                'price',
+                'In / out price',
+                have((model) => priceOf(model).kind !== 'none')
+              )}
+              {heading(
+                'context',
+                'Context',
+                have((model) => contextLabel(model) !== null)
+              )}
+              {heading('score', 'GPQA Diamond', have(hasGpqa))}
+              <span />
+            </div>
+            <ul ref={list} className="rows" data-order={order.key}>
+              {releases.map((model) => {
+                const day = releaseDay(model);
+                const isSaved = userData.bookmarks.includes(model.id);
+                const isComparing = comparingIds.includes(model.id);
+                return (
+                  <li key={model.id} className="row" data-release-id={model.id}>
+                    <ModelLogo model={model} />
+                    <div className="who">
+                      <button type="button" className="row-open" onClick={() => onOpenModel(model.id)}>
+                        {model.name}
+                      </button>
+                      {isFresh(model, now) && <span className="new">New</span>}
+                      <span className="by">{model.creator}</span>
+                    </div>
+                    <span className="cell c-date num">
+                      <span className="vh">Released </span>
+                      {day ? shortDate(day, now) : <span className="none">Unknown</span>}
+                    </span>
+                    <span className="cell c-price num">
+                      <span className="vh">Price </span>
+                      <PriceText price={priceOf(model)} />
+                    </span>
+                    <span className="cell c-context num">
+                      <span className="vh">Context </span>
+                      {contextLabel(model) ?? <span className="none">Unknown</span>}
+                    </span>
+                    <span className="cell c-score">
+                      <ScoreText model={model} best={best} />
+                    </span>
+                    <span className="row-actions">
+                      {onToggleCompare && (
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-pressed={isComparing}
+                          aria-label={`Compare ${model.name}`}
+                          title={isComparing ? 'Remove from comparison' : 'Add to comparison'}
+                          onClick={() => onToggleCompare(model.id)}
+                        >
+                          <GitCompare aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-pressed={isSaved}
+                        aria-label={`Save ${model.name}`}
+                        title={isSaved ? 'Remove from saved' : 'Save'}
+                        onClick={() => onToggleBookmark(model.id)}
+                      >
+                        <Bookmark className="fills" aria-hidden="true" />
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : (
+          <div className="empty">
+            <h3>{filter.category === 'saved' && !filter.query ? 'Nothing saved yet' : 'No releases match'}</h3>
+            <p>
+              {filter.category === 'saved' && !filter.query
+                ? 'Press the bookmark on any release to keep it here.'
+                : filter.query
+                  ? `Nothing in the catalogue matches “${filter.query.trim()}” with these filters.`
+                  : 'No release fits all of these filters at once.'}
+            </p>
             <button
-              className="btn-primary u-gap-6px"
-              onClick={onNavigateToCompare}
-               style={{ fontSize: '0.78rem', padding: '6px 14px' }}
+              type="button"
+              className="btn"
+              onClick={() => {
+                setFilter(DEFAULT_FILTER);
+                setIsSearching(false);
+              }}
             >
-              <span>Showdown</span>
-              <ArrowRight size={13} />
+              Show all releases
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </section>
+
+      <ReleaseYear models={newest} now={now} />
+
+      <footer>
+        Prices are US dollars per million tokens, input then output. A score appears only where the lab or a benchmark
+        runner published one. Logos belong to their owners.
+      </footer>
     </div>
   );
 };

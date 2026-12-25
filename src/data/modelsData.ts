@@ -141,8 +141,7 @@ const RAW_MODELS: CuratedModel[] = [
       'Proactive agentic self-healing in terminal workflows (Claude Code)'
     ],
     weaknesses: [
-      'Premium pricing for long reasoning tokens ($3 / $15 per 1M tokens)',
-      'Context window (500k) is smaller than Gemini 3.7 (2M) or MiniMax (4M)'
+      'Premium pricing for long reasoning tokens ($10 / $50 per 1M tokens)'
     ],
     bestFor: [
       'End-to-end full-stack application development from scratch',

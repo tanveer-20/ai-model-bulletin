@@ -1,5 +1,13 @@
-import { Sun, Moon, Download, Plus, Star, ChevronRight, Bookmark, Shield, LogOut, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronRight, RefreshCw, X } from 'lucide-react';
 import type { ModelEntry, UserPersonalData } from '../types/model';
+import { releaseDay, shortDate } from '../domain/catalog/present';
+import { useSession } from '../services/session';
+import { isSupabaseConfigured } from '../supabaseClient';
+import { ModelLogo } from './BrandMark';
+import { SignInDialog } from './SignInDialog';
+import { keepFocus } from '../services/focus';
+import './SettingsPage.css';
 
 interface SettingsPageProps {
   theme: 'dark' | 'light';
@@ -22,6 +30,25 @@ interface SettingsPageProps {
   onRunSync?: () => void;
 }
 
+const THEMES = [
+  ['light', 'Light'],
+  ['dark', 'Dark'],
+] as const;
+
+const Row: React.FC<{ title: string; detail?: React.ReactNode; children?: React.ReactNode }> = ({
+  title,
+  detail,
+  children,
+}) => (
+  <div className="settings-row">
+    <div className="settings-label">
+      <span>{title}</span>
+      {detail && <small>{detail}</small>}
+    </div>
+    {children}
+  </div>
+);
+
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   theme,
   setTheme,
@@ -41,245 +68,185 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   isSyncing = false,
   onRunSync,
 }) => {
-  const bookmarkedModels = allModels.filter((m) => userData.bookmarks.includes(m.id));
+  const { session } = useSession();
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [now] = useState(() => new Date());
+  const saved = allModels.filter((model) => userData.bookmarks.includes(model.id));
 
   return (
-    <div className="feed-page">
-      <div className="feed-header">
-        <div>
-          <h1 className="u-text-3xl u-heavy u-ls-tighter">Settings</h1>
-          <p className="u-text-sm u-muted" style={{ marginTop: '0.15rem' }}>
-            Preferences, bookmarks & data
-          </p>
-        </div>
-      </div>
+    <div className="page settings">
+      <header className="page-head">
+        <h1>Settings</h1>
+      </header>
 
-      {/* Account & Role */}
-      <div className="u-mb-6">
-        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
-          Account & Access
-        </h3>
-        <div className="u-border u-radius-lg u-p-4 u-flex u-items-center u-between" style={{ background: 'var(--bg-secondary)' }}>
-          <div className="u-flex u-items-center u-gap-3">
-            <div className="u-flex u-items-center u-center" style={{ width: '36px', height: '36px', borderRadius: '10px', background: isAdmin ? 'rgba(245, 158, 11, 0.15)' : 'var(--bg-primary)', color: isAdmin ? 'var(--accent-amber)' : 'var(--text-muted)' }}>
-              <Shield size={18} />
-            </div>
-            <div>
-              <div className="u-bold u-text-md u-flex u-items-center u-gap-2">
-                {isAdmin ? 'Admin Mode' : 'Guest Mode'}
-                {isAdmin && (
-                  <span className="badge u-text-xs u-bold"  style={{ background: 'var(--accent-amber)', color: '#000', padding: '1px 6px' }}>
-                    VERIFIED
-                  </span>
-                )}
-              </div>
-              <div className="u-text-xs u-muted">
-                {isAdmin ? 'Full administrative access enabled' : 'Browsing in public guest mode'}
-              </div>
-            </div>
-          </div>
-
-          {onLogout && (
-            <button
-              onClick={onLogout}
-              className="u-flex u-items-center u-border u-secondary u-text-sm u-semibold u-cursor-pointer" style={{ gap: '0.4rem', padding: '0.5rem 0.85rem', borderRadius: '8px', background: 'var(--bg-primary)', transition: 'all 0.2s' }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.borderColor = 'var(--accent-rose)';
-                e.currentTarget.style.color = 'var(--accent-rose)';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.borderColor = 'var(--border-subtle)';
-                e.currentTarget.style.color = 'var(--text-secondary)';
-              }}
-            >
-              <LogOut size={14} />
-              {isAdmin ? 'Sign Out' : 'Switch to Login'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Appearance */}
-      <div className="u-mb-6">
-        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
-          Appearance
-        </h3>
-        <div className="settings-section">
-          <div className="settings-row">
-            <div className="settings-row-label">
-              <span>Theme</span>
-              <span>{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>
-            </div>
-            <button
-              className="action-icon-btn"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Catalogue Sync */}
-      <div className="u-mb-6">
-        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
-          Catalogue Sync
-        </h3>
-        <div className="settings-section">
-          {/* Toggle Row */}
-          <div className="settings-row">
-            <div className="settings-row-label">
-              <span>Background sync</span>
-              <span>Reads OpenRouter and Hugging Face for newly published releases</span>
-            </div>
-            {setAutoSyncEnabled && (
-              <label className="settings-toggle-switch">
+      <h2 id="set-look">Appearance</h2>
+      <section className="settings-section" aria-labelledby="set-look">
+        <Row title="Theme">
+          <div className="choice" role="radiogroup" aria-label="Theme">
+            {THEMES.map(([value, label]) => (
+              <label key={value}>
                 <input
-                  type="checkbox"
-                  checked={autoSyncEnabled}
-                  onChange={(e) => setAutoSyncEnabled(e.target.checked)}
-                  aria-label="Background auto-sync"
+                  type="radio"
+                  name="theme"
+                  value={value}
+                  checked={theme === value}
+                  onChange={() => setTheme(value)}
                 />
-                <span className="toggle-slider" />
+                <span>{label}</span>
               </label>
-            )}
+            ))}
           </div>
+        </Row>
+      </section>
 
-          {/* Cadence Row */}
-          {autoSyncEnabled && setAutoSyncInterval && (
-            <div className="settings-row">
-              <div className="settings-row-label">
-                <span>Sync frequency</span>
-                <span>How often the catalogue re-reads its sources</span>
-              </div>
+      <h2 id="set-catalogue">Catalogue</h2>
+      <section className="settings-section" aria-labelledby="set-catalogue">
+        {onRunSync && (
+          <Row
+            title="New releases"
+            detail={
+              <>
+                {allModels.length} releases.{' '}
+                {lastSyncTime ? (
+                  <>
+                    Last checked <span className="sync-time">{lastSyncTime}</span>.
+                  </>
+                ) : (
+                  'Not checked yet.'
+                )}
+              </>
+            }
+          >
+            <button type="button" className="btn" onClick={onRunSync} disabled={isSyncing}>
+              <RefreshCw className={isSyncing ? 'spin' : undefined} aria-hidden="true" />
+              {isSyncing ? 'Checking' : 'Check now'}
+            </button>
+          </Row>
+        )}
+        {setAutoSyncEnabled && (
+          <label className="settings-row">
+            <span className="settings-label">
+              <span id="sync-title">Check in the background</span>
+              <small>Looks for new releases while the app is open.</small>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              aria-labelledby="sync-title"
+              checked={autoSyncEnabled}
+              onChange={(event) => setAutoSyncEnabled(event.target.checked)}
+            />
+          </label>
+        )}
+        {autoSyncEnabled && setAutoSyncInterval && (
+          <Row title="How often">
+            <span className="select">
               <select
-                className="select-control u-text-sm"
+                aria-label="How often to check"
                 value={autoSyncInterval}
-                onChange={(e) => setAutoSyncInterval(Number(e.target.value))}
-                aria-label="Sync frequency"
-                 style={{ padding: '6px 12px' }}
+                onChange={(event) => setAutoSyncInterval(Number(event.target.value))}
               >
                 <option value={5}>Every 5 minutes</option>
                 <option value={15}>Every 15 minutes</option>
                 <option value={30}>Every 30 minutes</option>
                 <option value={60}>Every hour</option>
               </select>
-            </div>
-          )}
+              <ChevronDown aria-hidden="true" />
+            </span>
+          </Row>
+        )}
+      </section>
 
-          {/* Trigger Manual Sync */}
-          {onRunSync && (
-            <div className="settings-row">
-              <div className="settings-row-label">
-                <span>Manual sync</span>
-                <span>
-                  {lastSyncTime ? (
-                    <>
-                      Last read <span className="sync-time">{lastSyncTime}</span>
-                    </>
-                  ) : (
-                    'Not read yet'
-                  )}{' '}
-                  · {allModels.length} releases tracked
-                </span>
-              </div>
-              <button
-                className="btn-secondary u-gap-6px"
-                onClick={onRunSync}
-                disabled={isSyncing}
-                 style={{ fontSize: '0.78rem', padding: '6px 12px' }}
-              >
-                <RefreshCw size={14} className={isSyncing ? 'spin-animation' : ''} />
-                <span>{isSyncing ? 'Syncing...' : 'Sync now'}</span>
+      <h2 id="set-data">Your data</h2>
+      <section className="settings-section" aria-labelledby="set-data">
+        <button type="button" className="settings-row" onClick={onOpenAddModal}>
+          <span className="settings-label">
+            <span>Add a release</span>
+            <small>Keep track of one the catalogue does not have.</small>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>
+        <button type="button" className="settings-row" onClick={onOpenExportModal}>
+          <span className="settings-label">
+            <span>Back up and restore</span>
+            <small>Your saved releases, notes and additions.</small>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </section>
+
+      <h2 id="set-account">Account</h2>
+      <section className="settings-section" aria-labelledby="set-account">
+        {session ? (
+          <Row
+            title={session.user.email ?? 'Signed in'}
+            detail={isAdmin ? 'Editor. You can publish to the Feed.' : 'Signed in, without publishing rights.'}
+          >
+            {onLogout && (
+              <button type="button" className="btn" onClick={onLogout}>
+                Sign out
               </button>
-            </div>
-          )}
-        </div>
-      </div>
+            )}
+          </Row>
+        ) : (
+          <Row
+            title="Not signed in"
+            detail={
+              isSupabaseConfigured
+                ? 'Only editors who publish to the Feed need an account.'
+                : 'This copy of the app is not connected to a server, so there is nothing to sign in to.'
+            }
+          >
+            {isSupabaseConfigured && (
+              <button type="button" className="btn" onClick={() => setIsSigningIn(true)}>
+                Sign in
+              </button>
+            )}
+          </Row>
+        )}
+      </section>
 
-      {/* Data Management */}
-      <div className="u-mb-6">
-        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
-          Data
-        </h3>
-        <div className="settings-section">
-          <button className="settings-row u-cursor-pointer u-left-text u-full"  onClick={onOpenExportModal}>
-            <div className="settings-row-label">
-              <span>Export / Import</span>
-              <span>Backup and restore your data</span>
-            </div>
-            <Download size={16} className="u-muted" />
-          </button>
-          <button className="settings-row u-cursor-pointer u-left-text u-full"  onClick={onOpenAddModal}>
-            <div className="settings-row-label">
-              <span>Add a custom release</span>
-              <span>Track a release the catalogue has not read</span>
-            </div>
-            <Plus size={16} className="u-muted" />
-          </button>
-        </div>
-      </div>
-
-      {/* Bookmarked Models */}
-      <div>
-        <h3 className="u-text-xs u-muted u-uppercase u-bold u-mb-3" style={{ letterSpacing: '0.08em', paddingLeft: '0.25rem' }}>
-          <Bookmark size={12} className="u-valign-middle" style={{ marginRight: '0.35rem' }} />
-          Saved Models ({bookmarkedModels.length})
-        </h3>
-        {bookmarkedModels.length > 0 ? (
-          <div className="feed-list">
-            {bookmarkedModels.map((model) => (
-              <div
-                key={model.id}
-                className="model-tile"
-                onClick={() => onOpenModel(model.id)}
-              >
-                <div className="model-tile-avatar u-text-s"  style={{ width: 36, height: 36 }}>
-                  {model.creator.charAt(0)}
-                </div>
-                <div className="model-tile-content" style={{ gap: '0.1rem' }}>
-                  <div className="model-tile-name-row">
-                    {/* The name is the tile's real control; the tile itself
-                        is a mouse convenience, so a keyboard user has the
-                        same path. */}
-                    <span className="model-tile-name u-text-l" >
-                      <button
-                        type="button"
-                        className="model-tile-open"
-                        onClick={() => onOpenModel(model.id)}
-                      >
-                        {model.name}
-                      </button>
+      <h2 id="set-saved">Saved releases</h2>
+      <section className="settings-section" aria-labelledby="set-saved">
+        {saved.length > 0 ? (
+          <ul>
+            {saved.map((model) => {
+              const day = releaseDay(model);
+              return (
+                <li key={model.id} className="settings-saved">
+                  <button type="button" onClick={() => onOpenModel(model.id)}>
+                    <ModelLogo model={model} />
+                    <span className="settings-label">
+                      <span>{model.name}</span>
+                      <small>
+                        {model.creator}
+                        {day && `, ${shortDate(day, now)}`}
+                      </small>
                     </span>
-                  </div>
-                  <span className="model-tile-creator">{model.creator} · {model.releaseDateFormatted}</span>
-                </div>
-                <div className="model-tile-right">
+                  </button>
                   <button
-                    className="action-icon-btn model-tile-bookmark"
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Remove ${model.name} from saved`}
+                    title="Remove from saved"
+                    onClick={(event) => {
+                      keepFocus(event.currentTarget, '.settings-saved .icon-btn');
                       onToggleBookmark(model.id);
                     }}
-                    aria-label={`Remove ${model.name} from saved models`}
-                    title="Remove bookmark"
                   >
-                    <Star size={14} className="u-amber" style={{ fill: 'var(--accent-amber)' }} />
+                    <X aria-hidden="true" />
                   </button>
-                  <ChevronRight size={16} className="model-tile-arrow" />
-                </div>
-              </div>
-            ))}
-          </div>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
-          <div className="empty-state" style={{ padding: '2rem' }}>
-            <Star size={24} className="u-muted" />
-            <p className="u-mt-2">No saved models yet. Tap the star on any model to save it.</p>
-          </div>
+          <Row title="Nothing saved yet" detail="Press the bookmark on any release to keep it here." />
         )}
-      </div>
+      </section>
+
+      {isSigningIn && <SignInDialog onClose={() => setIsSigningIn(false)} />}
     </div>
   );
 };

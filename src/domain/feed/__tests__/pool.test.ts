@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { emptyFeedMessage, mergePublishedPosts, rowToPost, withTimeout, type KnowledgePostRow } from '../pool';
+import {
+  emptyFeedMessage,
+  mergePublishedPosts,
+  rekeyMarks,
+  rowToPost,
+  withTimeout,
+  type KnowledgePostRow,
+} from '../pool';
 import type { FeedPost } from '../provenance';
 
 const post = (id: string, title = id): FeedPost => ({
@@ -15,9 +22,15 @@ const post = (id: string, title = id): FeedPost => ({
 });
 
 describe('mergePublishedPosts', () => {
-  it('replaces a curriculum post in place and appends new ones', () => {
+  it('replaces a curriculum post in place, under the id saves are kept by, and appends new ones', () => {
     const merged = mergePublishedPosts([post('a'), post('b')], [post('db-b', 'b'), post('c')]);
-    expect(merged.map((p) => p.id)).toEqual(['a', 'db-b', 'c']);
+    expect(merged.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('rekeyMarks', () => {
+  it('moves a save made under a published id to the id its article keeps', () => {
+    expect([...rekeyMarks(new Set(['db-b', 'x']), [post('b')], [post('db-b', 'b')])]).toEqual(['b', 'x']);
   });
 });
 

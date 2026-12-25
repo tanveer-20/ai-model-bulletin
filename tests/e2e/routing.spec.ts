@@ -1,4 +1,4 @@
-import { blockExternalOrigins, enterApp, expect, RELEASE, test } from './fixtures';
+import { blockExternalOrigins, enterApp, expect, openRelease, RELEASE, test } from './fixtures';
 
 test.describe('routing and the command palette', () => {
   test('opens a model from the radar and puts it in the address', async ({ page }) => {
@@ -6,8 +6,7 @@ test.describe('routing and the command palette', () => {
     await enterApp(page);
     await page.goto('/');
 
-    await page.locator(RELEASE).first().click();
-    await expect(page.locator('.detail-page')).toBeVisible();
+    await openRelease(page);
     expect(page.url()).toContain('#/models/');
   });
 
@@ -16,8 +15,7 @@ test.describe('routing and the command palette', () => {
     await enterApp(page);
     await page.goto('/');
 
-    await page.locator(RELEASE).first().click();
-    await expect(page.locator('.detail-page')).toBeVisible();
+    await openRelease(page);
 
     await page.goBack();
     await expect(page.locator('.detail-page')).toHaveCount(0);
@@ -30,7 +28,25 @@ test.describe('routing and the command palette', () => {
     await page.goto('/#/models/gpt-5-6-sol');
 
     await expect(page.locator('.detail-page')).toBeVisible();
-    await expect(page.locator('.detail-hero-title')).toContainText('GPT-5.6 Sol');
+    await expect(page.getByRole('dialog', { name: 'GPT-5.6 Sol' })).toBeVisible();
+
+    // There is no list to go back to in the history, so closing leads to it.
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.locator('.detail-page')).toHaveCount(0);
+    await expect(page.locator(RELEASE).first()).toBeVisible();
+  });
+
+  test('closes the sheet with Escape and returns to the row it came from', async ({ page }) => {
+    await blockExternalOrigins(page);
+    await enterApp(page);
+    await page.goto('/');
+
+    const row = await openRelease(page, 3);
+    await page.keyboard.press('Escape');
+
+    await expect(page.locator('.detail-page')).toHaveCount(0);
+    await expect(row).toBeFocused();
+    await expect(page).not.toHaveURL(/#\/models\/./);
   });
 
   test('keeps a destination across a reload', async ({ page }) => {
@@ -57,7 +73,7 @@ test.describe('routing and the command palette', () => {
     await page.keyboard.press('Enter');
 
     await expect(page.locator('.detail-page')).toBeVisible();
-    await expect(page.locator('.detail-hero-title')).toContainText('Claude Fable 5');
+    await expect(page.locator('.detail-page #sheet-name')).toContainText('Claude Fable 5');
   });
 
   test('closes the command palette with Escape', async ({ page }) => {

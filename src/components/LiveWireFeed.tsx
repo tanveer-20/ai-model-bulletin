@@ -1,348 +1,296 @@
-import { useState, useEffect } from 'react';
-import {
-  RefreshCw,
-  ExternalLink,
-  Rss,
-  Flame,
-  MessageSquare,
-  ArrowUpRight,
-  Globe,
-  ChevronDown
-} from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import type { LiveNewsStory, OpenRouterLiveModel } from '../types/model';
-import { fetchLiveAINews, fetchLiveOpenRouterModels, fetchHuggingFaceTrending } from '../services/liveFeeds';
 import {
+  fetchHuggingFaceTrending,
+  fetchLiveAINews,
+  fetchLiveOpenRouterModels,
+  type LiveResult,
+} from '../services/liveFeeds';
+import {
+  WIRE_PAGE_SIZE,
   describeSource,
   describeWindow,
   nextLimit,
   visibleSlice,
-  WIRE_PAGE_SIZE,
   type WireSource,
   type WireSourceState,
-  type WireSourceStatus
 } from '../domain/feed/liveWire';
+import { dollars } from '../domain/catalog/present';
+import { formatContextWindow, normalizeTokenPrice } from '../utils/formatters';
+import { ReleaseLogo } from './BrandMark';
+import { keepFocus } from '../services/focus';
 import './LiveWireFeed.css';
 
-/** The tab says where its entries came from: live, or a stand-in. */
-const WireStatusBadge: React.FC<{ status: WireSourceStatus }> = ({ status }) => (
-  <span className={`wire-status ${status.illustrative ? 'sample' : 'live'}`}>
-    {status.label}
-  </span>
+interface HubModel {
+  id: string;
+  downloads: number;
+  likes: number;
+}
+
+type Reading<T> = LiveResult<T[]> | null;
+
+const TABS: { id: WireSource; label: string }[] = [
+  { id: 'news', label: 'Hacker News' },
+  { id: 'openrouter', label: 'OpenRouter Hub' },
+  { id: 'huggingface', label: 'Hugging Face' },
+];
+
+// A story's kind is guessed from its headline, and "Model Drop" is what is
+// left when no guess fits. The filter says so.
+const TOPICS: { tag: LiveNewsStory['tag'] | 'all'; label: string }[] = [
+  { tag: 'all', label: 'All stories' },
+  { tag: 'Model Drop', label: 'General' },
+  { tag: 'Open Source', label: 'Open source' },
+  { tag: 'Benchmark', label: 'Benchmarks' },
+  { tag: 'Research', label: 'Research' },
+  { tag: 'Ecosystem', label: 'APIs and tools' },
+];
+
+const stateOf = (reading: Reading<unknown>): WireSourceState => ({
+  freshness: reading?.freshness ?? 'live',
+  fetchedAt: reading ? new Date(reading.fetchedAt).getTime() : null,
+  count: reading?.data.length ?? 0,
+});
+
+const namespaceOf = (id: string) => (id.includes('/') ? id.split('/')[0].replace(/^~/, '') : id);
+
+function priceText({ id, pricing }: OpenRouterLiveModel): string | null {
+  const input = Number.parseFloat(pricing?.prompt ?? '');
+  const output = Number.parseFloat(pricing?.completion ?? '');
+  // A router that picks the model for you reports a price of minus one.
+  if (input < 0 || output < 0) return 'Price varies';
+  if (input > 0 || output > 0)
+    return `${dollars(normalizeTokenPrice(input))} / ${dollars(normalizeTokenPrice(output))}`;
+  return id.endsWith(':free') ? 'Free' : null;
+}
+
+const Entry: React.FC<{ href: string; lab?: string; title: string; note: string; children?: ReactNode }> = ({
+  href,
+  lab,
+  title,
+  note,
+  children,
+}) => (
+  <li>
+    <a className="wire-entry news-item-card" href={href} target="_blank" rel="noreferrer">
+      {lab && (
+        <span className="wire-logo">
+          <ReleaseLogo name={title} lab={lab} />
+        </span>
+      )}
+      <span className="wire-what">
+        <b className="news-title">{title}</b>
+        <span className="sec">{note}</span>
+      </span>
+      {children && <span className="wire-figures">{children}</span>}
+      <ArrowUpRight aria-hidden="true" />
+    </a>
+  </li>
 );
 
 export const LiveWireFeed: React.FC = () => {
-  const [news, setNews] = useState<LiveNewsStory[]>([]);
-  const [openRouterModels, setOpenRouterModels] = useState<OpenRouterLiveModel[]>([]);
-  const [hfTrending, setHfTrending] = useState<{ id: string; downloads: number; likes: number }[]>([]);
+  const [news, setNews] = useState<Reading<LiveNewsStory>>(null);
+  const [router, setRouter] = useState<Reading<OpenRouterLiveModel>>(null);
+  const [hub, setHub] = useState<Reading<HubModel>>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [tab, setTab] = useState<WireSource>('news');
+  const [topic, setTopic] = useState<LiveNewsStory['tag'] | 'all'>('all');
+  const [limit, setLimit] = useState(WIRE_PAGE_SIZE);
 
-  /**
-   * What each source gave us, and when. A count on its own says nothing
-   * about how old the numbers are, so the state of each source is kept.
-   */
-  const [sourceState, setSourceState] = useState<Record<WireSource, WireSourceState>>({
-    news: { freshness: 'live', fetchedAt: null, count: 0 },
-    openrouter: { freshness: 'live', fetchedAt: null, count: 0 },
-    huggingface: { freshness: 'live', fetchedAt: null, count: 0 },
-  });
-
-  const [loading, setLoading] = useState<boolean>(true);
-  const [activeFeedTab, setActiveFeedTab] = useState<WireSource>('news');
-  const [filterTag, setFilterTag] = useState<string>('all');
-  const [openRouterLimit, setOpenRouterLimit] = useState<number>(WIRE_PAGE_SIZE);
-
+  // Each source goes on screen when it answers; a slow one holds up only itself.
+  // A source that cannot be read resolves to a sample, so these never reject.
   const loadData = async () => {
-    setLoading(true);
-    try {
-      const [newsResult, openRouterResult, hfResult] = await Promise.allSettled([
-        fetchLiveAINews(),
-        fetchLiveOpenRouterModels(),
-        fetchHuggingFaceTrending(),
-      ]);
-
-      if (newsResult.status === 'fulfilled') {
-        setNews(newsResult.value.data);
-        setSourceState((prev) => ({
-          ...prev,
-          news: {
-            freshness: newsResult.value.freshness,
-            fetchedAt: new Date(newsResult.value.fetchedAt).getTime(),
-            count: newsResult.value.data.length,
-          },
-        }));
-      }
-      if (openRouterResult.status === 'fulfilled') {
-        setOpenRouterModels(openRouterResult.value.data);
-        setSourceState((prev) => ({
-          ...prev,
-          openrouter: {
-            freshness: openRouterResult.value.freshness,
-            fetchedAt: new Date(openRouterResult.value.fetchedAt).getTime(),
-            count: openRouterResult.value.data.length,
-          },
-        }));
+    setIsLoading(true);
+    await Promise.allSettled([
+      fetchLiveAINews().then(setNews),
+      fetchLiveOpenRouterModels().then((reading) => {
+        setRouter(reading);
         // A fresh reading may hold fewer entries than the last one.
-        setOpenRouterLimit(WIRE_PAGE_SIZE);
-      }
-      if (hfResult.status === 'fulfilled') {
-        setHfTrending(hfResult.value.data);
-        setSourceState((prev) => ({
-          ...prev,
-          huggingface: {
-            freshness: hfResult.value.freshness,
-            fetchedAt: new Date(hfResult.value.fetchedAt).getTime(),
-            count: hfResult.value.data.length,
-          },
-        }));
-      }
-    } finally {
-      setLoading(false);
-    }
+        setLimit(WIRE_PAGE_SIZE);
+      }),
+      fetchHuggingFaceTrending().then(setHub),
+    ]);
+    setIsLoading(false);
   };
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, []);
 
-  const filteredNews = news.filter((item) => {
-    if (filterTag === 'all') return true;
-    return item.tag.toLowerCase() === filterTag.toLowerCase();
-  });
-
-  const statuses: Record<WireSource, WireSourceStatus> = {
-    news: describeSource('news', sourceState.news),
-    openrouter: describeSource('openrouter', sourceState.openrouter),
-    huggingface: describeSource('huggingface', sourceState.huggingface),
+  const readings = { news, openrouter: router, huggingface: hub };
+  const statuses = {
+    news: describeSource('news', stateOf(news)),
+    openrouter: describeSource('openrouter', stateOf(router)),
+    huggingface: describeSource('huggingface', stateOf(hub)),
   };
+  const reading = readings[tab];
+  const status = statuses[tab];
+  const sourceName = TABS.find(({ id }) => id === tab)!.label.replace(' Hub', '');
 
-  const activeStatus = statuses[activeFeedTab];
-  const shownOpenRouter = visibleSlice(openRouterModels, openRouterLimit);
+  const stories = (news?.data ?? []).filter((story) => topic === 'all' || story.tag === topic);
+  const models = router?.data ?? [];
+  const shown = visibleSlice(models, limit);
 
-  return (
-    <div className="animate-fade-in u-flex u-column u-gap-5">
-      {/* Feed Sub-Header */}
-      <div className="u-flex u-items-center u-between u-wrap u-gap-4 u-radius-lg u-border" style={{ background: 'var(--bg-secondary)', padding: '0.85rem 1.25rem' }}>
-        <div className="wire-tabs-bar">
-          <button
-            type="button"
-            className={`pill-btn wire-tab ${activeFeedTab === 'news' ? 'active' : ''}`}
-            onClick={() => setActiveFeedTab('news')}
-          >
-            <Flame size={14} />
-            <span>AI Release Wire ({news.length})</span>
-            <WireStatusBadge status={statuses.news} />
-          </button>
+  const retry = (
+    <button type="button" className="btn" onClick={isLoading ? undefined : loadData} aria-disabled={isLoading}>
+      <RefreshCw className={isLoading ? 'spin' : undefined} aria-hidden="true" />
+      {isLoading ? 'Trying' : 'Try again'}
+    </button>
+  );
 
-          <button
-            type="button"
-            className={`pill-btn wire-tab ${activeFeedTab === 'openrouter' ? 'active' : ''}`}
-            onClick={() => setActiveFeedTab('openrouter')}
-          >
-            <Globe size={14} />
-            <span>OpenRouter Hub ({openRouterModels.length})</span>
-            <WireStatusBadge status={statuses.openrouter} />
-          </button>
-
-          <button
-            type="button"
-            className={`pill-btn wire-tab ${activeFeedTab === 'huggingface' ? 'active' : ''}`}
-            onClick={() => setActiveFeedTab('huggingface')}
-          >
-            <Rss size={14} />
-            <span>Hugging Face Trending ({hfTrending.length})</span>
-            <WireStatusBadge status={statuses.huggingface} />
-          </button>
-        </div>
-
-        <div className="u-flex u-items-center u-gap-2">
-          <button
-            className="btn-secondary"
-            onClick={loadData}
-            disabled={loading}
-            style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
-          >
-            <RefreshCw size={13} className={loading ? 'spin' : ''} />
-            <span>{loading ? 'Refreshing...' : 'Refresh Live Feed'}</span>
-          </button>
-        </div>
+  let entries: ReactNode;
+  if (!reading) {
+    entries = (
+      <div className="wire-loading" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((row) => (
+          <i key={row} />
+        ))}
       </div>
-
-      {/* Where the entries on this tab came from. */}
-      <p className={`wire-source-note ${activeStatus.illustrative ? 'illustrative' : ''}`}>
-        {activeStatus.detail}
-        {activeStatus.readAt && <span className="wire-clock"> {activeStatus.readAt}.</span>}
-      </p>
-
-      {/* Main Tab 1: AI News Wire */}
-      {activeFeedTab === 'news' && (
-        <div className="u-flex u-column u-gap-4">
-          <div className="u-flex u-wrap" style={{ gap: '0.4rem' }}>
-            {['all', 'Model Drop', 'Open Source', 'Benchmark', 'Research', 'Ecosystem'].map((tag) => (
-              <button
-                key={tag}
-                className={`pill-btn ${filterTag === tag ? 'active' : ''} u-text-xs`}
-                style={{ padding: '0.25rem 0.6rem' }}
-                onClick={() => setFilterTag(tag)}
-              >
-                {tag === 'all' ? 'All Live Stories' : tag}
-              </button>
-            ))}
-          </div>
-
-          <div className="news-feed-list">
-            {filteredNews.map((item) => (
-              <a
-                key={item.id}
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className="news-item-card"
-              >
-                <div className="news-content">
-                  <div className="u-flex u-items-center u-gap-2">
-                    <span className="news-tag">{item.tag}</span>
-                    <span className="u-text-xs u-muted">{item.source} • {item.timeAgo}</span>
-                  </div>
-                  <h4 className="news-title">{item.title}</h4>
-                </div>
-
-                <div className="u-flex u-items-center" style={{ gap: '0.85rem' }}>
-                  {item.points !== undefined && item.points > 0 && (
-                    <span className="u-text-xs u-secondary u-flex u-items-center" style={{ gap: '0.2rem' }}>
-                      <Flame size={12} />
-                      <strong>{item.points}</strong>
-                    </span>
-                  )}
-                  {item.commentsCount !== undefined && item.commentsCount > 0 && (
-                    <span className="u-text-xs u-muted u-flex u-items-center" style={{ gap: '0.2rem' }}>
-                      <MessageSquare size={12} />
-                      <span>{item.commentsCount}</span>
-                    </span>
-                  )}
-                  <ArrowUpRight size={15} className="u-muted" />
-                </div>
-              </a>
-            ))}
-          </div>
+    );
+  } else if (status.illustrative) {
+    // The stand-in entries are never shown: they are not news.
+    entries = (
+      <div className="empty">
+        <h2>{sourceName} could not be reached</h2>
+        <p>There is nothing current to show from it. The connection may be blocked or the service may be down.</p>
+        {retry}
+      </div>
+    );
+  } else if (reading.data.length === 0) {
+    entries = (
+      <div className="empty">
+        <h2>Nothing from {sourceName} right now</h2>
+        <p>It answered, but with an empty list.</p>
+        {retry}
+      </div>
+    );
+  } else if (tab === 'news') {
+    entries = (
+      <>
+        <div className="pills" role="group" aria-label="Filter stories">
+          {TOPICS.map(({ tag, label }) => (
+            <button key={tag} type="button" className="pill" aria-pressed={topic === tag} onClick={() => setTopic(tag)}>
+              {label}
+            </button>
+          ))}
         </div>
-      )}
-
-      {/* Main Tab 2: Live OpenRouter Hub */}
-      {activeFeedTab === 'openrouter' && (
-        <div className="u-flex u-column u-gap-3">
-          <p className="u-text-sm u-muted">
-            The model catalogue from the OpenRouter API, with its pricing and context lengths.
-          </p>
-
-          {/* How much of the catalogue is on screen. */}
-          <div className="u-flex u-items-center u-between u-wrap u-gap-3">
-            <span className="wire-window-count">{describeWindow(shownOpenRouter.length, openRouterModels.length)}</span>
-            {shownOpenRouter.length < openRouterModels.length && (
-              <button
-                className="btn-secondary u-flex u-items-center"
-                style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem', gap: '0.35rem' }}
-                onClick={() => setOpenRouterLimit((limit) => nextLimit(limit, openRouterModels.length))}
-              >
-                <span>Show {Math.min(WIRE_PAGE_SIZE, openRouterModels.length - shownOpenRouter.length)} more</span>
-                <ChevronDown size={13} />
-              </button>
-            )}
+        {stories.length > 0 ? (
+          <ul className="wire-list">
+            {stories.map((story) => (
+              <Entry key={story.id} href={story.url} title={story.title} note={`${story.source}, ${story.timeAgo}`}>
+                {Boolean(story.points) && <span>{story.points === 1 ? '1 point' : `${story.points} points`}</span>}
+                {Boolean(story.commentsCount) && (
+                  <span className="sec">
+                    {story.commentsCount === 1 ? '1 comment' : `${story.commentsCount} comments`}
+                  </span>
+                )}
+              </Entry>
+            ))}
+          </ul>
+        ) : (
+          <div className="empty">
+            <h2>No stories of this kind</h2>
+            <p>None of the latest stories fit this filter.</p>
+            <button type="button" className="btn" onClick={() => setTopic('all')}>
+              Show all stories
+            </button>
           </div>
-
-          <div className="models-grid">
-            {shownOpenRouter.map((orm) => {
-              const promptCost = (parseFloat(orm.pricing.prompt || '0') * 1000000).toFixed(2);
-              const compCost = (parseFloat(orm.pricing.completion || '0') * 1000000).toFixed(2);
-              const isFree = promptCost === '0.00' && compCost === '0.00';
-
-              return (
-                <div key={orm.id} className="model-card u-p-4 u-gap-3" >
-                  <div className="u-flex u-items-start u-between">
-                    <div>
-                      <h4 className="u-text-l u-bold">{orm.name || orm.id}</h4>
-                      <span className="mono u-text-xs u-muted" >{orm.id}</span>
-                    </div>
-                    {isFree ? (
-                      <span className="tag-badge new">100% FREE</span>
-                    ) : (
-                      <span className="tag-badge badge-pill">${promptCost} / ${compCost} /1M</span>
-                    )}
-                  </div>
-                  <p className="u-secondary" style={{ fontSize: '0.78rem', lineClamp: 2 }}>
-                    {orm.description || 'Live API model accessible via OpenRouter.'}
-                  </p>
-                  <div className="u-flex u-items-center u-between u-text-xs u-pt-2" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                    <span className="u-muted">
-                      Context: <strong className="mono u-primary" >{orm.context_length?.toLocaleString()} tok</strong>
-                    </span>
-                    <a
-                      href={`https://openrouter.ai/${orm.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="action-btn-sm"
-                    >
-                      <span>Open in OpenRouter</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Main Tab 3: Hugging Face Trending */}
-      {activeFeedTab === 'huggingface' && (
-        <div className="u-flex u-column u-gap-3">
-          <p className="u-text-sm u-muted">
-            Trending open-weight models and fine-tunes currently dominating the Hugging Face Hub.
-          </p>
-          {!loading && hfTrending.length === 0 ? (
-            <div className="wire-empty-state">
-              <Rss size={28} className="u-muted" aria-hidden="true" />
-              <div>
-                <h4 className="u-text-md u-bold u-primary">No trending Hugging Face releases available</h4>
-                <p className="u-text-sm u-muted u-mt-1">
-                  The Hugging Face Hub feed could not be loaded or returned no releases right now.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={loadData}
-                style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
-              >
-                <RefreshCw size={13} />
-                <span>Retry Live Feed</span>
-              </button>
-            </div>
-          ) : (
-            <div className="models-grid">
-              {hfTrending.map((hf) => (
-                <div key={hf.id} className="model-card u-p-4 u-gap-2" >
-                  <div className="u-flex u-items-center u-between">
-                    <h4 className="mono u-text-s u-bold" >{hf.id}</h4>
-                    <span className="tag-badge badge-pill">Trending</span>
-                  </div>
-                  <div className="u-flex u-items-center u-between u-mt-2 u-text-xs u-muted">
-                    <span>Downloads: <strong className="u-primary">{hf.downloads?.toLocaleString() || 0}</strong></span>
-                    <span>Likes: <strong className="u-amber">{hf.likes?.toLocaleString() || 0}</strong></span>
-                    <a
-                      href={`https://huggingface.co/${hf.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="action-btn-sm"
-                    >
-                      <span>View Model</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
+        )}
+      </>
+    );
+  } else if (tab === 'openrouter') {
+    const left = models.length - shown.length;
+    entries = (
+      <>
+        <p className="sec">
+          Every model OpenRouter serves. Prices are US dollars per million tokens, input then output.
+        </p>
+        <ul className="wire-list">
+          {shown.map((model) => (
+            <Entry
+              key={model.id}
+              href={`https://openrouter.ai/${model.id}`}
+              lab={namespaceOf(model.id)}
+              title={(model.name || model.id).replace(/^[^:]{1,48}:\s+/, '')}
+              note={model.id}
+            >
+              <span>{priceText(model) ?? <span className="sec">No price</span>}</span>
+              <span className="sec">
+                {model.context_length > 0 ? `${formatContextWindow(model.context_length)} context` : 'Context unknown'}
+              </span>
+            </Entry>
+          ))}
+        </ul>
+        <div className="wire-more">
+          <span className="wire-window-count" role="status">
+            {describeWindow(shown.length, models.length)}
+          </span>
+          {left > 0 && (
+            <button
+              type="button"
+              className="btn wire-next"
+              onClick={(event) => {
+                keepFocus(event.currentTarget, '.wire-next');
+                setLimit((now) => nextLimit(now, models.length));
+              }}
+            >
+              Show {Math.min(WIRE_PAGE_SIZE, left)} more
+            </button>
           )}
         </div>
-      )}
+      </>
+    );
+  } else {
+    entries = (
+      <>
+        <p className="sec">The most downloaded models on the Hugging Face Hub.</p>
+        <ul className="wire-list">
+          {(hub?.data ?? []).map((model) => (
+            <Entry
+              key={model.id}
+              href={`https://huggingface.co/${model.id}`}
+              lab={namespaceOf(model.id)}
+              title={model.id.slice(model.id.indexOf('/') + 1)}
+              note={namespaceOf(model.id)}
+            >
+              <span>{(model.downloads ?? 0).toLocaleString('en-US')} downloads</span>
+              <span className="sec">{(model.likes ?? 0).toLocaleString('en-US')} likes</span>
+            </Entry>
+          ))}
+        </ul>
+      </>
+    );
+  }
+
+  return (
+    <div className="page wire-page">
+      <header className="page-head">
+        <div>
+          <h1>Live Wire</h1>
+          <p>What is being posted, served and downloaded right now.</p>
+        </div>
+        <button type="button" className="btn" onClick={isLoading ? undefined : loadData} aria-disabled={isLoading}>
+          <RefreshCw className={isLoading ? 'spin' : undefined} aria-hidden="true" />
+          {isLoading ? 'Refreshing' : 'Refresh'}
+        </button>
+      </header>
+
+      <div className="pills" role="group" aria-label="Source">
+        {TABS.map(({ id, label }) => (
+          <button key={id} type="button" className="pill" aria-pressed={tab === id} onClick={() => setTab(id)}>
+            {label}
+            <span className="n wire-status">{readings[id] ? statuses[id].label : 'Reading'}</span>
+          </button>
+        ))}
+      </div>
+
+      <p className="wire-source-note" role="status">
+        {reading ? status.detail : `Reading ${sourceName}.`}
+        {reading && status.readAt && !status.illustrative && <span className="wire-clock"> {status.readAt}.</span>}
+      </p>
+
+      {entries}
     </div>
   );
 };

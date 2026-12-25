@@ -1,7 +1,10 @@
 import {
   canonicalModelId,
+  isNonPrimaryRoutingVariant,
+  isOpenRouterFloatingAlias,
   classify,
   isNoteworthy,
+  isWithinCatalogue,
   toModelRecord,
   type NoteworthyPolicy,
   type OpenRouterModel,
@@ -47,16 +50,25 @@ export function ingestOpenRouter({
   existingIds,
   now,
   policy = DEFAULT_POLICY,
-  limit = 30,
+  limit = Infinity,
 }: IngestOptions): IngestResult {
   const benchmarkIndex = indexBenchmarkRows(benchmarkRows);
   const observedAt = now.toISOString();
 
   // Deduplicate noteworthy models by canonical base slug before capping at `limit`,
   // preferring canonical non-`:free` endpoints over `:free` siblings when both exist.
+  // A release is admitted when any of its endpoints is. Judging each endpoint
+  // alone let a `:free` sibling in and kept the paid one out, so a model with a
+  // price was listed as free.
+  const admittedKeys = new Set(
+    models
+      .filter((model) => isWithinCatalogue(model, now, policy) && isNoteworthy(model, now, policy))
+      .map((model) => canonicalModelId(model.id).toLowerCase())
+  );
   const byCanonicalId = new Map<string, OpenRouterModel>();
   for (const model of models) {
-    if (!isNoteworthy(model, now, policy)) continue;
+    if (isOpenRouterFloatingAlias(model.id) || isNonPrimaryRoutingVariant(model.id)) continue;
+    if (!admittedKeys.has(canonicalModelId(model.id).toLowerCase())) continue;
 
     const canonicalKey = canonicalModelId(model.id).toLowerCase();
     const existing = byCanonicalId.get(canonicalKey);

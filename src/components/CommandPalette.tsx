@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CornerDownLeft, Cpu, Moon, RefreshCw, Search, Sun } from 'lucide-react';
+import { RefreshCw, Search, SunMoon } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
-import type { AppPage } from './nav/items';
+import { NAV_ITEMS, type AppPage } from './nav/items';
 import { rankByMatch } from '../utils/fuzzy';
+import { ModelLogo } from './BrandMark';
+import { Dialog } from './Dialog';
+import './CommandPalette.css';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -23,11 +26,23 @@ interface PaletteEntry {
   run: () => void;
 }
 
+const searchText = (entry: PaletteEntry) => `${entry.label} ${entry.hint ?? ''} ${entry.group}`;
+
+/** Bring each group's entries together, the group with the best match first. */
+function byGroup(entries: PaletteEntry[]): [string, PaletteEntry[]][] {
+  const groups = new Map<string, PaletteEntry[]>();
+  for (const entry of entries) {
+    const group = groups.get(entry.group);
+    if (group) group.push(entry);
+    else groups.set(entry.group, [entry]);
+  }
+  return [...groups];
+}
+
 /**
- * The command palette.
- *
- * A reader who knows what they want should not have to hunt for it: one
- * keystroke opens a search over the catalogue and the application's commands.
+ * The command palette: one keystroke opens a search over the catalogue and
+ * the application's commands. Focus stays in the field; the arrows move the
+ * highlighted option.
  */
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
@@ -39,176 +54,121 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onRunSync,
 }) => {
   const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
+
+  const entries = useMemo<PaletteEntry[]>(
+    () => [
+      ...NAV_ITEMS.map(({ id, label, icon: Icon }) => ({
+        key: `nav-${id}`,
+        group: 'Go to',
+        label,
+        icon: <Icon />,
+        run: () => onNavigate(id),
+      })),
+      { key: 'action-theme', group: 'Actions', label: 'Switch the theme', icon: <SunMoon />, run: onToggleTheme },
+      { key: 'action-sync', group: 'Actions', label: 'Check for new releases', icon: <RefreshCw />, run: onRunSync },
+      ...models.map((model) => ({
+        key: `model-${model.id}`,
+        group: 'Models',
+        label: model.name,
+        hint: model.creator,
+        icon: <ModelLogo model={model} />,
+        run: () => onOpenModel(model.id),
+      })),
+    ],
+    [models, onNavigate, onOpenModel, onRunSync, onToggleTheme]
+  );
+
+  const groups = useMemo(() => byGroup(rankByMatch(query, entries, searchText)), [entries, query]);
+  const results = groups.flatMap(([, group]) => group);
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      setActiveIndex(0);
-      // The input takes the focus, so the reader can type straight away.
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
-  }, [open]);
-
-  const commands = useMemo<PaletteEntry[]>(() => {
-    const navigation: PaletteEntry[] = [
-      { key: 'nav-models', group: 'Go to', label: 'Models', icon: <Cpu size={15} />, run: () => onNavigate('models') },
-      { key: 'nav-feed', group: 'Go to', label: 'Feed', icon: <Cpu size={15} />, run: () => onNavigate('feed') },
-      { key: 'nav-compare', group: 'Go to', label: 'Compare', icon: <Cpu size={15} />, run: () => onNavigate('compare') },
-      { key: 'nav-live', group: 'Go to', label: 'Live Wire', icon: <Cpu size={15} />, run: () => onNavigate('live') },
-      { key: 'nav-settings', group: 'Go to', label: 'Settings', icon: <Cpu size={15} />, run: () => onNavigate('settings') },
-    ];
-
-    const actions: PaletteEntry[] = [
-      {
-        key: 'action-theme',
-        group: 'Actions',
-        label: 'Switch the theme',
-        icon: <Sun size={15} />,
-        run: onToggleTheme,
-      },
-      {
-        key: 'action-sync',
-        group: 'Actions',
-        label: 'Sync the catalogue now',
-        icon: <RefreshCw size={15} />,
-        run: onRunSync,
-      },
-    ];
-
-    const modelEntries: PaletteEntry[] = models.map((model) => ({
-      key: `model-${model.id}`,
-      group: 'Models',
-      label: model.name,
-      hint: model.creator,
-      icon: <Cpu size={15} />,
-      run: () => onOpenModel(model.id),
-    }));
-
-    return [...navigation, ...actions, ...modelEntries];
-  }, [models, onNavigate, onOpenModel, onRunSync, onToggleTheme]);
-
-  const results = useMemo(() => {
-    const searchText = (entry: PaletteEntry) => `${entry.label} ${entry.hint ?? ''} ${entry.group}`;
-    return rankByMatch(query, commands, searchText);
-  }, [commands, query]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active, query]);
 
   if (!open) return null;
 
-  const runActive = () => {
-    const entry = results[activeIndex];
+  const run = (entry: PaletteEntry | undefined) => {
     if (!entry) return;
-    entry.run();
     onClose();
+    entry.run();
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') {
+    if (event.nativeEvent.isComposing) return;
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) {
       event.preventDefault();
-      onClose();
-      return;
-    }
-    if (event.key === 'ArrowDown') {
+      setActive((index) => (results.length ? (index + step + results.length) % results.length : 0));
+    } else if (event.key === 'Enter') {
       event.preventDefault();
-      setActiveIndex((index) => (results.length ? (index + 1) % results.length : 0));
-      return;
-    }
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      setActiveIndex((index) => (results.length ? (index - 1 + results.length) % results.length : 0));
-      return;
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      runActive();
+      run(results[active]);
     }
   };
 
-  let lastGroup = '';
-
   return (
-    <div className="modal-overlay palette-overlay" onClick={onClose}>
-      <div
-        className="modal-content palette-content"
-        onClick={(event) => event.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command palette"
-      >
-        <div className="palette-search">
-          <Search size={16} className="palette-search-icon" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            className="palette-input"
-            type="text"
-            placeholder="Search models, or type a command…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={onKeyDown}
-            aria-label="Search models and commands"
-            aria-controls="palette-results"
-          />
-          <kbd className="palette-hint">Esc</kbd>
-        </div>
+    <Dialog title="Command palette" bare className="palette" onClose={onClose} maxWidth={620}>
+      <div className="palette-search">
+        <Search aria-hidden="true" />
+        <input
+          type="text"
+          role="combobox"
+          data-autofocus
+          placeholder="Search models, or type a command"
+          aria-label="Search models and commands"
+          aria-expanded={results.length > 0}
+          aria-controls="palette-results"
+          aria-activedescendant={results[active] && `palette-${results[active].key}`}
+          aria-autocomplete="list"
+          autoComplete="off"
+          spellCheck={false}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActive(0);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <button type="button" className="link-btn" onClick={onClose}>
+          Close
+        </button>
+      </div>
 
-        <div className="palette-results" id="palette-results" ref={listRef} role="listbox">
-          {results.length === 0 && (
-            <p className="palette-empty">Nothing matches “{query}”.</p>
-          )}
-
-          {results.map((entry, index) => {
-            const showGroup = entry.group !== lastGroup;
-            lastGroup = entry.group;
-
-            return (
-              <div key={entry.key}>
-                {showGroup && <div className="palette-group">{entry.group}</div>}
-                <button
-                  type="button"
+      <div className="palette-results" id="palette-results" ref={list} role="listbox" aria-label="Results">
+        {groups.map(([group, members]) => (
+          <div key={group} role="group" aria-label={group}>
+            <div className="palette-group" aria-hidden="true">
+              {group}
+            </div>
+            {members.map((entry) => {
+              const index = results.indexOf(entry);
+              return (
+                <div
+                  key={entry.key}
+                  id={`palette-${entry.key}`}
                   role="option"
-                  aria-selected={index === activeIndex}
-                  className={`palette-item ${index === activeIndex ? 'active' : ''}`}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => {
-                    entry.run();
-                    onClose();
-                  }}
+                  aria-selected={index === active}
+                  className="palette-item"
+                  onPointerMove={() => index !== active && setActive(index)}
+                  onClick={() => run(entry)}
                 >
-                  <span className="palette-item-icon" aria-hidden="true">
+                  <span className="palette-icon" aria-hidden="true">
                     {entry.icon}
                   </span>
-                  <span className="palette-item-label">
-                    {entry.label}
-                    {entry.hint && <span className="palette-item-hint">{entry.hint}</span>}
-                  </span>
-                  {index === activeIndex && (
-                    <CornerDownLeft size={14} className="palette-item-enter" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="palette-footer">
-          <span>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> to move
-          </span>
-          <span>
-            <kbd>↵</kbd> to open
-          </span>
-          <span className="palette-footer-theme">
-            <Moon size={12} aria-hidden="true" /> theme
-          </span>
-        </div>
+                  <span className="palette-label">{entry.label}</span>
+                  {entry.hint && <span className="palette-hint">{entry.hint}</span>}
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
-    </div>
+      {results.length === 0 && (
+        <p className="palette-empty" role="status">
+          Nothing matches “{query.trim()}”.
+        </p>
+      )}
+    </Dialog>
   );
 };

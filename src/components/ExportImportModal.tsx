@@ -1,5 +1,6 @@
-import { useState, useRef } from 'react';
-import { X, Download, Upload, CheckCircle2, FileJson } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Download, Upload } from 'lucide-react';
+import { Dialog } from './Dialog';
 import type { UserPersonalData, ModelEntry } from '../types/model';
 import { exportUserDataJSON, importUserDataJSON } from '../services/storage';
 
@@ -14,120 +15,78 @@ export const ExportImportModal: React.FC<ExportImportModalProps> = ({
   onClose,
   userData,
   allModels,
-  onImportSuccess
+  onImportSuccess,
 }) => {
-  const [importStatus, setImportStatus] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [outcome, setOutcome] = useState<{ ok: boolean; text: string } | null>(null);
+  const file = useRef<HTMLInputElement>(null);
 
-  const handleExport = () => {
-    const json = exportUserDataJSON(userData, allModels);
-    const blob = new Blob([json], { type: 'application/json' });
+  const download = () => {
+    const blob = new Blob([exportUserDataJSON(userData, allModels)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `frontier-radar-backup-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `frontier-radar-backup-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
     URL.revokeObjectURL(url);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const restore = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const chosen = input.files?.[0];
+    if (!chosen) return;
+    const content = await chosen.text().catch(() => '');
+    // Cleared so the same file can be chosen again after it is corrected.
+    input.value = '';
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
-      const result = importUserDataJSON(content);
-      if (result.data) {
-        onImportSuccess(result.data);
-        setImportStatus(
-          result.rejectedModels > 0
-            ? `Backup restored — ${result.rejectedModels} unusable model${result.rejectedModels === 1 ? '' : 's'} skipped.`
-            : 'Backup restored successfully!'
-        );
-        setTimeout(() => {
-          onClose();
-        }, 1200);
-      } else {
-        setImportStatus(result.reason ?? 'The backup could not be read.');
-      }
-    };
-    reader.readAsText(file);
+    const { data, rejectedModels, reason } = importUserDataJSON(content);
+    if (!data) {
+      setOutcome({ ok: false, text: reason ?? 'The backup could not be read.' });
+      return;
+    }
+    onImportSuccess(data);
+    setOutcome({
+      ok: true,
+      text:
+        rejectedModels > 0
+          ? `Backup restored. ${rejectedModels} damaged ${rejectedModels === 1 ? 'release was' : 'releases were'} left out.`
+          : 'Backup restored.',
+    });
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content animate-slide-up" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
-        <div className="modal-header">
-          <div className="u-flex u-items-center u-gap-2">
-            <FileJson size={18} className="u-accent" />
-            <h3 className="u-text-xl u-bold">Personal Data Backup & Restore</h3>
+    <Dialog title="Back up and restore" onClose={onClose}>
+      <div className="form">
+        <p>
+          What you save here is kept in this browser and nowhere else. A backup file lets you move it or keep a copy.
+        </p>
+        <dl className="tally">
+          <div>
+            <dt>Saved</dt>
+            <dd>{userData.bookmarks.length}</dd>
           </div>
-          <button className="action-icon-btn" onClick={onClose}>
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="modal-body">
-          <p className="u-text-s u-secondary">
-            All your saved models, custom evaluation notes, ratings, and custom-added models are stored privately in your browser’s LocalStorage. You can export or import your data anytime.
-          </p>
-
-          <div className="u-grid u-gap-3 u-p-4 u-radius-md u-border" style={{ gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--bg-secondary)' }}>
-            <div className="u-center-text">
-              <div className="u-text-2xl u-heavy u-amber">{userData.bookmarks.length}</div>
-              <div className="u-text-xs u-muted">Bookmarked</div>
-            </div>
-            <div className="u-center-text">
-              <div className="u-text-2xl u-heavy u-accent">{Object.keys(userData.notes).length}</div>
-              <div className="u-text-xs u-muted">Personal Notes</div>
-            </div>
-            <div className="u-center-text">
-              <div className="u-text-2xl u-heavy u-emerald">{userData.customModels.length}</div>
-              <div className="u-text-xs u-muted">Custom Drops</div>
-            </div>
+          <div>
+            <dt>Notes</dt>
+            <dd>{Object.keys(userData.notes).length}</dd>
           </div>
-
-          <div className="u-flex u-column u-gap-3">
-            <button className="btn-primary u-center" onClick={handleExport}  style={{ padding: '0.65rem 1rem' }}>
-              <Download size={16} />
-              <span>Export & Download Backup (.JSON)</span>
-            </button>
-
-            <input
-              type="file"
-              accept=".json"
-              ref={fileInputRef}
-              style={{ display: 'none' }}
-              onChange={handleFileChange}
-            />
-
-            <button
-              className="btn-secondary u-center"
-              onClick={() => fileInputRef.current?.click()}
-               style={{ padding: '0.65rem 1rem' }}
-            >
-              <Upload size={16} />
-              <span>Import & Restore Backup</span>
-            </button>
+          <div>
+            <dt>Added by you</dt>
+            <dd>{userData.customModels.length}</dd>
           </div>
-
-          {importStatus && (
-            <div className="u-flex u-items-center u-gap-2 u-text-s" style={{ color: importStatus.includes('success') ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
-              <CheckCircle2 size={16} />
-              <span>{importStatus}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="modal-footer">
-          <button className="btn-secondary" onClick={onClose}>
-            Close
-          </button>
-        </div>
+        </dl>
+        <button type="button" className="btn btn-main" onClick={download}>
+          <Download aria-hidden="true" />
+          Download a backup
+        </button>
+        <button type="button" className="btn" onClick={() => file.current?.click()}>
+          <Upload aria-hidden="true" />
+          Restore from a file
+        </button>
+        <input ref={file} type="file" accept=".json" hidden onChange={restore} aria-label="Backup file" />
+        <p>Restoring replaces everything saved in this browser now.</p>
+        <div role="status">{outcome && <p className={outcome.ok ? 'form-good' : 'form-error'}>{outcome.text}</p>}</div>
       </div>
-    </div>
+    </Dialog>
   );
 };

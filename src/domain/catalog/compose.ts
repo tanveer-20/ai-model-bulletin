@@ -21,6 +21,16 @@ function releaseKey(model: ModelEntry): string {
   return `${canonicalCreatorName(model.creator)}|${displayName(model).toLowerCase().replace(/\s+/g, ' ')}`;
 }
 
+/** The same release by its slug: `kimi-k3` is `moonshotai/kimi-k3`, whatever is added to its name. */
+function slugKey(model: ModelEntry): string {
+  const source = model.stableId?.startsWith('openrouter:') ? model.stableId.split('/').pop()! : model.id;
+  const slug = source
+    .replace(/:.*$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-');
+  return `${canonicalCreatorName(model.creator)}|${slug}`;
+}
+
 /**
  * The entry as every view should print it: the registry's label for its lab
  * ("Meta" → "Meta AI"), and its readable name (no "Vendor:" line, no
@@ -130,9 +140,13 @@ export function composeCatalog({
   // second time. A synced copy of a curated release is folded into the
   // curated entry: the curated text stands, and any reading only the copy
   // could take is carried across.
-  const curatedByName = new Map(bundled.map((model) => [releaseKey(model), model.id]));
+  const curatedBy = new Map(
+    bundled.flatMap((model) => [releaseKey(model), slugKey(model)].map((key) => [key, model.id]))
+  );
   for (const incoming of synced) {
-    const curatedId = map.has(incoming.id) ? undefined : curatedByName.get(releaseKey(incoming));
+    const curatedId = map.has(incoming.id)
+      ? undefined
+      : (curatedBy.get(releaseKey(incoming)) ?? curatedBy.get(slugKey(incoming)));
     const curated = curatedId ? map.get(curatedId) : undefined;
     if (curatedId && curated) {
       map.set(curatedId, carryReadings(curated, settle(incoming)));

@@ -1,6 +1,7 @@
 import type { ModelEntry } from '../../types/model';
 import { syncState } from '../catalog/legacy';
 import { measurementValue } from '../measurements';
+import { priceOf } from './present';
 import { BENCHMARK_KEYS } from '../types';
 
 /**
@@ -13,16 +14,7 @@ import { BENCHMARK_KEYS } from '../types';
  */
 
 export type CategoryFacet =
-  | 'all'
-  | 'new'
-  | 'saved'
-  | 'measured'
-  | 'frontier'
-  | 'open-weight'
-  | 'reasoning'
-  | 'coding'
-  | 'multimodal'
-  | 'free';
+  'all' | 'new' | 'saved' | 'measured' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'free';
 
 export type SortOption = 'latest' | 'sweBench' | 'gpqaDiamond' | 'elo' | 'oldest' | 'price' | 'context';
 
@@ -64,14 +56,14 @@ export const SORT_LABELS: Record<SortOption, string> = {
 };
 
 const CATEGORY_MATCHERS: Record<Exclude<CategoryFacet, 'all' | 'new' | 'saved'>, (model: ModelEntry) => boolean> = {
-  measured: (model) =>
-    BENCHMARK_KEYS.some((key) => measurementValue(model.benchmarks[key]) !== undefined),
+  measured: (model) => BENCHMARK_KEYS.some((key) => measurementValue(model.benchmarks[key]) !== undefined),
   frontier: (model) => model.categories.includes('frontier'),
-  'open-weight': (model) => model.categories.includes('open-weight'),
+  'open-weight': (model) => model.categories.includes('open-weight') || Boolean(model.links?.huggingFace),
   reasoning: (model) => model.categories.includes('reasoning'),
   coding: (model) => model.categories.includes('coding'),
-  multimodal: (model) => model.categories.includes('multimodal'),
-  free: (model) => model.pricing.isFreeTier,
+  multimodal: (model) =>
+    model.categories.includes('multimodal') || /image|video|audio/.test(model.specs.modality?.split('->')[0] ?? ''),
+  free: (model) => priceOf(model).kind === 'free',
 };
 
 export interface FilterContext {
@@ -88,25 +80,26 @@ export function isNewRelease(releaseDate: string, now: Date): boolean {
   return now.getTime() - released <= 30 * 86_400_000;
 }
 
-export function matchesQuery(model: ModelEntry, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[-_\s]+/g, ' ')
+    .trim();
 
-  return (
-    model.name.toLowerCase().includes(q) ||
-    model.creator.toLowerCase().includes(q) ||
-    model.badge.toLowerCase().includes(q) ||
-    model.headline.toLowerCase().includes(q) ||
-    model.specs.architecture.toLowerCase().includes(q) ||
-    model.specs.license.toLowerCase().includes(q)
-  );
+/** Every word typed has to appear, so "gpt 5.6" finds GPT-5.6 Sol. */
+export function matchesQuery(model: ModelEntry, query: string): boolean {
+  const asked = words(query);
+  if (!asked) return true;
+
+  const said = [model.name, model.creator, model.badge, model.headline];
+  // A synced release has its architecture and licence padded in, and a search
+  // for the padding would match nearly everything.
+  if (syncState(model) === 'none') said.push(model.specs.architecture, model.specs.license);
+  const text = words(said.join(' '));
+  return asked.split(' ').every((word) => text.includes(word));
 }
 
-export function matchesFilter(
-  model: ModelEntry,
-  filter: RadarFilter,
-  context: FilterContext
-): boolean {
+export function matchesFilter(model: ModelEntry, filter: RadarFilter, context: FilterContext): boolean {
   if (!matchesQuery(model, filter.query)) return false;
 
   if (filter.creator !== 'all' && model.creator !== filter.creator) return false;
@@ -133,8 +126,7 @@ export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[]
       return sorted.sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
     case 'sweBench':
       return sorted.sort(
-        (a, b) =>
-          (measurementValue(b.benchmarks.sweBench) ?? 0) - (measurementValue(a.benchmarks.sweBench) ?? 0)
+        (a, b) => (measurementValue(b.benchmarks.sweBench) ?? 0) - (measurementValue(a.benchmarks.sweBench) ?? 0)
       );
     case 'gpqaDiamond':
       return sorted.sort((a, b) => {
@@ -148,8 +140,7 @@ export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[]
     case 'elo':
       return sorted.sort(
         (a, b) =>
-          (measurementValue(b.benchmarks.chatbotArenaElo) ?? 0) -
-          (measurementValue(a.benchmarks.chatbotArenaElo) ?? 0)
+          (measurementValue(b.benchmarks.chatbotArenaElo) ?? 0) - (measurementValue(a.benchmarks.chatbotArenaElo) ?? 0)
       );
     case 'price': {
       // A release with no published price sorts last. It is not free, and it
@@ -171,11 +162,7 @@ export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[]
   }
 }
 
-export function applyFilter(
-  models: ModelEntry[],
-  filter: RadarFilter,
-  context: FilterContext
-): ModelEntry[] {
+export function applyFilter(models: ModelEntry[], filter: RadarFilter, context: FilterContext): ModelEntry[] {
   return sortModels(
     models.filter((model) => matchesFilter(model, filter, context)),
     filter.sort

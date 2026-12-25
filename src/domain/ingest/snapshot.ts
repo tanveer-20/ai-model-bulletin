@@ -17,12 +17,7 @@ export interface SnapshotOptions {
  * unreachable, so it is built by the same pipeline that builds the live
  * catalogue — and, like it, it contains only what was actually measured.
  */
-export function buildSnapshot({
-  models,
-  benchmarkRows = [],
-  now,
-  limit = 30,
-}: SnapshotOptions): ModelEntry[] {
+export function buildSnapshot({ models, benchmarkRows = [], now, limit }: SnapshotOptions): ModelEntry[] {
   const result = ingestOpenRouter({
     models,
     benchmarkRows,

@@ -9,41 +9,57 @@ import {
   getLastSyncTime,
   type RemoteCatalogState,
 } from './services/dailySync';
+import { Radio } from 'lucide-react';
 import { useSession } from './services/session';
+import { carryLogo } from './services/motion';
 import { useRoute, type AppPage } from './services/router';
 import { INITIAL_MODELS } from './data/modelsData';
 import { composeCatalog } from './domain/catalog/compose';
 import { withCuratedProvenance } from './domain/catalog/curated';
 import { AppNav } from './components/AppNav';
+import { Toast } from './components/Toast';
 import { ModelsPage } from './components/ModelsPage';
 import { CommandPalette } from './components/CommandPalette';
-import { LoginPage } from './components/LoginPage';
-import './App.css';
-import './styles/utilities.css';
 
 /**
  * Everything the reader does not arrive on is fetched when they arrive on it.
  *
  * The radar is the landing route and stays in the first bundle. The feed,
- * the comparison, the live wire, the settings and the detail page are each
+ * the comparison, the live wire, the settings and the release sheet are each
  * their own chunk, and the hundred and forty-six articles behind the feed
  * are fetched when the feed opens.
  */
 const KnowledgeFeed = lazy(() => import('./components/KnowledgeFeed').then((m) => ({ default: m.KnowledgeFeed })));
-const loadModelDetailPage = () => import('./components/ModelDetailPage');
+type SheetComponent = typeof import('./components/ReleaseSheet').ReleaseSheet;
+let loadedSheet: SheetComponent | null = null;
+const loadReleaseSheet = () =>
+  import('./components/ReleaseSheet').then((m) => {
+    loadedSheet = m.ReleaseSheet;
+    return m;
+  });
 const loadComparePage = () => import('./components/ComparePage');
-const ModelDetailPage = lazy(() => loadModelDetailPage().then((m) => ({ default: m.ModelDetailPage })));
+const LazyReleaseSheet = lazy(() => loadReleaseSheet().then((m) => ({ default: m.ReleaseSheet })));
+
+/**
+ * A lazy component suspends once even when its chunk is already here, and the
+ * logo's transition would have no sheet to land on. A loaded sheet is used
+ * directly, and the choice holds for as long as the sheet is open.
+ */
+const ReleaseSheet: React.FC<React.ComponentProps<SheetComponent>> = (props) => {
+  const [Sheet] = useState<React.ElementType>(() => loadedSheet ?? LazyReleaseSheet);
+  return <Sheet {...props} />;
+};
 const ComparePage = lazy(() => loadComparePage().then((m) => ({ default: m.ComparePage })));
 
 /**
  * The Radar's two next steps are a model's details and the comparison. Their
  * chunks are fetched once the browser is idle, so the first click does not
- * wait on a cold download behind a blank "Opening the details" screen.
+ * wait on a cold download.
  * The Feed is left out on purpose: its pool is the largest thing shipped.
  */
 function prefetchNextSteps(): () => void {
   const run = () => {
-    void loadModelDetailPage();
+    void loadReleaseSheet();
     void loadComparePage();
   };
   if (typeof window.requestIdleCallback === 'function') {
@@ -64,24 +80,52 @@ const ExportImportModal = lazy(() =>
 
 /** What the reader sees while a chunk is on its way. */
 const PageLoading: React.FC<{ label: string }> = ({ label }) => (
-  <div className="page-loading" role="status" aria-live="polite">
-    <span className="page-loading-dot" />
-    <span>{label}</span>
-  </div>
+  <p className="loading" role="status">
+    {label}
+  </p>
 );
 
-export function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    return (localStorage.getItem('frontier_radar_theme') as 'dark' | 'light') || 'dark';
-  });
-  const { route, navigate } = useRoute();
-  const activePage: AppPage = route.kind === 'page' ? route.page : 'models';
-  const [lastListPage, setLastListPage] = useState<AppPage>('models');
+type Theme = 'dark' | 'light';
+const THEME_KEY = 'frontier_radar_theme';
+
+const storedTheme = (): Theme | null => {
+  const stored = localStorage.getItem(THEME_KEY);
+  return stored === 'dark' || stored === 'light' ? stored : null;
+};
+
+/** The reader's choice, or the system's until they make one. */
+function useTheme(): [Theme, (theme: Theme) => void] {
+  const [theme, setTheme] = useState<Theme>(
+    () => storedTheme() ?? (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+  );
 
   useEffect(() => {
-    if (route.kind === 'page') {
-      setLastListPage(route.page);
-    }
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const system = window.matchMedia?.('(prefers-color-scheme: light)');
+    const follow = () => storedTheme() || setTheme(system.matches ? 'light' : 'dark');
+    system?.addEventListener('change', follow);
+    return () => system?.removeEventListener('change', follow);
+  }, []);
+
+  const choose = useCallback((next: Theme) => {
+    localStorage.setItem(THEME_KEY, next);
+    setTheme(next);
+  }, []);
+
+  return [theme, choose];
+}
+
+export function App() {
+  const [theme, setTheme] = useTheme();
+  // A release opens over the page it was opened from, which stays put.
+  const { route, page: activePage, navigate, closeRelease } = useRoute();
+  const isClosing = useRef(false);
+
+  useEffect(() => {
+    isClosing.current = false;
   }, [route]);
 
   useEffect(() => prefetchNextSteps(), []);
@@ -95,13 +139,6 @@ export function App() {
   // Auth state. The role comes from the account's server-side metadata, not
   // from the mere fact that a session exists.
   const { session, isAdmin } = useSession();
-  const [hasEnteredApp, setHasEnteredApp] = useState(() => {
-    return localStorage.getItem('aimb_entered') === 'true';
-  });
-
-  useEffect(() => {
-    if (session) setHasEnteredApp(true);
-  }, [session]);
 
   // Comparison state
   const [comparingIds, setComparingIds] = useState<string[]>([]);
@@ -123,17 +160,29 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Theme and Scroll Restoration
+  // A new page opens at the top. A release opens over its page, so the list
+  // behind it keeps its place.
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('frontier_radar_theme', theme);
-
-    // Prevent browser from jumping to bottom on refresh due to async model loading
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
-  }, [theme]);
+  }, [activePage]);
+
+  // The page fades out under the floating bars once it has moved beneath them.
+  useEffect(() => {
+    const onScroll = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 16);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // No dialog from the page the reader left stays open over the next.
+  useEffect(() => {
+    setIsAddModalOpen(false);
+    setIsExportModalOpen(false);
+    setIsPaletteOpen(false);
+  }, [route]);
 
   // Persist
   useEffect(() => {
@@ -217,13 +266,18 @@ export function App() {
         }
 
         setRemoteState(resolution.remoteState);
+        if (resolution.fallbackResult?.failed) {
+          setSyncedModels(resolution.fallbackResult.models);
+          if (!isSilent) showSyncToast('Could not reach OpenRouter. Showing the last saved catalogue.', 4000);
+          return;
+        }
         const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         setLastSyncTime(timeStr);
 
         if (resolution.remoteState === 'ready') {
           setDbModels(resolution.remoteModels);
           if (!isSilent) {
-            showSyncToast(`Catalog verified: ${resolution.remoteModels.length} releases live`);
+            showSyncToast('Up to date. No new releases.');
           }
           return;
         }
@@ -234,11 +288,12 @@ export function App() {
             const count = resolution.fallbackResult.newCount;
             showSyncToast(`${count} new ${count === 1 ? 'release' : 'releases'} indexed`, 4000);
           } else if (!isSilent) {
-            showSyncToast(`Catalog verified: ${resolution.fallbackResult.models.length} releases live`);
+            showSyncToast('Up to date. No new releases.');
           }
         }
       } finally {
-        if (mountedRef.current && isActive() && requestId === syncSeqRef.current) {
+        // Whoever asked may be gone, but the button they pressed is not.
+        if (mountedRef.current && requestId === syncSeqRef.current) {
           setIsSyncing(false);
         }
       }
@@ -284,8 +339,16 @@ export function App() {
     };
   }, [remoteState, autoSyncEnabled, autoSyncInterval, triggerDailySync]);
 
-  // Selected model for detail page
+  // The release on the sheet
   const selectedModel = route.kind === 'model' ? allModels.find((m) => m.id === route.modelId) || null : null;
+
+  // A link to a release the catalogue does not hold says so and shows the list.
+  const isUnknown = route.kind === 'model' && !selectedModel && remoteState !== 'loading' && !isSyncing;
+  useEffect(() => {
+    if (!isUnknown) return;
+    showSyncToast('That release is not in the catalogue.', 4000);
+    navigate({ kind: 'page', page: 'models' }, { replace: true });
+  }, [isUnknown, navigate, showSyncToast]);
 
   // Handlers
   const handleToggleBookmark = (id: string) => {
@@ -296,6 +359,10 @@ export function App() {
   };
 
   const handleToggleCompare = (id: string) => {
+    if (comparingIds.length >= 3 && !comparingIds.includes(id)) {
+      const dropped = allModels.find((model) => model.id === comparingIds[0]);
+      showSyncToast(`Three is the most. ${dropped?.name ?? 'The first release'} was taken out.`, 4000);
+    }
     setComparingIds((prev) => {
       if (prev.includes(id)) return prev.filter((item) => item !== id);
       if (prev.length >= 3) return [prev[1], prev[2], id];
@@ -322,164 +389,126 @@ export function App() {
   };
 
   const handleOpenModel = (id: string) => {
-    if (route.kind === 'page') {
-      setLastListPage(route.page);
-    }
-    navigate({ kind: 'model', modelId: id });
+    const isFirst = route.kind === 'page';
+    // From one release to another the sheet stays, so closing it still leads
+    // back to the list.
+    const open = () => navigate({ kind: 'model', modelId: id }, { replace: !isFirst });
+    if (isFirst) carryLogo(id, 'open', open);
+    else open();
   };
 
-  const handleBackToFeed = () => {
-    navigate({ kind: 'page', page: lastListPage });
+  const handleCloseModel = () => {
+    // The sheet is still there until its transition starts, and a second press
+    // on it would go back twice.
+    if (route.kind !== 'model' || isClosing.current) return;
+    isClosing.current = true;
+    carryLogo(route.modelId, 'close', closeRelease);
   };
 
   const handleNavigate = (page: AppPage) => {
     navigate({ kind: 'page', page });
   };
 
-  // Show login page if user hasn't entered the app yet
-  if (!hasEnteredApp) {
-    return (
-      <LoginPage
-        onSkip={() => {
-          setHasEnteredApp(true);
-          localStorage.setItem('aimb_entered', 'true');
-        }}
-        onSignedIn={() => {
-          setHasEnteredApp(true);
-          localStorage.setItem('aimb_entered', 'true');
-        }}
-      />
-    );
-  }
-
   return (
-    <div className="app-shell">
-      {/* One navigation, presented as a rail on a wide screen and a dock on
-          a narrow one. */}
+    <>
+      <div className="brand">
+        <Radio aria-hidden="true" />
+        <span>FrontierRadar</span>
+      </div>
       <AppNav activePage={activePage} onNavigate={handleNavigate} compareCount={comparingIds.length} />
 
-      <div className="app-main">
-        {/* Sync result, said plainly once */}
-        {syncToast && (
-          <div className="sync-toast-banner" role="status" aria-live="polite">
-            <span>{syncToast}</span>
-          </div>
+      {syncToast && <Toast key={syncToast}>{syncToast}</Toast>}
+
+      <main key={activePage}>
+        {activePage === 'models' && (
+          <ModelsPage
+            allModels={allModels}
+            userData={userData}
+            isSyncing={isSyncing}
+            lastSyncTime={lastSyncTime}
+            onOpenModel={handleOpenModel}
+            onRunSync={() => triggerDailySync(false)}
+            onToggleBookmark={handleToggleBookmark}
+            comparingIds={comparingIds}
+            onToggleCompare={handleToggleCompare}
+          />
         )}
 
-        {/* If a model is selected, show its detail page */}
-        {selectedModel ? (
-          <div className="page-transition" key={selectedModel.id}>
-            <Suspense fallback={<PageLoading label="Opening the details" />}>
-              <ModelDetailPage
-                model={selectedModel}
-                allModels={allModels}
-                isBookmarked={userData.bookmarks.includes(selectedModel.id)}
-                isComparing={comparingIds.includes(selectedModel.id)}
-                userNote={userData.notes[selectedModel.id]}
-                onBack={handleBackToFeed}
-                onToggleBookmark={handleToggleBookmark}
-                onToggleCompare={(id) => {
-                  handleToggleCompare(id);
-                  if (!comparingIds.includes(id)) {
-                    // If it was just added to compare, navigate to compare page
-                    handleNavigate('compare');
-                  }
-                }}
-                onSaveNote={handleSaveNote}
-                onOpenModel={handleOpenModel}
-              />
-            </Suspense>
-          </div>
-        ) : (
-          <div className="page-transition" key={activePage}>
-            {activePage === 'models' && (
-              <ModelsPage
-                allModels={allModels}
-                userData={userData}
-                isSyncing={isSyncing}
-                lastSyncTime={lastSyncTime}
-                onOpenModel={handleOpenModel}
-                onRunSync={() => triggerDailySync(false)}
-                onToggleBookmark={handleToggleBookmark}
-                theme={theme}
-                setTheme={setTheme}
-                onOpenAddModal={() => setIsAddModalOpen(true)}
-                comparingIds={comparingIds}
-                onToggleCompare={handleToggleCompare}
-                onNavigateToCompare={() => handleNavigate('compare')}
-                onOpenPalette={() => setIsPaletteOpen(true)}
-              />
-            )}
-
-            {activePage === 'feed' && (
-              <Suspense fallback={<PageLoading label="Opening the feed" />}>
-                <KnowledgeFeed isAdmin={isAdmin} />
-              </Suspense>
-            )}
-
-            {activePage === 'compare' && (
-              <Suspense fallback={<PageLoading label="Setting up the showdown" />}>
-                <ComparePage
-                  allModels={allModels}
-                  comparingIds={comparingIds}
-                  onToggleCompare={handleToggleCompare}
-                  onClearCompare={() => setComparingIds([])}
-                  onOpenModel={handleOpenModel}
-                />
-              </Suspense>
-            )}
-
-            {activePage === 'live' && (
-              <div className="feed-page">
-                <div className="feed-header">
-                  <div>
-                    <h1 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Live Wire</h1>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                      AI release news from Hacker News, ArXiv, and more
-                    </p>
-                  </div>
-                </div>
-                <Suspense fallback={<PageLoading label="Reading the wire" />}>
-                  <LiveWireFeed />
-                </Suspense>
-              </div>
-            )}
-
-            {activePage === 'settings' && (
-              <Suspense fallback={<PageLoading label="Opening the settings" />}>
-                <SettingsPage
-                  theme={theme}
-                  setTheme={setTheme}
-                  userData={userData}
-                  allModels={allModels}
-                  onOpenExportModal={() => setIsExportModalOpen(true)}
-                  onOpenAddModal={() => setIsAddModalOpen(true)}
-                  onToggleBookmark={handleToggleBookmark}
-                  onOpenModel={handleOpenModel}
-                  onSaveNote={handleSaveNote}
-                  isAdmin={isAdmin}
-                  autoSyncEnabled={autoSyncEnabled}
-                  setAutoSyncEnabled={setAutoSyncEnabled}
-                  autoSyncInterval={autoSyncInterval}
-                  setAutoSyncInterval={setAutoSyncInterval}
-                  lastSyncTime={lastSyncTime}
-                  isSyncing={isSyncing}
-                  onRunSync={() => triggerDailySync(false)}
-                  onLogout={async () => {
-                    if (session) {
-                      await supabase.auth.signOut();
-                    }
-                    setHasEnteredApp(false);
-                    localStorage.removeItem('aimb_entered');
-                  }}
-                />
-              </Suspense>
-            )}
-          </div>
+        {activePage === 'feed' && (
+          <Suspense fallback={<PageLoading label="Opening the feed" />}>
+            <KnowledgeFeed isAdmin={isAdmin} />
+          </Suspense>
         )}
-      </div>
 
-      {/* Modals */}
+        {activePage === 'compare' && (
+          <Suspense fallback={<PageLoading label="Setting up the showdown" />}>
+            <ComparePage
+              allModels={allModels}
+              comparingIds={comparingIds}
+              onToggleCompare={handleToggleCompare}
+              onStage={setComparingIds}
+              onOpenModel={handleOpenModel}
+            />
+          </Suspense>
+        )}
+
+        {activePage === 'live' && (
+          <Suspense fallback={<PageLoading label="Reading the wire" />}>
+            <LiveWireFeed />
+          </Suspense>
+        )}
+
+        {activePage === 'settings' && (
+          <Suspense fallback={<PageLoading label="Opening the settings" />}>
+            <SettingsPage
+              theme={theme}
+              setTheme={setTheme}
+              userData={userData}
+              allModels={allModels}
+              onOpenExportModal={() => setIsExportModalOpen(true)}
+              onOpenAddModal={() => setIsAddModalOpen(true)}
+              onToggleBookmark={handleToggleBookmark}
+              onOpenModel={handleOpenModel}
+              onSaveNote={handleSaveNote}
+              isAdmin={isAdmin}
+              autoSyncEnabled={autoSyncEnabled}
+              setAutoSyncEnabled={setAutoSyncEnabled}
+              autoSyncInterval={autoSyncInterval}
+              setAutoSyncInterval={setAutoSyncInterval}
+              lastSyncTime={lastSyncTime}
+              isSyncing={isSyncing}
+              onRunSync={() => triggerDailySync(false)}
+              onLogout={async () => {
+                if (session) await supabase.auth.signOut();
+              }}
+            />
+          </Suspense>
+        )}
+      </main>
+      <div className="edge edge-top" aria-hidden="true" />
+      <div className="edge edge-bottom" aria-hidden="true" />
+
+      {selectedModel && (
+        <Suspense fallback={null}>
+          <ReleaseSheet
+            model={selectedModel}
+            allModels={allModels}
+            isBookmarked={userData.bookmarks.includes(selectedModel.id)}
+            isComparing={comparingIds.includes(selectedModel.id)}
+            userNote={userData.notes[selectedModel.id]}
+            onClose={handleCloseModel}
+            onToggleBookmark={handleToggleBookmark}
+            onToggleCompare={handleToggleCompare}
+            onCompareWith={(ids) => {
+              setComparingIds(ids);
+              handleNavigate('compare');
+            }}
+            onSaveNote={handleSaveNote}
+            onOpenModel={handleOpenModel}
+          />
+        </Suspense>
+      )}
+
       {isPaletteOpen && (
         <CommandPalette
           open={isPaletteOpen}
@@ -506,7 +535,7 @@ export function App() {
           />
         </Suspense>
       )}
-    </div>
+    </>
   );
 }
 

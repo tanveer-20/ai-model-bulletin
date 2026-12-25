@@ -32,12 +32,12 @@ describe('describeSource', () => {
     expect(status.detail).toContain('OpenRouter');
   });
 
-  it('labels a sample as sample and says it is not current', () => {
+  it('says a source was unreachable when only a stand-in is held', () => {
     const status = describeSource('news', state({ freshness: 'sample' }));
 
-    expect(status.label).toBe('Sample');
+    expect(status.label).toBe('Unreachable');
     expect(status.illustrative).toBe(true);
-    expect(status.detail).toContain('illustrative rather than current');
+    expect(status.detail).toContain('Hacker News could not be reached');
   });
 
   it('copes with a source that has not been read yet', () => {

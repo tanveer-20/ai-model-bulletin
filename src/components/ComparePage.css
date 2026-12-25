@@ -1,0 +1,71 @@
+.compare-tools { display: flex; gap: 8px; }
+
+/* ---------- Choosing ---------- */
+.picker { margin-top: 20px; padding: 20px; border-radius: 28px; background: var(--fill); }
+.picker-head { display: flex; gap: 10px; }
+.picker-search { position: relative; flex: 1; }
+.picker-search svg { position: absolute; left: 15px; top: 15px; width: 18px; height: 18px; pointer-events: none; }
+.picker-search .input { padding-left: 44px; background: var(--bg); }
+.picker-head .btn { min-height: 48px; }
+.picker-note { margin: 12px 0 8px; color: var(--ink2); }
+.picker-none { padding: 32px 0; text-align: center; color: var(--ink2); overflow-wrap: anywhere; }
+.picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 4px 12px; max-height: min(420px, 52dvh); overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 3px; }
+.picker-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; border-radius: 16px; text-align: start; transition: background-color .15s; }
+.picker-list button > span:not(.logo) { flex: 1; }
+.picker-list .logo { width: 44px; }
+.picker-list .logo:not([data-plate]) { background: var(--bg); }
+.picker-list b { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.picker-list small { color: var(--ink2); font-size: .875rem; }
+.picker-list svg { flex: none; width: 18px; height: 18px; }
+.picker-list [aria-pressed='true'] { background: var(--fill2); }
+@media (hover: hover) { .picker-list button:not(:disabled):hover { background: var(--fill2); } }
+
+/* ---------- The table ---------- */
+.matrix { --logo: clamp(96px, 13vw, 168px); margin-top: 32px; }
+.matrix-row { display: grid; grid-template-columns: minmax(120px, 190px) repeat(var(--columns), minmax(0, 1fr)); gap: 0 28px; }
+/* The logos scroll away; the names stay, so a value never loses its release. */
+.matrix-head { position: sticky; z-index: 6; top: calc(64px - var(--logo)); padding-bottom: 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.compare-top { display: flex; align-items: start; justify-content: space-between; height: var(--logo); }
+.compare-logo { width: var(--logo); }
+.compare-logo > :not(.mark-square) { width: 50%; height: 50%; }
+.compare-name { margin-top: 14px; font-weight: 700; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.015em; text-align: start; overflow-wrap: anywhere; }
+@media (hover: hover) { .compare-name:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+.compare-col p { color: var(--ink2); font-size: .9375rem; }
+
+.matrix-group h2 { font-size: 1.25rem; padding: 36px 0 6px; letter-spacing: -.015em; }
+.matrix-group > .matrix-row { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.matrix-label { color: var(--ink2); }
+.matrix-cell { overflow-wrap: anywhere; text-wrap: pretty; }
+.matrix-cell small { display: block; color: var(--ink2); font-size: .8125rem; }
+.matrix-cell .bar { margin-top: 8px; height: 6px; }
+.matrix-cell li + li { margin-top: 4px; }
+.matrix-cell .none { color: var(--ink2); font-size: .9375rem; }
+.matrix-row:not(.is-wordy) .matrix-value { font-size: 1.0625rem; }
+.is-best .matrix-value { font-weight: 700; }
+.matrix-best { margin-inline-start: 8px; padding: 3px 7px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: .75rem; font-weight: 650; line-height: 1; vertical-align: 1px; }
+.matrix-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.matrix-links a { display: inline-flex; align-items: center; gap: 3px; font-weight: 550; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.matrix-links svg { width: 14px; height: 14px; }
+.matrix-gap { padding: 13px 0; color: var(--ink2); max-width: var(--measure); }
+.matrix-whose { display: none; }
+
+@media (max-width: 760px) {
+  .compare .page-head > div:first-child { flex-basis: 100%; }
+  .picker { margin-inline: calc(var(--pad) * -1 + 8px); padding: 14px; }
+  .matrix { --logo: min(22vw, 96px); margin-top: 22px; }
+  /* The attribute sits above its values, which leaves the columns the whole width. */
+  .matrix-row { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 0 12px; }
+  .matrix-corner { position: absolute; }
+  .matrix-head { top: calc(-6px - var(--logo) - 44px); padding-bottom: 10px; }
+  .compare-top { display: block; height: calc(var(--logo) + 44px); }
+  .compare-top .icon-btn { margin-left: -12px; }
+  .compare-name { margin-top: 0; padding-top: 14px; font-size: 1rem; }
+  .compare-col p { font-size: .8125rem; }
+  .matrix-label { grid-column: 1 / -1; font-size: .875rem; margin-bottom: 2px; }
+  .matrix-best { display: inline-block; margin: 0; }
+  .matrix-value { display: inline-block; margin-inline-end: 6px; }
+  .matrix-row:not(.is-wordy) .none { font-size: .875rem; }
+  /* Sentences are stacked, each under its release's name. */
+  .is-wordy .matrix-cell { grid-column: 1 / -1; padding: 5px 0; }
+  .matrix-whose { display: block; font-weight: 600; font-size: .9375rem; }
+}

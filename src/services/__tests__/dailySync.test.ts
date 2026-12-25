@@ -115,7 +115,10 @@ describe('runDailySync', () => {
       ])
     );
 
-    expect(loadSavedSyncedModels().map((m) => m.id)).toEqual(['synced-openai-gpt-x']);
+    const saved = loadSavedSyncedModels().map((m) => m.id);
+    expect(saved).toContain('synced-openai-gpt-x');
+    expect(saved).not.toContain('synced-openai-gpt-x-batch');
+    expect(saved).not.toContain('synced-legacy-batch');
 
     mockedFetch.mockResolvedValue([openRouterModel('vendor/fresh', 'Fresh')]);
     const result = await runDailySync(new Set<string>());

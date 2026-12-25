@@ -1,106 +1,41 @@
-/* ==========================================================================
-   Feed
-   ==========================================================================
-   The reading column is capped at a measure a person can read, and every
-   article says where it came from.
-   ========================================================================== */
-.feed-article-body {
-  /* About seventy characters a line: the width at which the eye can find the
-     next line without losing its place. */
-  max-width: 68ch;
-}
+/* One column, at a width a person can read. */
+.feed-page { max-width: calc(640px + 2 * var(--pad)); }
+.feed-list article { padding: 32px 0 28px; border-bottom: 1px solid var(--line); }
+.feed-list article:last-child { border: 0; }
+.feed-article-body { max-width: 600px; overflow-wrap: break-word; }
+.feed-article-body h2 { font-size: 1.5rem; line-height: 1.18; }
+.feed-article-body p { text-wrap: pretty; }
+.feed-summary { margin-top: 8px; font-size: 1.0625rem; color: var(--ink2); }
+.feed-full { margin-top: 18px; line-height: 1.6; animation: appear .25s var(--out); }
+.feed-full > * + * { margin-top: 14px; }
+.feed-full ul { list-style: disc; padding-left: 20px; }
+.feed-full li + li { margin-top: 6px; }
+.feed-full pre { overflow-x: auto; padding: 16px 18px; border-radius: 16px; background: var(--fill); font: .875rem/1.55 ui-monospace, 'SF Mono', Consolas, monospace; }
+.feed-tip { padding: 14px 18px; border-radius: 16px; background: var(--fill); }
 
-.feed-generated-badge {
-  align-self: flex-start;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
+.feed-byline { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 16px; font-size: .875rem; color: var(--ink2); }
+.feed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 14px; }
+.feed-actions .btn { margin-right: 8px; }
+.feed-action { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 99px; font-size: .9375rem; font-weight: 550; color: var(--ink2); white-space: nowrap; transition: background-color .15s, color .15s; }
+.feed-action svg { width: 17px; height: 17px; }
+.feed-action[aria-pressed='true'] { color: var(--ink); }
+.feed-action[aria-pressed='true'] .fills { fill: currentColor; }
+@media (hover: hover) { .feed-action:hover { background: var(--fill); color: var(--ink); } }
 
-/* Articles below the fold are not painted until they are close to it. The
-   browser still keeps them in the document, so the scrollbar stays honest,
-   but the work of laying them out is not done until they are needed. */
-article.model-tile {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
-}
+.feed-skeleton { height: 188px; margin-top: 28px; border-radius: 20px; background: var(--fill); }
+.feed-sentinel { height: 1px; }
+.feed-end { padding: 28px 0; text-align: center; color: var(--ink2); }
+.feed-end .link-btn { color: var(--ink); }
+.feed-end svg { width: 20px; height: 20px; }
 
-.feed-skeleton {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background-image: linear-gradient(
-    90deg,
-    var(--bg-secondary) 0%,
-    var(--bg-tertiary) 50%,
-    var(--bg-secondary) 100%
-  );
-  background-size: 200% 100%;
-  animation: feed-skeleton-shimmer 1.4s ease-in-out infinite;
-}
+.feed-publisher { display: grid; gap: 14px; justify-items: start; padding-bottom: 28px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.feed-publisher h2 { font-size: 1.25rem; }
+.feed-publisher .field { width: 100%; }
+.feed-publish-status { color: var(--good); font-weight: 550; }
+.feed-publish-status[data-failed] { color: var(--bad); }
+.feed-publish-status:empty { display: none; }
 
-@keyframes feed-skeleton-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .feed-skeleton {
-    animation: none;
-  }
-}
-
-.feed-share-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent-emerald);
-  background: var(--accent-emerald-subtle);
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-}
-
-.feed-scroll-top {
-  position: fixed;
-  right: 1rem;
-  bottom: 1.5rem;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-full);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-secondary);
-  border: none;
-  color: var(--text-primary);
-  box-shadow: var(--shadow-md);
-  cursor: pointer;
-  z-index: 950;
-  transition: transform var(--transition-fast), background-color var(--transition-fast);
-}
-
-.feed-scroll-top:hover {
-  background: var(--bg-tertiary);
-  transform: translateY(-2px);
-}
-
-@media (max-width: 900px) {
-  .feed-scroll-top {
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-  }
+@media (max-width: 480px) {
+  .feed-actions .btn { width: 100%; margin: 0 0 4px; }
+  .feed-action { flex: 1; justify-content: center; padding: 0 6px; }
 }

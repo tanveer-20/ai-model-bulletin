@@ -20,13 +20,13 @@ export interface WireSourceState {
 }
 
 export interface WireSourceStatus {
-  /** A short label for the tab: "Live" or "Sample". */
+  /** A short label for the tab: "Live" or "Unreachable". */
   label: string;
   /** A sentence saying where the entries came from. */
   detail: string;
   /** When the source was read, kept apart so it can be masked in snapshots. */
   readAt?: string;
-  /** True when the entries are illustrative rather than current. */
+  /** True when the entries are a stand-in, and so must not be shown. */
   illustrative: boolean;
 }
 
@@ -34,7 +34,7 @@ export interface WireSourceStatus {
 export const WIRE_PAGE_SIZE = 30;
 
 const SOURCE_NAMES: Record<WireSource, string> = {
-  news: 'the release wire',
+  news: 'Hacker News',
   openrouter: 'OpenRouter',
   huggingface: 'the Hugging Face Hub',
 };
@@ -48,21 +48,17 @@ export function formatClock(timestamp: number): string {
 /**
  * Say plainly where the entries on a tab came from.
  *
- * A sample is not an error, but it is not current either, so it is labelled
- * rather than passed off as live.
+ * A sample stands in for a source that could not be read. It is not current,
+ * so the tab says the source was unreachable and the entries are not shown.
  */
-export function describeSource(
-  source: WireSource,
-  state: WireSourceState
-): WireSourceStatus {
+export function describeSource(source: WireSource, state: WireSourceState): WireSourceStatus {
   const name = SOURCE_NAMES[source];
-  const readAt =
-    state.fetchedAt === null ? 'Not yet read' : `Read at ${formatClock(state.fetchedAt)}`;
+  const readAt = state.fetchedAt === null ? 'Not yet read' : `Read at ${formatClock(state.fetchedAt)}`;
 
   if (state.freshness === 'sample') {
     return {
-      label: 'Sample',
-      detail: `Sample entries — ${name} could not be reached, so these are illustrative rather than current.`,
+      label: 'Unreachable',
+      detail: `${name.charAt(0).toUpperCase()}${name.slice(1)} could not be reached.`,
       readAt,
       illustrative: true,
     };
