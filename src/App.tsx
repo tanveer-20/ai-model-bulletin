@@ -16,6 +16,9 @@ import { useRoute, type AppPage } from './services/router';
 import { INITIAL_MODELS } from './data/modelsData';
 import { composeCatalog } from './domain/catalog/compose';
 import { withCuratedProvenance } from './domain/catalog/curated';
+import { attachScores } from './domain/scores/attach';
+import type { ScoreFile } from './domain/scores/types';
+import scores from './data/scores.json';
 import { AppNav } from './components/AppNav';
 import { Toast } from './components/Toast';
 import { ModelsPage } from './components/ModelsPage';
@@ -193,12 +196,15 @@ export function App() {
   // they can be pinned by tests (src/domain/catalog/__tests__/compose.test.ts).
   const allModels = useMemo<ModelEntry[]>(
     () =>
-      composeCatalog({
-        custom: userData.customModels || [],
-        remote: dbModels,
-        bundled: withCuratedProvenance(INITIAL_MODELS),
-        synced: syncedModels,
-      }),
+      attachScores(
+        composeCatalog({
+          custom: userData.customModels || [],
+          remote: dbModels,
+          bundled: withCuratedProvenance(INITIAL_MODELS),
+          synced: syncedModels,
+        }),
+        scores as ScoreFile
+      ),
     [userData.customModels, dbModels, syncedModels]
   );
   const allModelsRef = useRef<ModelEntry[]>(allModels);

@@ -1,5 +1,5 @@
 import type { ModelEntry } from '../../types/model';
-import { measurementValue } from '../measurements';
+import { bestScore } from '../scores/present';
 import { priceOf, releaseDay } from './present';
 
 /** What the releases list can be ordered by. */
@@ -15,7 +15,7 @@ export const ORDERS: { key: OrderKey; label: string; first: Direction }[] = [
   { key: 'date', label: 'Newest', first: 'desc' },
   { key: 'price', label: 'Price', first: 'asc' },
   { key: 'context', label: 'Context', first: 'desc' },
-  { key: 'score', label: 'GPQA', first: 'desc' },
+  { key: 'score', label: 'Score', first: 'desc' },
 ];
 
 const valueFor: Record<OrderKey, (model: ModelEntry) => number | null> = {
@@ -26,7 +26,7 @@ const valueFor: Record<OrderKey, (model: ModelEntry) => number | null> = {
     return price.kind === 'none' ? null : price.kind === 'free' ? 0 : price.output + price.input / 10_000;
   },
   context: (model) => (model.specs.contextWindowTokens > 0 ? model.specs.contextWindowTokens : null),
-  score: (model) => measurementValue(model.benchmarks.gpqaDiamond) ?? null,
+  score: (model) => bestScore(model, 'index')?.value ?? null,
 };
 
 /** Choosing the current order again turns it round; a new one starts its natural way. */
@@ -41,10 +41,20 @@ export function orderReleases(models: ModelEntry[], { key, direction }: Order): 
   const sign = direction === 'asc' ? 1 : -1;
   const newestFirst = (a: ModelEntry, b: ModelEntry) => (valueFor.date(b) ?? 0) - (valueFor.date(a) ?? 0);
 
+  // Arena is on a scale of its own, so it only orders the releases without an index.
+  const arena = (model: ModelEntry) => (key === 'score' ? (bestScore(model, 'arena')?.value ?? null) : null);
+  const byArena = (a: ModelEntry, b: ModelEntry) => {
+    const left = arena(a);
+    const right = arena(b);
+    if (left === null || right === null) return Number(left === null) - Number(right === null);
+    return (left - right) * sign;
+  };
+
   return [...models].sort((a, b) => {
     const left = value(a);
     const right = value(b);
-    if (left === null || right === null) return Number(left === null) - Number(right === null) || newestFirst(a, b);
+    if (left === null || right === null)
+      return Number(left === null) - Number(right === null) || byArena(a, b) || newestFirst(a, b);
     return (left - right) * sign || newestFirst(a, b);
   });
 }

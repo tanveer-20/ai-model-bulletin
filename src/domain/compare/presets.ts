@@ -9,8 +9,7 @@
  * always stages releases that exist.
  */
 import type { ModelEntry } from '../../types/model';
-import type { BenchmarkKey } from '../types';
-import { measurementValue } from '../measurements';
+import { bestScore, hasScore } from '../scores/present';
 import { canonicalCreatorName } from '../creators';
 
 export type PresetId = 'frontier' | 'open-weight' | 'coding' | 'speed-cost';
@@ -24,28 +23,14 @@ export interface ShowdownPreset {
 
 const SIZE = 3;
 const FRONTIER_LABS = ['OpenAI', 'Anthropic', 'Google'];
-const BENCHMARK_KEYS: BenchmarkKey[] = [
-  'sweBench',
-  'gpqaDiamond',
-  'mmluPro',
-  'math500',
-  'humanEval',
-  'chatbotArenaElo',
-];
-
-/** How many benchmarks a release has a number for: a showdown with none is all dashes. */
-const readings = (model: ModelEntry) =>
-  BENCHMARK_KEYS.filter((key) => measurementValue(model.benchmarks?.[key]) !== undefined).length;
-
 const newestFirst = (a: ModelEntry, b: ModelEntry) => b.releaseDate.localeCompare(a.releaseDate);
 
 /** Measured releases first, then the newest. */
 const measuredThenNewest = (a: ModelEntry, b: ModelEntry) =>
-  Number(readings(b) > 0) - Number(readings(a) > 0) || newestFirst(a, b);
+  Number(hasScore(b)) - Number(hasScore(a)) || newestFirst(a, b);
 
-const byScore = (key: BenchmarkKey) => (a: ModelEntry, b: ModelEntry) =>
-  (measurementValue(b.benchmarks?.[key]) ?? -Infinity) - (measurementValue(a.benchmarks?.[key]) ?? -Infinity) ||
-  newestFirst(a, b);
+const bySweBench = (a: ModelEntry, b: ModelEntry) =>
+  bestScore(b, 'sweBench')!.value - bestScore(a, 'sweBench')!.value || newestFirst(a, b);
 
 const blendedPrice = (model: ModelEntry) => {
   const input = model.pricing?.inputPer1M;
@@ -60,7 +45,7 @@ const top = (models: ModelEntry[], compare: (a: ModelEntry, b: ModelEntry) => nu
     .map((model) => model.id);
 
 export function buildShowdownPresets(catalogue: ModelEntry[]): ShowdownPreset[] {
-  const measured = catalogue.filter((model) => readings(model) > 0);
+  const measured = catalogue.filter(hasScore);
 
   // The newest measured release from each frontier lab.
   const frontier = FRONTIER_LABS.map(
@@ -72,7 +57,7 @@ export function buildShowdownPresets(catalogue: ModelEntry[]): ShowdownPreset[] 
 
   const openWeight = catalogue.filter((model) => model.categories?.includes('open-weight'));
 
-  const coding = catalogue.filter((model) => measurementValue(model.benchmarks?.sweBench) !== undefined);
+  const coding = catalogue.filter((model) => bestScore(model, 'sweBench') !== undefined);
 
   // Cheapest blended price (3:1 input:output) among measured releases, so
   // the comparison has something to compare; paid prices only.
@@ -84,7 +69,7 @@ export function buildShowdownPresets(catalogue: ModelEntry[]): ShowdownPreset[] 
   return [
     { id: 'frontier', label: 'Frontier Titans', modelIds: frontier.map((model) => model.id) },
     { id: 'open-weight', label: 'Open Weights Giants', modelIds: top(openWeight, measuredThenNewest) },
-    { id: 'coding', label: 'Autonomous Code SOTA', modelIds: top(coding, byScore('sweBench')) },
+    { id: 'coding', label: 'Autonomous Code SOTA', modelIds: top(coding, bySweBench) },
     {
       id: 'speed-cost',
       label: 'Speed & Cost Optimizers',

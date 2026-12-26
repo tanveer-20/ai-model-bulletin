@@ -1,3 +1,4 @@
+import type { ScoreReading } from '../domain/scores/types';
 import type { BenchmarkKey, Measurement } from '../domain/types';
 
 export type ModelCategory = 'frontier' | 'reasoning' | 'open-weight' | 'coding' | 'multimodal' | 'ultra-fast';
@@ -93,7 +94,10 @@ export interface ModelEntry {
   };
   
   pricing: ModelPricing;
+  /** Figures written by hand: a lab's own report, or the reader's. */
   benchmarks: ModelBenchmarks;
+  /** Results collected from independent sources, joined when the catalogue is put together. */
+  scores?: ScoreReading[];
   
   strengths: string[];
   weaknesses: string[];

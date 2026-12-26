@@ -1,8 +1,7 @@
 import type { ModelEntry } from '../../types/model';
 import { syncState } from '../catalog/legacy';
-import { measurementValue } from '../measurements';
+import { hasScore } from '../scores/present';
 import { priceOf } from './present';
-import { BENCHMARK_KEYS } from '../types';
 
 /**
  * What the reader can narrow the catalogue by.
@@ -16,20 +15,16 @@ import { BENCHMARK_KEYS } from '../types';
 export type CategoryFacet =
   'all' | 'new' | 'saved' | 'measured' | 'frontier' | 'open-weight' | 'reasoning' | 'coding' | 'multimodal' | 'free';
 
-export type SortOption = 'latest' | 'sweBench' | 'gpqaDiamond' | 'elo' | 'oldest' | 'price' | 'context';
-
 export interface RadarFilter {
   query: string;
   category: CategoryFacet;
   creator: string;
-  sort: SortOption;
 }
 
 export const DEFAULT_FILTER: RadarFilter = {
   query: '',
   category: 'all',
   creator: 'all',
-  sort: 'latest',
 };
 
 export const CATEGORY_LABELS: Record<CategoryFacet, string> = {
@@ -45,18 +40,8 @@ export const CATEGORY_LABELS: Record<CategoryFacet, string> = {
   free: 'Free access',
 };
 
-export const SORT_LABELS: Record<SortOption, string> = {
-  latest: 'Launch date (newest)',
-  sweBench: 'SWE-bench (high to low)',
-  gpqaDiamond: 'GPQA Diamond (high to low)',
-  elo: 'Arena Elo (high to low)',
-  oldest: 'Launch date (oldest)',
-  price: 'Price (low to high)',
-  context: 'Context window (largest)',
-};
-
 const CATEGORY_MATCHERS: Record<Exclude<CategoryFacet, 'all' | 'new' | 'saved'>, (model: ModelEntry) => boolean> = {
-  measured: (model) => BENCHMARK_KEYS.some((key) => measurementValue(model.benchmarks[key]) !== undefined),
+  measured: hasScore,
   frontier: (model) => model.categories.includes('frontier'),
   'open-weight': (model) => model.categories.includes('open-weight') || Boolean(model.links?.huggingFace),
   reasoning: (model) => model.categories.includes('reasoning'),
@@ -116,57 +101,8 @@ export function matchesFilter(model: ModelEntry, filter: RadarFilter, context: F
   }
 }
 
-export function sortModels(models: ModelEntry[], sort: SortOption): ModelEntry[] {
-  const sorted = [...models];
-
-  switch (sort) {
-    case 'latest':
-      return sorted.sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
-    case 'oldest':
-      return sorted.sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
-    case 'sweBench':
-      return sorted.sort(
-        (a, b) => (measurementValue(b.benchmarks.sweBench) ?? 0) - (measurementValue(a.benchmarks.sweBench) ?? 0)
-      );
-    case 'gpqaDiamond':
-      return sorted.sort((a, b) => {
-        const left = measurementValue(a.benchmarks.gpqaDiamond);
-        const right = measurementValue(b.benchmarks.gpqaDiamond);
-        if (left === undefined && right === undefined) return 0;
-        if (left === undefined) return 1;
-        if (right === undefined) return -1;
-        return right - left;
-      });
-    case 'elo':
-      return sorted.sort(
-        (a, b) =>
-          (measurementValue(b.benchmarks.chatbotArenaElo) ?? 0) - (measurementValue(a.benchmarks.chatbotArenaElo) ?? 0)
-      );
-    case 'price': {
-      // A release with no published price sorts last. It is not free, and it
-      // is not the cheapest either.
-      const price = (model: ModelEntry) => model.pricing.inputPer1M;
-      return sorted.sort((a, b) => {
-        const left = price(a);
-        const right = price(b);
-        if (left === null && right === null) return 0;
-        if (left === null) return 1;
-        if (right === null) return -1;
-        return left - right;
-      });
-    }
-    case 'context':
-      return sorted.sort((a, b) => b.specs.contextWindowTokens - a.specs.contextWindowTokens);
-    default:
-      return sorted;
-  }
-}
-
 export function applyFilter(models: ModelEntry[], filter: RadarFilter, context: FilterContext): ModelEntry[] {
-  return sortModels(
-    models.filter((model) => matchesFilter(model, filter, context)),
-    filter.sort
-  );
+  return models.filter((model) => matchesFilter(model, filter, context));
 }
 
 export interface CreatorFacet {

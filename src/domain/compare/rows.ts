@@ -1,9 +1,7 @@
 import type { ModelEntry } from '../../types/model';
 import { formatContextWindow } from '../../utils/formatters';
 import { formatTokenPrice } from '../../utils/formatters';
-import { measurementValue } from '../measurements';
 import { syncState } from '../catalog/legacy';
-import type { Measurement } from '../types';
 
 /**
  * The shape of a comparison.
@@ -13,12 +11,12 @@ import type { Measurement } from '../types';
  * looking at the next. A comparison is a *table*: the attributes are the rows
  * and the models are the columns, so every value has somewhere to line up.
  *
- * The rows are data rather than markup, so the rules — which value wins a
- * row, what an unknown value looks like, how a bar is scaled — are testable
- * without rendering anything.
+ * The rows are data rather than markup, so the rules (which value wins a row,
+ * what an unknown value looks like) are testable without rendering anything.
+ * Benchmarks have rules of their own, in `scoreRows.ts`.
  */
 
-export type CompareRowKind = 'text' | 'price' | 'number' | 'bar' | 'links';
+export type CompareRowKind = 'text' | 'price' | 'number' | 'links';
 
 export interface CompareRow {
   key: string;
@@ -29,12 +27,8 @@ export interface CompareRow {
   value: (model: ModelEntry) => string | number | null;
   /** For numbers: does a bigger number win the row? */
   higherIsBetter?: boolean;
-  /** For bars: the value a full bar represents. */
-  scaleTo?: number;
   /** How a number is written out. */
   format?: (value: number) => string;
-  /** The published reading behind the value, for a score. */
-  reading?: (model: ModelEntry) => Measurement | undefined;
   /** The explanation shown when the value is unknown. */
   unknownNote?: string;
 }
@@ -45,8 +39,6 @@ export interface CompareCell {
   numeric: number | null;
   /** Whether this cell wins its row. */
   winner: boolean;
-  /** 0-1, for a bar. */
-  fill: number | null;
   known: boolean;
 }
 
@@ -141,7 +133,6 @@ export function buildCompareRows(): CompareRow[] {
       kind: 'number',
       higherIsBetter: true,
       value: (model) => model.specs.contextWindowTokens,
-      scaleTo: 1_000_000,
       format: (value) => formatContextWindow(value),
     },
     {
@@ -176,85 +167,6 @@ export function buildCompareRows(): CompareRow[] {
     },
 
     {
-      key: 'sweBenchVerified',
-      reading: (model) => model.benchmarks.sweBench,
-      group: 'Benchmarks',
-      label: 'SWE-bench Verified',
-      kind: 'bar',
-      higherIsBetter: true,
-      // Only the models whose published score is from the Verified subset.
-      // The two variants are different benchmarks; showing one label for both
-      // would put two different measurements in the same row.
-      value: (model) =>
-        model.benchmarks.sweBench?.label?.startsWith('SWE-bench Verified')
-          ? (measurementValue(model.benchmarks.sweBench) ?? null)
-          : null,
-      unknownNote: 'No published SWE-bench Verified score.',
-    },
-    {
-      key: 'sweBenchPro',
-      reading: (model) => model.benchmarks.sweBench,
-      group: 'Benchmarks',
-      label: 'SWE-bench Pro',
-      kind: 'bar',
-      higherIsBetter: true,
-      value: (model) =>
-        model.benchmarks.sweBench?.label?.startsWith('SWE-bench Pro')
-          ? (measurementValue(model.benchmarks.sweBench) ?? null)
-          : null,
-      unknownNote: 'No published SWE-bench Pro score.',
-    },
-    {
-      key: 'math500',
-      reading: (model) => model.benchmarks.math500,
-      group: 'Benchmarks',
-      label: 'MATH-500',
-      kind: 'bar',
-      higherIsBetter: true,
-      value: (model) => measurementValue(model.benchmarks.math500) ?? null,
-      unknownNote: 'No published MATH-500 score.',
-    },
-    {
-      key: 'gpqa',
-      reading: (model) => model.benchmarks.gpqaDiamond,
-      group: 'Benchmarks',
-      label: 'GPQA Diamond',
-      kind: 'bar',
-      higherIsBetter: true,
-      value: (model) => measurementValue(model.benchmarks.gpqaDiamond) ?? null,
-      unknownNote: 'No published GPQA Diamond score.',
-    },
-    {
-      key: 'mmluPro',
-      reading: (model) => model.benchmarks.mmluPro,
-      group: 'Benchmarks',
-      label: 'MMLU-Pro',
-      kind: 'bar',
-      higherIsBetter: true,
-      value: (model) => measurementValue(model.benchmarks.mmluPro) ?? null,
-      unknownNote: 'No published MMLU-Pro score.',
-    },
-    {
-      key: 'elo',
-      reading: (model) => model.benchmarks.chatbotArenaElo,
-      group: 'Benchmarks',
-      label: 'Chatbot Arena Elo',
-      kind: 'bar',
-      higherIsBetter: true,
-      value: (model) => measurementValue(model.benchmarks.chatbotArenaElo) ?? null,
-      unknownNote: 'No published Arena Elo score.',
-    },
-    {
-      key: 'speed',
-      group: 'Benchmarks',
-      label: 'Output speed (tok/s)',
-      kind: 'bar',
-      higherIsBetter: true,
-      value: (model) => measurementValue(model.benchmarks.tokensPerSecond) ?? null,
-      unknownNote: 'No published output speed.',
-    },
-
-    {
       key: 'strengths',
       group: 'Use',
       label: 'Best for',
@@ -285,30 +197,23 @@ export function buildCells(row: CompareRow, models: ModelEntry[]): CompareCell[]
     typeof cell.numeric === 'number' && row.format ? row.format(cell.numeric) : cell.text
   );
 
-  // Scores taken at different settings cannot be ranked against each other:
-  // one model at maximum effort has not beaten another at an unstated one.
-  const settings = new Set(models.filter((_, index) => raw[index].text).map((model) => row.reading?.(model)?.label));
-  const isComparable = row.kind === 'number' || row.kind === 'price' || (row.kind === 'bar' && settings.size <= 1);
-  const best = isComparable
-    ? pickWinner(
-        raw.map((cell) => cell.numeric),
-        row.higherIsBetter !== false
-      )
-    : null;
+  const best =
+    row.kind === 'text' || row.kind === 'links'
+      ? null
+      : pickWinner(
+          raw.map((cell) => cell.numeric),
+          row.higherIsBetter !== false
+        );
   // Two values that read the same are a tie, whatever their last digits.
   const winnerIndex = best !== null && written.filter((text) => text === written[best]).length === 1 ? best : null;
 
-  const scale = row.scaleTo ?? Math.max(...raw.map((cell) => cell.numeric ?? 0), 0);
-
   return raw.map((cell, index) => {
     const known = cell.text !== '';
-    const fill = row.kind === 'bar' && cell.numeric !== null && scale > 0 ? Math.min(1, cell.numeric / scale) : null;
 
     return {
       text: known ? written[index] : '—',
       numeric: cell.numeric,
       winner: index === winnerIndex,
-      fill,
       known,
     };
   });

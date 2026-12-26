@@ -4,6 +4,7 @@ coverage
 public
 package-lock.json
 src/data/liveSyncedCatalog.json
+src/data/scores.json
 src/data/feedPosts.ts
 docs
 .agents

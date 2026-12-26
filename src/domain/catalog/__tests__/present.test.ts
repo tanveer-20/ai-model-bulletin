@@ -4,7 +4,7 @@ import type { ModelEntry } from '../../../types/model';
 import { nextOrder, orderReleases } from '../order';
 import { INITIAL_MODELS } from '../../../data/modelsData';
 import { withCuratedProvenance } from '../curated';
-import { ago, contextLabel, isPadding, knownSpecs, modalityLabel, priceOf, releaseDay, scoresOf } from '../present';
+import { ago, contextLabel, isPadding, knownSpecs, modalityLabel, priceOf, releaseDay } from '../present';
 
 const release = (id: string, overrides: Partial<ModelEntry> = {}) => makeSyncedModel(id, overrides);
 const pricing = (inputPer1M: number | null, outputPer1M: number | null, isFreeTier = false) => ({
@@ -75,22 +75,6 @@ describe('knownSpecs', () => {
   });
 });
 
-describe('scoresOf', () => {
-  it('lists only readings with a number', () => {
-    const scores = scoresOf(
-      release('a', {
-        benchmarks: {
-          sweBench: { value: 62.1 },
-          math500: { value: undefined as unknown as number },
-          chatbotArenaElo: { value: 1400 },
-        },
-      })
-    );
-    expect(scores.map((score) => score.text)).toEqual(['62.1%', '1400']);
-    expect(scores[1].percent).toBeUndefined();
-  });
-});
-
 describe('orderReleases', () => {
   const cheap = release('cheap', { pricing: pricing(1, 2), releaseDate: '2026-01-01' });
   const dear = release('dear', { pricing: pricing(5, 20), releaseDate: '2026-02-01' });
@@ -101,6 +85,25 @@ describe('orderReleases', () => {
     const all = [unknown, dear, cheap];
     expect(ids(orderReleases(all, { key: 'price', direction: 'asc' }))).toEqual(['cheap', 'dear', 'unknown']);
     expect(ids(orderReleases(all, { key: 'price', direction: 'desc' }))).toEqual(['dear', 'cheap', 'unknown']);
+  });
+
+  it('ranks by the index, then puts the releases that only have an Arena rating in their own order', () => {
+    const scored = (id: string, benchmark: 'index' | 'arena' | 'gpqa', value: number) =>
+      release(id, { scores: [{ benchmark, value }] });
+    const all = [
+      scored('gpqa-only', 'gpqa', 99),
+      scored('arena-low', 'arena', 1400),
+      scored('index-low', 'index', 150),
+      scored('arena-high', 'arena', 1500),
+      scored('index-high', 'index', 170),
+    ];
+    expect(ids(orderReleases(all, { key: 'score', direction: 'desc' }))).toEqual([
+      'index-high',
+      'index-low',
+      'arena-high',
+      'arena-low',
+      'gpqa-only',
+    ]);
   });
 
   it('turns round when the same order is chosen again', () => {

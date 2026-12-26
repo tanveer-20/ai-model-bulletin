@@ -16,7 +16,6 @@ import {
 import type { OpenRouterModel } from '../openrouter';
 import { ingestOpenRouter } from '../index';
 import { toLegacyModel } from '../../catalog/legacy';
-import { buildCells, buildCompareRows } from '../../compare/rows';
 
 describe('Tier 1 & Tier 2 pure parsers', () => {
   describe('parseEpochAiGpqaCsv', () => {
@@ -727,7 +726,7 @@ describe('matchExternalBenchmarks', () => {
     expect(dsv4?.provenance?.sweBench?.label).toBe('SWE-bench Verified (max)');
   });
 
-  it('propagates matched provenance end-to-end through ingestOpenRouter, toLegacyModel, and Showdown rows', () => {
+  it('propagates matched provenance end-to-end through ingestOpenRouter and toLegacyModel', () => {
     const models = [orModel('google/gemini-3.5-flash', { created: unixDays('2026-06-16') })];
 
     const gpqaCsv = [
@@ -780,11 +779,6 @@ describe('matchExternalBenchmarks', () => {
     });
     expect(legacy.benchmarks.chatbotArenaElo?.source).toBe('LMArena');
     expect(legacy.benchmarks.tokensPerSecond?.method).toBe('measured');
-
-    const verifiedRow = buildCompareRows().find((r) => r.key === 'sweBenchVerified')!;
-    const proRow = buildCompareRows().find((r) => r.key === 'sweBenchPro')!;
-    expect(buildCells(verifiedRow, [legacy])[0].text).toBe('79.3');
-    expect(buildCells(proRow, [legacy])[0].text).toBe('—');
   });
 
   it('matches default CURATED_BENCHMARK_ALIASES to canonical OpenRouter releases without cross-matching unrelated creators', () => {

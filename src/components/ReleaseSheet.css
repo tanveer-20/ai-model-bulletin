@@ -25,7 +25,9 @@
 .bench li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 10px 0; }
 .bench b { font-weight: 650; }
 .bench small { color: var(--ink2); font-size: .875rem; grid-column: 1 / -1; }
-.bench .bar { grid-column: 1 / -1; height: 6px; margin: 6px 0 4px; }
+.bench-line { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 12px; align-items: baseline; grid-column: 1 / -1; }
+.bench-line small { grid-column: auto; }
+.bench .bar { grid-column: 1 / -1; height: 6px; margin: 4px 0 6px; }
 .points li { padding: 10px 0; border-bottom: 1px solid var(--line); max-width: var(--measure); text-wrap: pretty; }
 .points li:last-child { border: 0; }
 .rival { margin-top: 18px; }

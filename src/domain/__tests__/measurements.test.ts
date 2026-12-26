@@ -1,52 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Measurement } from '../types';
-import { asReading, isSourced, measurementValue, provenanceNote, settledReadings } from '../measurements';
-
-describe('provenanceNote', () => {
-  it('says nothing about a reading that is not there', () => {
-    expect(provenanceNote(undefined)).toBeUndefined();
-  });
-
-  it('names the form of the benchmark, who published it and when it was read', () => {
-    const note = provenanceNote({
-      value: 64.6,
-      label: 'SWE-bench Pro',
-      source: 'OpenAI',
-      observedAt: '2026-10-21',
-    });
-
-    expect(note).toContain('SWE-bench Pro');
-    expect(note).toContain('Source: OpenAI');
-    expect(note).toContain('Read 2026-10-21');
-  });
-
-  it('says where to check it', () => {
-    const note = provenanceNote({
-      value: 64.6,
-      source: 'OpenAI',
-      sourceId: 'https://openai.com/index/gpt-5-6/',
-    });
-
-    expect(note).toContain('https://openai.com/index/gpt-5-6/');
-  });
-
-  it('calls an estimate an estimate', () => {
-    const note = provenanceNote({ value: 70, method: 'estimated', source: 'a model' });
-
-    expect(note).toContain('Estimated');
-    expect(note).not.toContain('Source: a model');
-  });
-
-  it('says who measured it, when we did the measuring', () => {
-    const note = provenanceNote({ value: 120, method: 'measured' });
-
-    expect(note).toContain('Measured by us');
-  });
-
-  it('returns nothing when there is nothing to say', () => {
-    expect(provenanceNote({ value: 80 })).toBeUndefined();
-  });
-});
+import { asReading, isSourced, measurementValue, settledReadings } from '../measurements';
 
 describe('measurementValue', () => {
   it('gives the number', () => {

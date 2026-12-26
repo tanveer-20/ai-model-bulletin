@@ -8,7 +8,6 @@ import {
   isNewRelease,
   matchesQuery,
   provenanceLabel,
-  sortModels,
 } from '../filter';
 
 const NOW = new Date('2026-10-21T12:00:00.000Z');
@@ -69,7 +68,7 @@ describe('applyFilter', () => {
   it('narrows by creator', () => {
     const result = applyFilter(models, { ...DEFAULT_FILTER, creator: 'Alpha' }, context);
 
-    expect(result.map((m) => m.id)).toEqual(['c', 'a']);
+    expect(result.map((m) => m.id)).toEqual(['a', 'c']);
   });
 
   it('narrows by category', () => {
@@ -87,7 +86,7 @@ describe('applyFilter', () => {
   it('narrows to the recent releases', () => {
     const result = applyFilter(models, { ...DEFAULT_FILTER, category: 'new' }, context);
 
-    expect(result.map((m) => m.id)).toEqual(['c', 'a']);
+    expect(result.map((m) => m.id)).toEqual(['a', 'c']);
   });
 
   it('narrows to the releases with free access', () => {
@@ -99,7 +98,7 @@ describe('applyFilter', () => {
   it('combines the query with the facets', () => {
     const result = applyFilter(models, { ...DEFAULT_FILTER, query: 'alpha' }, context);
 
-    expect(result.map((m) => m.id)).toEqual(['c', 'a']);
+    expect(result.map((m) => m.id)).toEqual(['a', 'c']);
   });
 
   it('narrows to releases that publish at least one benchmark', () => {
@@ -113,31 +112,6 @@ describe('applyFilter', () => {
     const result = applyFilter(mixed, { ...DEFAULT_FILTER, category: 'measured' }, context);
 
     expect(result.map((m) => m.id)).toEqual(['scored-gpqa', 'scored-speed']);
-  });
-});
-
-describe('sortModels', () => {
-  it('sorts by launch date, newest first', () => {
-    expect(sortModels(models, 'latest').map((m) => m.id)).toEqual(['c', 'a', 'b']);
-  });
-
-  it('sorts by benchmark, highest first', () => {
-    expect(sortModels(models, 'sweBench').map((m) => m.id)).toEqual(['b', 'a', 'c']);
-  });
-
-  it('sorts by gpqaDiamond descending with unpublished releases last', () => {
-    const gpqaModels = [
-      makeModel('low', { benchmarks: { gpqaDiamond: 71.5 } }),
-      makeModel('unpublished'),
-      makeModel('high', { benchmarks: { gpqaDiamond: 86.4 } }),
-      makeModel('zero', { benchmarks: { gpqaDiamond: 0 } }),
-    ];
-
-    expect(sortModels(gpqaModels, 'gpqaDiamond').map((m) => m.id)).toEqual(['high', 'low', 'zero', 'unpublished']);
-  });
-
-  it('sorts by price, lowest first', () => {
-    expect(sortModels(models, 'price').map((m) => m.id)).toEqual(['b', 'c', 'a']);
   });
 });
 

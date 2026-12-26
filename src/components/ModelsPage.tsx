@@ -16,16 +16,14 @@ import {
   contextLabel,
   daysSince,
   dollars,
-  effortOf,
   isFresh,
   priceOf,
   releaseDay,
-  scoresOf,
   shortDate,
   type Price,
 } from '../domain/catalog/present';
 import { catalogueStatus } from '../domain/catalog/status';
-import { provenanceNote } from '../domain/measurements';
+import { bestScore, headline, rangeText, sourceText } from '../domain/scores/present';
 import { prefersCalm } from '../services/motion';
 import { LabMark, ModelLogo } from './BrandMark';
 import { Glass } from './Glass';
@@ -87,19 +85,29 @@ const PriceText: React.FC<{ price: Price }> = ({ price }) =>
     `${dollars(price.input)} / ${dollars(price.output)}`
   );
 
-/** The list's score: GPQA where it was published, else another benchmark under its own name. */
-const ScoreText: React.FC<{ model: ModelEntry; best: number }> = ({ model, best }) => {
-  const [score] = scoresOf(model);
+/** The lowest and highest ends of every index range in the catalogue: the track each release's range sits on. */
+function indexSpan(models: ModelEntry[]): [number, number] {
+  const lines = models.flatMap((model) => bestScore(model, 'index') ?? []);
+  return [
+    Math.min(...lines.map((line) => line.low ?? line.value)),
+    Math.max(...lines.map((line) => line.high ?? line.value)),
+  ];
+}
+
+/** The list's score: the index where there is one, else another benchmark under its own name. */
+const ScoreText: React.FC<{ model: ModelEntry; span: [number, number]; now: Date }> = ({ model, span, now }) => {
+  const score = headline(model);
   if (!score) return <span className="none">No score</span>;
-  const isGpqa = score.key === 'gpqaDiamond';
-  const effort = effortOf(score.reading);
+  const { group, line } = score;
+  const range = rangeText(line, group.isPercent);
+  const share = (value: number) => ((value - span[0]) / (span[1] - span[0])) * 100;
   return (
-    <span className="score" title={provenanceNote(score.reading)}>
-      <b>{score.text}</b>
-      <small>{!isGpqa ? score.name : score.value === best ? 'Highest' : effort ? `${effort} effort` : ''}</small>
-      {isGpqa && (
+    <span className="score" title={sourceText(group, line, now)}>
+      <b>{line.text}</b>
+      <small>{group.id === 'index' ? range : group.name}</small>
+      {group.id === 'index' && line.low !== undefined && line.high !== undefined && (
         <span className="bar" aria-hidden="true">
-          <i style={{ '--v': score.percent } as React.CSSProperties} />
+          <i style={{ '--from': share(line.low), '--v': share(line.high) - share(line.low) } as React.CSSProperties} />
         </span>
       )}
     </span>
@@ -175,7 +183,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
     [allModels, context]
   );
   const status = catalogueStatus(allModels, lastSyncTime);
-  const best = Math.max(0, ...allModels.map((model) => model.benchmarks.gpqaDiamond?.value ?? 0));
+  const span = useMemo(() => indexSpan(allModels), [allModels]);
 
   useSlide(list, `${order.key} ${order.direction} ${releases.map((model) => model.id).join()}`);
 
@@ -225,7 +233,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
 
   const isWhole = releases.length === allModels.length;
   const have = (test: (model: ModelEntry) => boolean) => `${releases.filter(test).length} of ${releases.length}`;
-  const hasGpqa = (model: ModelEntry) => model.benchmarks.gpqaDiamond !== undefined;
+  const hasIndex = (model: ModelEntry) => bestScore(model, 'index') !== undefined;
 
   const heading = (key: OrderKey, label: string, note?: string) => (
     <span className={`c-${key} ${key === 'score' ? '' : 'num'}`}>
@@ -392,7 +400,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                 'Context',
                 have((model) => contextLabel(model) !== null)
               )}
-              {heading('score', 'GPQA Diamond', have(hasGpqa))}
+              {heading('score', 'Capabilities Index', have(hasIndex))}
               <span />
             </div>
             <ul ref={list} className="rows" data-order={order.key}>
@@ -423,7 +431,7 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
                       {contextLabel(model) ?? <span className="none">Unknown</span>}
                     </span>
                     <span className="cell c-score">
-                      <ScoreText model={model} best={best} />
+                      <ScoreText model={model} span={span} now={now} />
                     </span>
                     <span className="row-actions">
                       {onToggleCompare && (
@@ -481,8 +489,12 @@ export const ModelsPage: React.FC<ModelsPageProps> = ({
       <ReleaseYear models={newest} now={now} />
 
       <footer>
-        Prices are US dollars per million tokens, input then output. A score appears only where the lab or a benchmark
-        runner published one. Logos belong to their owners.
+        Prices are US dollars per million tokens, input then output. The Capabilities Index is Epoch AI’s overall score,
+        shown with the range it is likely to fall in. Two releases whose ranges overlap are too close to call. Scores
+        come from <a href="https://epoch.ai/benchmarks">Epoch AI</a> and{' '}
+        <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset">LMArena</a>, matched to releases here
+        and rounded, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Logos belong to their
+        owners.
       </footer>
     </div>
   );

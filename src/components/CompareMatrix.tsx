@@ -1,17 +1,10 @@
+import { Fragment } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
-import type { BenchmarkKey } from '../domain/types';
 import { buildCells, buildCompareRows, groupRows, type CompareRow } from '../domain/compare/rows';
-import {
-  effortOf,
-  isPadding,
-  modalityLabel,
-  priceOf,
-  releaseDay,
-  scoresOf,
-  shortDate,
-} from '../domain/catalog/present';
-import { provenanceNote } from '../domain/measurements';
+import { isPadding, modalityLabel, priceOf, releaseDay, shortDate } from '../domain/catalog/present';
+import { buildScoreRows } from '../domain/compare/scoreRows';
+import { rangeText, settingLabel, sourceText } from '../domain/scores/present';
 import { ModelLogo } from './BrandMark';
 import { keepFocus } from '../services/focus';
 
@@ -41,35 +34,6 @@ const LABELS: Record<string, string> = {
   modality: 'Works with',
   license: 'Licence',
   strengths: 'Good for',
-  speed: 'Output speed, tokens/s',
-};
-
-/** Which reading a benchmark row shows, for its source and its effort. */
-const READINGS: Record<string, BenchmarkKey> = {
-  sweBenchVerified: 'sweBench',
-  sweBenchPro: 'sweBench',
-  sweBenchOther: 'sweBench',
-  math500: 'math500',
-  gpqa: 'gpqaDiamond',
-  mmluPro: 'mmluPro',
-  elo: 'chatbotArenaElo',
-  speed: 'tokensPerSecond',
-};
-const NOT_PERCENT = new Set(['elo', 'speed']);
-
-const sweBenchOf = (model: ModelEntry) => scoresOf(model).find((score) => score.key === 'sweBench');
-
-/** A score whose source did not say which SWE-bench it ran gets a row of its own. */
-const UNSTATED_SWE_BENCH: CompareRow = {
-  key: 'sweBenchOther',
-  group: 'Benchmarks',
-  label: 'SWE-bench',
-  kind: 'bar',
-  higherIsBetter: true,
-  value: (model) => {
-    const score = sweBenchOf(model);
-    return score && !/^SWE-bench (Verified|Pro)/.test(score.reading.label ?? '') ? score.value : null;
-  },
 };
 
 /** The domain's rows, with nothing in them that nobody published. */
@@ -85,12 +49,10 @@ function honest(row: CompareRow): CompareRow {
     const known = row.value(model);
     return row.kind === 'number' && known === 0 ? null : known;
   };
-  const isPercent = row.kind === 'bar' && !NOT_PERCENT.has(row.key);
   return {
     ...row,
     label: LABELS[row.key] ?? row.label,
     value,
-    ...(isPercent && { scaleTo: 100, format: (number: number) => `${number}%` }),
     ...(row.kind === 'price' && { format: (number: number) => (number === 0 ? 'Free' : row.format!(number)) }),
   };
 }
@@ -98,7 +60,6 @@ function honest(row: CompareRow): CompareRow {
 const GROUPS = groupRows(
   buildCompareRows()
     .filter((row) => !IN_THE_HEAD.has(row.key))
-    .flatMap((row) => (row.key === 'sweBenchPro' ? [row, UNSTATED_SWE_BENCH] : [row]))
     .map(honest)
 );
 
@@ -175,73 +136,125 @@ export const CompareMatrix: React.FC<CompareMatrixProps> = ({ models, onRemove, 
         const isKnown = ({ row, cells }: (typeof drawn)[number]) =>
           row.kind === 'links' ? models.some(hasLinks) : cells.some((cell) => cell.known);
         const published = drawn.filter(isKnown);
-        const unpublished = drawn.filter((entry) => !isKnown(entry) && entry.row.key !== UNSTATED_SWE_BENCH.key);
-        if (published.length === 0 && group !== 'Benchmarks') return null;
+        const unpublished = drawn.filter((entry) => !isKnown(entry));
+        if (published.length === 0) return null;
 
         return (
-          <div key={group} className="matrix-group" role="rowgroup">
-            <div role="row">
-              <h2 role="rowheader">{group === 'Use' ? 'Using it' : group}</h2>
-            </div>
-            {published.map(({ row, cells }) => (
-              <div key={row.key} className={`matrix-row ${isWordy(row) ? 'is-wordy' : ''}`} role="row">
-                <div className="matrix-label" role="rowheader">
-                  {row.label}
-                </div>
-                {cells.map((cell, index) => {
-                  const model = models[index];
-                  const reading = READINGS[row.key] && model.benchmarks[READINGS[row.key]];
-                  const effort = cell.known && reading ? effortOf(reading) : null;
-                  return (
-                    <div
-                      key={model.id}
-                      className={`matrix-cell ${cell.winner ? 'is-best' : ''}`}
-                      role="cell"
-                      title={cell.known && reading ? provenanceNote(reading) : undefined}
-                    >
-                      {isWordy(row) && (
-                        <span className="matrix-whose" aria-hidden="true">
-                          {model.name}
-                        </span>
-                      )}
-                      {row.kind === 'links' && hasLinks(model) ? (
-                        <span className="matrix-links">
-                          <Links model={model} />
-                        </span>
-                      ) : !cell.known ? (
-                        <span className="none">Not published</span>
-                      ) : row.key === 'strengths' ? (
-                        <ul>
-                          {model.bestFor.map((use) => (
-                            <li key={use}>{use}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <span className="matrix-value">{cell.text}</span>
-                      )}
-                      {cell.winner && <span className="matrix-best">Best</span>}
-                      {effort && <small>{effort} effort</small>}
-                      {cell.fill !== null && !NOT_PERCENT.has(row.key) && (
-                        <span className="bar" aria-hidden="true">
-                          <i style={{ '--v': cell.fill * 100 } as React.CSSProperties} />
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-            {unpublished.length > 0 && (
+          <Fragment key={group}>
+            {group === 'Use' && <ScoreGroupRows models={models} now={now} />}
+            <div className="matrix-group" role="rowgroup">
               <div role="row">
-                <p className="matrix-gap" role="cell">
-                  Not published for {models.length === 1 ? 'this release' : 'any of these'}:{' '}
-                  {unpublished.map(({ row }) => row.label).join('; ')}.
-                </p>
+                <h2 role="rowheader">{group === 'Use' ? 'Using it' : group}</h2>
               </div>
-            )}
-          </div>
+              {published.map(({ row, cells }) => (
+                <div key={row.key} className={`matrix-row ${isWordy(row) ? 'is-wordy' : ''}`} role="row">
+                  <div className="matrix-label" role="rowheader">
+                    {row.label}
+                  </div>
+                  {cells.map((cell, index) => {
+                    const model = models[index];
+                    return (
+                      <div key={model.id} className={`matrix-cell ${cell.winner ? 'is-best' : ''}`} role="cell">
+                        {isWordy(row) && (
+                          <span className="matrix-whose" aria-hidden="true">
+                            {model.name}
+                          </span>
+                        )}
+                        {row.kind === 'links' && hasLinks(model) ? (
+                          <span className="matrix-links">
+                            <Links model={model} />
+                          </span>
+                        ) : !cell.known ? (
+                          <span className="none">Not published</span>
+                        ) : row.key === 'strengths' ? (
+                          <ul>
+                            {model.bestFor.map((use) => (
+                              <li key={use}>{use}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <span className="matrix-value">{cell.text}</span>
+                        )}
+                        {cell.winner && <span className="matrix-best">Best</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+              {unpublished.length > 0 && (
+                <div role="row">
+                  <p className="matrix-gap" role="cell">
+                    Not published for {models.length === 1 ? 'this release' : 'any of these'}:{' '}
+                    {unpublished.map(({ row }) => row.label).join('; ')}.
+                  </p>
+                </div>
+              )}
+            </div>
+          </Fragment>
         );
       })}
     </div>
   );
 };
+
+/** Every benchmark the releases have a result on, compared only where that is fair. */
+function ScoreGroupRows({ models, now }: { models: ModelEntry[]; now: Date }) {
+  const { rows, missing } = buildScoreRows(models);
+  return (
+    <div className="matrix-group" role="rowgroup">
+      <div role="row">
+        <h2 role="rowheader">Benchmarks</h2>
+      </div>
+      {rows.map((row) => (
+        <div key={row.id} className="matrix-row" role="row">
+          <div className="matrix-label" role="rowheader">
+            {row.name}
+          </div>
+          {row.cells.map((cell, index) => {
+            const { id } = models[index];
+            if (!cell)
+              return (
+                <div key={id} className="matrix-cell" role="cell">
+                  <span className="none">Not published</span>
+                </div>
+              );
+            const { group, line, others, isBest } = cell;
+            const range = rangeText(line, group.isPercent);
+            return (
+              <div
+                key={id}
+                className={`matrix-cell ${isBest ? 'is-best' : ''}`}
+                role="cell"
+                title={sourceText(group, line, now)}
+              >
+                <span className="matrix-value">{line.text}</span>
+                {isBest && <span className="matrix-best">Best</span>}
+                {range && <small>{range}</small>}
+                {line.setting && <small>{settingLabel(line.setting)}</small>}
+                {group.isPercent && (
+                  <span className="bar" aria-hidden="true">
+                    <i style={{ '--v': Math.min(100, line.value) } as React.CSSProperties} />
+                  </span>
+                )}
+                {others.length > 0 && (
+                  <small className="matrix-others">
+                    Also{' '}
+                    {others.map((other) => `${other.text}${other.setting ? ` at ${other.setting}` : ''}`).join(', ')}
+                  </small>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <div role="row">
+        <p className="matrix-gap" role="cell">
+          “Best” needs a clear lead: the likely ranges must not overlap, and a single benchmark must be run at the same
+          setting.
+          {missing.length > 0 &&
+            ` Not published for ${models.length === 1 ? 'this release' : 'any of these'}: ${missing.join('; ')}.`}
+        </p>
+      </div>
+    </div>
+  );
+}

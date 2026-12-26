@@ -1,17 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bookmark, Check, GitCompare, Star, X } from 'lucide-react';
 import type { ModelEntry } from '../types/model';
-import {
-  contextLabel,
-  dollars,
-  knownSpecs,
-  longDate,
-  priceOf,
-  releaseDay,
-  scoresOf,
-  shortDate,
-} from '../domain/catalog/present';
-import { provenanceNote } from '../domain/measurements';
+import { contextLabel, dollars, knownSpecs, longDate, priceOf, releaseDay, shortDate } from '../domain/catalog/present';
+import { rangeText, scoreGroups, settingLabel, sourceText, type ScoreLine } from '../domain/scores/present';
 import { ModelLogo } from './BrandMark';
 import './ReleaseSheet.css';
 
@@ -44,6 +35,10 @@ const RIVALS = [
   { id: 'claude-fable-5', field: 'vsAnthropic', title: 'Against Claude Fable 5', own: 'Within Anthropic’s line-up' },
   { id: 'gpt-5-6-sol', field: 'vsOpenAI', title: 'Against GPT-5.6 Sol', own: 'Within OpenAI’s line-up' },
 ] as const;
+
+/** Several runs of one benchmark are dated by the latest. */
+const newest = (lines: ScoreLine[]) =>
+  lines.reduce((latest, line) => ((line.date ?? '') > (latest.date ?? '') ? line : latest));
 
 const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
 const mediumOffset = () => window.innerHeight * 0.36;
@@ -212,7 +207,7 @@ export const ReleaseSheet: React.FC<ReleaseSheetProps> = ({
   const day = releaseDay(model);
   const price = priceOf(model);
   const context = contextLabel(model);
-  const scores = scoresOf(model);
+  const scores = scoreGroups(model);
   const specs = knownSpecs(model);
   const links = LINKS.filter(([key]) => model.links?.[key]);
   const change = model.beatsPredecessor;
@@ -262,7 +257,9 @@ export const ReleaseSheet: React.FC<ReleaseSheetProps> = ({
         <div className="sheet-title">
           <ModelLogo model={model} className="sheet-logo" />
           <div>
-            <h2 id="sheet-name" ref={heading} tabIndex={-1}>{model.name}</h2>
+            <h2 id="sheet-name" ref={heading} tabIndex={-1}>
+              {model.name}
+            </h2>
             <p>
               {model.creator}
               {day && `, ${longDate(day)}`}
@@ -322,19 +319,24 @@ export const ReleaseSheet: React.FC<ReleaseSheetProps> = ({
         <h3>Benchmarks</h3>
         {scores.length > 0 ? (
           <ul className="bench">
-            {scores.map((score) => (
-              <li key={score.key}>
-                <span>{score.reading.label ?? score.name}</span>
-                <b>{score.text}</b>
-                {score.percent !== undefined && (
-                  <span className="bar" aria-hidden="true">
-                    <i style={{ '--v': score.percent } as React.CSSProperties} />
-                  </span>
-                )}
-                <Source
-                  note={provenanceNote({ ...score.reading, label: undefined, sourceId: undefined })}
-                  href={score.reading.sourceId}
-                />
+            {scores.map((group) => (
+              <li key={group.id}>
+                <span>{group.name}</span>
+                {group.lines.map((line) => {
+                  const notes = [line.setting && settingLabel(line.setting), rangeText(line, group.isPercent)];
+                  return (
+                    <div key={line.setting ?? ''} className="bench-line">
+                      <b>{line.text}</b>
+                      <small>{notes.filter(Boolean).join(', ')}</small>
+                      {group.isPercent && (
+                        <span className="bar" aria-hidden="true">
+                          <i style={{ '--v': Math.min(100, line.value) } as React.CSSProperties} />
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+                <Source note={sourceText(group, newest(group.lines), new Date())} href={group.href} />
               </li>
             ))}
           </ul>
