@@ -1,6 +1,6 @@
 .releases > section { padding: clamp(36px, 5vw, 60px) var(--pad) 0; }
 .count { color: var(--ink2); margin-top: 6px; max-width: 74ch; text-wrap: pretty; }
-.count .link-btn { color: var(--ink); }
+.count .link-btn { color: var(--ink); padding-block: 10px; margin-block: -10px; }
 
 /* ---------- The newest release ---------- */
 .hero { background: var(--fill); padding: 104px var(--pad) clamp(36px, 5vw, 60px); min-height: clamp(460px, 68vh, 680px); display: grid; align-items: end; }
@@ -122,8 +122,11 @@
   .is-searching .find input { display: block; }
   .is-searching .find .find-clear { display: grid; }
 }
+@media (max-width: 480px) {
+  /* Under the label, where it takes no width from it. */
+  .sort-arrow { position: absolute; bottom: 3px; left: calc(50% - 6px); width: 12px; height: 12px; }
+}
 @media (max-width: 360px) {
   .new { display: none; }
-  .sort button { font-size: .75rem; gap: 3px; }
-  .sort-arrow { width: 11px; height: 11px; }
+  .sort button { font-size: .8125rem; }
 }

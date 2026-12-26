@@ -2,6 +2,7 @@ import {
   blockExternalOrigins,
   enterApp,
   expect,
+  goToList,
   isExpectedNoise,
   openRelease,
   RELEASE,
@@ -65,6 +66,57 @@ test.describe('smoke', () => {
 
     await page.goto('/#/models/gpt-5-6-sol');
     await expect(sheet.getByRole('heading', { name: 'Where it stands' })).toBeAttached();
+  });
+
+  test('gives every choice in a bar room around its label', async ({ page }) => {
+    await blockExternalOrigins(page);
+    await enterApp(page);
+    await page.goto('/#/compare');
+    await page.getByRole('button', { name: /Frontier Titans/i }).click();
+    await expect(page.locator('.app-nav-count')).toHaveText('3');
+
+    /** The smallest gap between a label and the edge of its choice, over a whole bar. */
+    const room = (bar: string) =>
+      page.locator(`${bar} button`).evaluateAll((buttons) =>
+        Math.min(
+          ...buttons.flatMap((button) => {
+            const box = button.getBoundingClientRect();
+            return [...button.children, ...button.childNodes].flatMap((part) => {
+              const range = document.createRange();
+              range.selectNodeContents(part);
+              const { left, right, width } = range.getBoundingClientRect();
+              return width > 0 ? [left - box.left, box.right - right] : [];
+            });
+          })
+        )
+      );
+    expect(await room('.app-nav')).toBeGreaterThanOrEqual(8);
+
+    await page.goto('/#/models');
+    await goToList(page);
+    for (const order of [/^Price/, /^Context/, /^Score/, /^Newest/]) {
+      await page.locator('.sort').getByRole('button', { name: order }).click();
+      expect(await room('.sort'), String(order)).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  test("opens a dropdown in the app's own style and works from the keyboard", async ({ page, isMobile }) => {
+    test.skip(isMobile, "A touch device keeps the system's picker.");
+    await blockExternalOrigins(page);
+    await enterApp(page);
+    await page.goto('/#/settings');
+
+    const often = page.getByRole('combobox', { name: 'How often to check' });
+    await often.focus();
+    await page.keyboard.press('Space');
+    const hour = page.getByRole('option', { name: 'Every hour' });
+    await expect(hour).toBeVisible();
+    expect(await often.evaluate((select) => getComputedStyle(select, '::picker(select)').borderRadius)).toBe('16px');
+
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(often).toHaveValue('60');
+    await expect(hour).toBeHidden();
   });
 
   test('saves and compares a release from its sheet', async ({ page }) => {

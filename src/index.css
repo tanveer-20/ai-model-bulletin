@@ -121,6 +121,29 @@ textarea.input { min-height: 108px; resize: vertical; line-height: 1.45; }
 .select svg { position: absolute; right: 15px; width: 15px; height: 15px; pointer-events: none; }
 .select-block, .select-block select { width: 100%; }
 .select-block select { min-height: 48px; border-radius: 14px; font-weight: 400; font-size: 1rem; }
+/* The open menu, where the browser lets a page style it. Touch keeps the system's picker. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .select select, .select ::picker(select) { appearance: base-select; }
+    .select select { align-items: center; }
+    .select select::picker-icon { display: none; }
+    .select ::picker(select) {
+      margin-block: 8px; padding: 6px; border: 0; border-radius: 16px; min-width: anchor-size(width); max-height: min(420px, 60vh);
+      background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 16px 40px -8px var(--shade);
+      scrollbar-width: thin; scrollbar-color: var(--ink2) transparent;
+      opacity: 0; translate: 0 -6px; transition: opacity .16s, translate .22s var(--out), display .22s allow-discrete, overlay .22s allow-discrete;
+    }
+    .select select:open::picker(select) { opacity: 1; translate: 0 0; }
+    @starting-style { .select select:open::picker(select) { opacity: 0; translate: 0 -6px; } }
+    .select option { min-height: 40px; padding: 0 12px; gap: 16px; align-items: center; justify-content: space-between; border-radius: 10px; font-size: .9375rem; font-weight: 500; white-space: nowrap; cursor: pointer; }
+    .select option:is(:hover, :focus-visible) { background: var(--fill2); outline: 0; }
+    .select option:checked { font-weight: 650; }
+    .select option::checkmark { order: 1; content: ''; width: 14px; height: 14px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .select svg { transition: rotate .22s var(--out); }
+    .select:has(select:open) svg { rotate: 180deg; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .select ::picker(select), .select svg { transition: none; } }
 
 .bar { display: block; height: 4px; border-radius: 9px; background: var(--fill2); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 9px; background: var(--ink); width: calc(var(--v) * 1%); margin-inline-start: calc(var(--from, 0) * 1%); }
@@ -165,6 +188,11 @@ textarea.input { min-height: 108px; resize: vertical; line-height: 1.45; }
 .app-nav { position: fixed; z-index: 11; top: 14px; left: 50%; translate: -50% 0; width: 590px; }
 .app-nav svg:not(.lens-def) { width: 17px; height: 17px; flex: none; }
 .app-nav-count { display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: .75rem; font-weight: 650; }
+/* The count takes the icon's place, so a tab never needs more room than its neighbours. */
+@media (min-width: 761px) {
+  .app-nav-count { order: -1; }
+  .app-nav button:has(.app-nav-count) svg { display: none; }
+}
 
 .toast { position: fixed; z-index: 30; inset: 82px auto auto 50%; margin: 0; border: 0; overflow: visible; translate: -50% 0; max-width: calc(100% - 32px); padding: 11px 20px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 550; font-size: .9375rem; animation: drop .4s var(--out); }
 @keyframes drop { from { opacity: 0; translate: -50% -14px; } }
