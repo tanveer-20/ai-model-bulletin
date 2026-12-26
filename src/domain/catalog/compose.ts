@@ -21,9 +21,21 @@ function releaseKey(model: ModelEntry): string {
   return `${canonicalCreatorName(model.creator)}|${displayName(model).toLowerCase().replace(/\s+/g, ' ')}`;
 }
 
-/** The same release by its slug: `kimi-k3` is `moonshotai/kimi-k3`, whatever is added to its name. */
+/** A copy written by the sync, whichever layer it arrives from (see `toLegacyModel`). */
+const isSyncedCopy = (model: ModelEntry): boolean => model.id.startsWith('synced-');
+
+/**
+ * The same release by its slug: `kimi-k3` is `moonshotai/kimi-k3`, whatever is
+ * added to its name. Server rows are stored without a stable id, so a synced
+ * row from there is identified by its OpenRouter link.
+ */
 function slugKey(model: ModelEntry): string {
-  const source = model.stableId?.startsWith('openrouter:') ? model.stableId.split('/').pop()! : model.id;
+  const upstream = model.stableId?.startsWith('openrouter:')
+    ? model.stableId
+    : isSyncedCopy(model)
+      ? model.links?.openRouter
+      : undefined;
+  const source = upstream?.split('/').pop() || model.id;
   const slug = source
     .replace(/:.*$/, '')
     .toLowerCase()
@@ -139,22 +151,27 @@ export function composeCatalog({
   // so matching by id alone listed a release the catalogue already curates a
   // second time. A synced copy of a curated release is folded into the
   // curated entry: the curated text stands, and any reading only the copy
-  // could take is carried across.
+  // could take is carried across. The server stores such copies too. Its
+  // copies fold first because its readings are fresher than the snapshot's.
   const curatedBy = new Map(
     bundled.flatMap((model) => [releaseKey(model), slugKey(model)].map((key) => [key, model.id]))
   );
-  for (const incoming of synced) {
-    const curatedId = map.has(incoming.id)
-      ? undefined
-      : (curatedBy.get(releaseKey(incoming)) ?? curatedBy.get(slugKey(incoming)));
-    const curated = curatedId ? map.get(curatedId) : undefined;
-    if (curatedId && curated) {
+  /** Folds the copies of curated releases, and returns the rest. */
+  const foldCopies = (models: ModelEntry[]): ModelEntry[] =>
+    models.filter((incoming) => {
+      const curatedId = map.has(incoming.id)
+        ? undefined
+        : (curatedBy.get(releaseKey(incoming)) ?? curatedBy.get(slugKey(incoming)));
+      const curated = curatedId ? map.get(curatedId) : undefined;
+      if (!curatedId || !curated) return true;
       map.set(curatedId, carryReadings(curated, settle(incoming)));
-    } else {
-      apply([incoming]);
-    }
-  }
-  apply(remote);
+      return false;
+    });
+
+  const remoteCopies = new Set(remote.filter(isSyncedCopy));
+  const remoteReleases = foldCopies([...remoteCopies]);
+  apply(foldCopies(synced));
+  apply([...remote.filter((model) => !remoteCopies.has(model)), ...remoteReleases]);
   apply(custom);
 
   return Array.from(map.values()).map((model) => ({

@@ -151,6 +151,49 @@ describe('composeCatalog', () => {
     expect(curated?.benchmarks.sweBench).toEqual(expect.objectContaining({ value: 61 }));
   });
 
+  describe('a synced copy of a curated release that arrives from the server', () => {
+    // Server rows have no stable id. Only the OpenRouter link says which
+    // release they are, as with Kimi K3, whose curated name carries a note.
+    const kimi = model('kimi-k3', { name: 'Kimi K3 (Open Weight 2.8T)', creator: 'Moonshot AI' });
+    const kimiCopy = model('synced-moonshotai-kimi-k3', {
+      name: 'MoonshotAI: Kimi K3',
+      creator: 'Moonshot AI',
+      links: { openRouter: 'https://openrouter.ai/moonshotai/kimi-k3' },
+      benchmarks: { sweBench: 70 },
+    });
+
+    it('is listed once, under the curated entry, with its reading', () => {
+      const result = composeCatalog({ bundled: [kimi], remote: [kimi, kimiCopy], now: NOW });
+
+      expect(ids(result)).toEqual(['kimi-k3']);
+      expect(result[0].name).toBe(composeCatalog({ bundled: [kimi], now: NOW })[0].name);
+      expect(result[0].benchmarks.sweBench).toEqual(expect.objectContaining({ value: 70 }));
+    });
+
+    it('gives its reading precedence over the older one in the committed snapshot', () => {
+      const result = composeCatalog({
+        bundled: [kimi],
+        synced: [model(kimiCopy.id, { ...kimiCopy, benchmarks: { sweBench: 60 } })],
+        remote: [kimi, kimiCopy],
+        now: NOW,
+      });
+
+      expect(ids(result)).toEqual(['kimi-k3']);
+      expect(result[0].benchmarks.sweBench).toEqual(expect.objectContaining({ value: 70 }));
+    });
+
+    it('does not swallow a sibling release', () => {
+      const sibling = model('synced-moonshotai-kimi-k3-2-flash', {
+        name: 'MoonshotAI: Kimi K3.2 Flash',
+        creator: 'Moonshot AI',
+        links: { openRouter: 'https://openrouter.ai/moonshotai/kimi-k3.2-flash' },
+      });
+      const result = composeCatalog({ bundled: [kimi], remote: [kimiCopy, sibling], now: NOW });
+
+      expect(ids(result)).toEqual(['kimi-k3', 'synced-moonshotai-kimi-k3-2-flash']);
+    });
+  });
+
   it('carries a sourced reading when a copy of the release cannot read its own', () => {
     // The defect this replaces: a cache written before the readings carried
     // their own numbers overwrote the bundled release wholesale, so a
