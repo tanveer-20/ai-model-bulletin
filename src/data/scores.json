@@ -1,12 +1,12 @@
 {
   "feeds": {
-    "index": {"checkedAt":"2026-12-26","count":102},
-    "arena": {"checkedAt":"2026-12-26","count":100},
-    "gpqa": {"checkedAt":"2026-12-26","count":142},
-    "frontierMath": {"checkedAt":"2026-12-26","count":102},
-    "simpleQa": {"checkedAt":"2026-12-26","count":81},
-    "aime": {"checkedAt":"2026-12-26","count":148},
-    "sweBench": {"checkedAt":"2026-12-26","count":15}
+    "index": {"checkedAt":"2026-12-27","count":101},
+    "arena": {"checkedAt":"2026-12-27","count":99},
+    "gpqa": {"checkedAt":"2026-12-27","count":141},
+    "frontierMath": {"checkedAt":"2026-12-27","count":101},
+    "simpleQa": {"checkedAt":"2026-12-27","count":80},
+    "aime": {"checkedAt":"2026-12-27","count":147},
+    "sweBench": {"checkedAt":"2026-12-27","count":15}
   },
   "models": {
     "amazon/ergo-1.0": [{"benchmark":"index","value":157.2,"low":155,"high":159.5},{"benchmark":"gpqa","value":91.5,"low":88.3,"high":94.8,"measuredAt":"2026-12-02"},{"benchmark":"frontierMath","value":69.8,"low":64.5,"high":75.2,"measuredAt":"2026-12-02"},{"benchmark":"simpleQa","value":39.3,"low":36.3,"high":42.3,"measuredAt":"2026-12-02"},{"benchmark":"aime","value":97.2,"low":94.5,"high":99.9,"measuredAt":"2026-12-02"}],
@@ -105,7 +105,6 @@
     "qwen/qwen3.7-max": [{"benchmark":"index","value":154.4,"low":152.5,"high":156.3},{"benchmark":"gpqa","value":90.9,"low":86.9,"high":94.9,"measuredAt":"2026-08-07"},{"benchmark":"frontierMath","value":64.6,"low":59,"high":70.1,"measuredAt":"2026-06-13"},{"benchmark":"simpleQa","value":55.8,"low":52.7,"high":58.9,"measuredAt":"2026-08-27"},{"benchmark":"aime","value":95.6,"low":89.5,"high":100,"measuredAt":"2026-08-07"},{"benchmark":"sweBench","value":77.3,"low":73.5,"high":81,"measuredAt":"2026-06-18"}],
     "qwen/qwen3.7-plus": [{"benchmark":"index","value":147.6,"low":145.6,"high":149.7},{"benchmark":"arena","value":1455,"low":1451,"high":1459,"measuredAt":"2026-12-24"},{"benchmark":"gpqa","value":87.9,"low":83.3,"high":92.4,"measuredAt":"2026-08-07"},{"benchmark":"gpqa","value":81.8,"low":76.4,"high":87.2,"measuredAt":"2026-08-07","setting":"none"},{"benchmark":"frontierMath","value":34.4,"low":28.9,"high":39.9,"measuredAt":"2026-08-29","setting":"none"},{"benchmark":"aime","value":93.3,"low":86,"high":100,"measuredAt":"2026-08-07"},{"benchmark":"aime","value":80,"low":68.2,"high":91.8,"measuredAt":"2026-08-07","setting":"none"}],
     "qwen/qwen3.8-27b": [{"benchmark":"index","value":150.7,"low":148.9,"high":152.6},{"benchmark":"arena","value":1435,"low":1431,"high":1439,"measuredAt":"2026-12-24"},{"benchmark":"gpqa","value":89.2,"low":85.4,"high":93,"measuredAt":"2026-12-01","setting":"xhigh"},{"benchmark":"simpleQa","value":9.7,"low":7.9,"high":11.5,"measuredAt":"2026-12-01","setting":"xhigh"},{"benchmark":"aime","value":88.3,"low":80.3,"high":96.3,"measuredAt":"2026-12-01","setting":"xhigh"}],
-    "qwen/qwen3.8-max": [{"benchmark":"index","value":157.4,"low":155.3,"high":159.6},{"benchmark":"arena","value":1485,"low":1481,"high":1489,"measuredAt":"2026-12-24"},{"benchmark":"gpqa","value":92.7,"low":89.4,"high":96,"measuredAt":"2026-08-04","setting":"xhigh"},{"benchmark":"frontierMath","value":74.7,"low":69.7,"high":79.8,"measuredAt":"2026-08-04","setting":"xhigh"},{"benchmark":"simpleQa","value":45.8,"low":42.7,"high":48.9,"measuredAt":"2026-08-27","setting":"xhigh"},{"benchmark":"aime","value":99.4,"low":98.7,"high":100,"measuredAt":"2026-08-04","setting":"xhigh"}],
     "qwen/qwen3.8-max-0902": [{"benchmark":"index","value":155.6,"low":153.6,"high":157.8},{"benchmark":"gpqa","value":92.3,"low":88.9,"high":95.7,"measuredAt":"2026-09-02","setting":"xhigh"},{"benchmark":"frontierMath","value":65.6,"low":60.1,"high":71.1,"measuredAt":"2026-09-02","setting":"xhigh"},{"benchmark":"simpleQa","value":47.3,"low":44.2,"high":50.4,"measuredAt":"2026-09-02","setting":"xhigh"},{"benchmark":"aime","value":100,"low":100,"high":100,"measuredAt":"2026-09-02","setting":"xhigh"}],
     "qwen/qwen4-35b-a3b": [{"benchmark":"index","value":150.9,"low":148.8,"high":153},{"benchmark":"gpqa","value":88,"low":84.2,"high":91.8,"measuredAt":"2026-12-08","setting":"xhigh"},{"benchmark":"frontierMath","value":49.5,"low":43.7,"high":55.3,"measuredAt":"2026-12-10","setting":"xhigh"},{"benchmark":"simpleQa","value":12.9,"low":10.8,"high":15,"measuredAt":"2026-12-08","setting":"xhigh"},{"benchmark":"aime","value":96.7,"low":93.6,"high":99.7,"measuredAt":"2026-12-08","setting":"xhigh"}],
     "qwen/qwen4-max": [{"benchmark":"index","value":159.6,"low":157.3,"high":162.1},{"benchmark":"gpqa","value":94,"low":90.9,"high":97.1,"measuredAt":"2026-11-20","setting":"xhigh"},{"benchmark":"frontierMath","value":78.6,"low":73.8,"high":83.4,"measuredAt":"2026-11-20","setting":"xhigh"},{"benchmark":"simpleQa","value":54.1,"low":51,"high":57.2,"measuredAt":"2026-11-20","setting":"xhigh"},{"benchmark":"aime","value":100,"low":100,"high":100,"measuredAt":"2026-11-20","setting":"xhigh"}],

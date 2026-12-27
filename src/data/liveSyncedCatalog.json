@@ -43,7 +43,16 @@
       "isFreeTier": false,
       "freeTierDetails": ""
     },
-    "benchmarks": {},
+    "benchmarks": {
+      "chatbotArenaElo": {
+        "value": 1461,
+        "label": "Chatbot Arena Elo (Style Control) (max)",
+        "source": "LMArena",
+        "sourceId": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset?config=text_style_control&rank=70",
+        "observedAt": "2026-12-24",
+        "method": "reported"
+      }
+    },
     "strengths": [],
     "weaknesses": [],
     "bestFor": [],
@@ -3791,8 +3800,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.045,
-      "outputPer1M": 0.25,
+      "inputPer1M": 0.04,
+      "outputPer1M": 0.3,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -7010,8 +7019,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.06,
-      "outputPer1M": 1.96,
+      "inputPer1M": 0.04,
+      "outputPer1M": 2.3,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -10691,8 +10700,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.069,
-      "outputPer1M": 0.116,
+      "inputPer1M": 0.2,
+      "outputPer1M": 0.4,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -13019,7 +13028,7 @@
         "label": "GPQA Diamond",
         "source": "Epoch AI",
         "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FGL7htq7XRnbzqpAVK5f862.eval",
-        "observedAt": "2026-12-26T04:55:37.800Z",
+        "observedAt": "2026-12-27T04:43:43.159Z",
         "method": "reported"
       },
       "chatbotArenaElo": {

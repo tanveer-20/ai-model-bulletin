@@ -696,6 +696,11 @@
     "seed-oss-36b-instruct",
     "vicuna-13b-v1.1"
   ],
+  "two releases have this name": [
+    "Qwen 3.8 Max",
+    "Qwen3.8-Max",
+    "qwen3.8-max_xhigh"
+  ],
   "unread note": [
     "Command A (03-2025)",
     "Command R (08-2024)",
