@@ -445,7 +445,7 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.3,
+      "inputPer1M": 0.29,
       "outputPer1M": 1.2,
       "isFreeTier": false,
       "freeTierDetails": ""
@@ -1060,8 +1060,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.02,
-      "outputPer1M": 0.15,
+      "inputPer1M": 0.06,
+      "outputPer1M": 0.36,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -3800,8 +3800,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.04,
-      "outputPer1M": 0.3,
+      "inputPer1M": 0.098,
+      "outputPer1M": 0.294,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -7019,8 +7019,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.04,
-      "outputPer1M": 2.3,
+      "inputPer1M": 0.06,
+      "outputPer1M": 1.96,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -7398,8 +7398,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.025,
-      "outputPer1M": 0.1,
+      "inputPer1M": 0.05,
+      "outputPer1M": 0.16,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -10556,8 +10556,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.966,
-      "outputPer1M": 3.036,
+      "inputPer1M": 1.95,
+      "outputPer1M": 6.2,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -10700,8 +10700,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.2,
-      "outputPer1M": 0.4,
+      "inputPer1M": 0.086,
+      "outputPer1M": 0.144,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -13028,7 +13028,7 @@
         "label": "GPQA Diamond",
         "source": "Epoch AI",
         "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FGL7htq7XRnbzqpAVK5f862.eval",
-        "observedAt": "2026-12-27T04:43:43.159Z",
+        "observedAt": "2026-12-28T05:08:54.032Z",
         "method": "reported"
       },
       "chatbotArenaElo": {
