@@ -44,6 +44,14 @@
       "freeTierDetails": ""
     },
     "benchmarks": {
+      "gpqaDiamond": {
+        "value": 92.1,
+        "label": "GPQA Diamond (max)",
+        "source": "Epoch AI",
+        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FR3rEcLn2pbYJRDnRMwurGN.eval",
+        "observedAt": "2026-12-22",
+        "method": "reported"
+      },
       "chatbotArenaElo": {
         "value": 1460,
         "label": "Chatbot Arena Elo (Style Control) (max)",
@@ -825,8 +833,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.02,
-      "outputPer1M": 0.1,
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.6,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -1068,8 +1076,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.02,
-      "outputPer1M": 0.15,
+      "inputPer1M": 0.06,
+      "outputPer1M": 0.36,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -1405,7 +1413,7 @@
     "releaseDateFormatted": "Nov 30, 2026",
     "predecessor": "",
     "badge": "",
-    "isNew": true,
+    "isNew": false,
     "isTrending": true,
     "categories": [],
     "headline": "",
@@ -2245,8 +2253,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.035,
-      "outputPer1M": 0.1405,
+      "inputPer1M": 0.05,
+      "outputPer1M": 0.2,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -2669,8 +2677,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.15,
-      "outputPer1M": 0.5,
+      "inputPer1M": 0.19,
+      "outputPer1M": 1.5,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -6955,8 +6963,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.45,
-      "outputPer1M": 2,
+      "inputPer1M": 0.0774,
+      "outputPer1M": 1.554,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -8985,8 +8993,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.62,
-      "outputPer1M": 2.42,
+      "inputPer1M": 0.065,
+      "outputPer1M": 5.2,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -10644,8 +10652,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.075,
-      "outputPer1M": 0.225,
+      "inputPer1M": 0.0638,
+      "outputPer1M": 0.1913,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -10708,8 +10716,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.09,
-      "outputPer1M": 0.15,
+      "inputPer1M": 0.079,
+      "outputPer1M": 0.132,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -12919,7 +12927,7 @@
         "label": "GPQA Diamond",
         "source": "Epoch AI",
         "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FGL7htq7XRnbzqpAVK5f862.eval",
-        "observedAt": "2026-12-29T06:15:04.610Z",
+        "observedAt": "2026-12-30T05:21:12.495Z",
         "method": "reported"
       },
       "chatbotArenaElo": {
