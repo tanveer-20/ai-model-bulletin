@@ -1295,7 +1295,7 @@
     "releaseDateFormatted": "Dec 1, 2026",
     "predecessor": "",
     "badge": "",
-    "isNew": true,
+    "isNew": false,
     "isTrending": true,
     "categories": [],
     "headline": "",
@@ -1359,7 +1359,7 @@
     "releaseDateFormatted": "Dec 1, 2026",
     "predecessor": "",
     "badge": "Free endpoint",
-    "isNew": true,
+    "isNew": false,
     "isTrending": true,
     "categories": [],
     "headline": "",
@@ -9577,11 +9577,11 @@
     },
     "benchmarks": {
       "sweBench": {
-        "value": 79.3,
-        "label": "SWE-bench Verified (high)",
-        "source": "Epoch AI",
-        "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FdwRzFGTghYEy4HNZajJXoc.eval",
-        "observedAt": "2026-05-19",
+        "value": 71.8,
+        "label": "SWE-bench Verified",
+        "source": "SWE-bench",
+        "sourceId": "https://github.com/SWE-bench-submissions/verified_20260901_mini-v2.4.2_gemini-3-5-flash",
+        "observedAt": "2026-09-01",
         "method": "reported"
       }
     },
@@ -10239,8 +10239,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.89,
-      "outputPer1M": 1.5069,
+      "inputPer1M": 1.3,
+      "outputPer1M": 2.6,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -10652,8 +10652,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.0638,
-      "outputPer1M": 0.1913,
+      "inputPer1M": 0.0329,
+      "outputPer1M": 0.1206,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -10716,8 +10716,8 @@
       "license": "Commercial API"
     },
     "pricing": {
-      "inputPer1M": 0.079,
-      "outputPer1M": 0.132,
+      "inputPer1M": 0.076,
+      "outputPer1M": 0.127,
       "isFreeTier": false,
       "freeTierDetails": ""
     },
@@ -12430,7 +12430,7 @@
         "value": 75.8,
         "label": "SWE-bench Verified (high)",
         "source": "SWE-bench",
-        "sourceId": "https://www.minimax.io",
+        "sourceId": "https://github.com/SWE-bench-submissions/verified_20260217_mini-v2.0.0_minimax-2-5-high",
         "observedAt": "2026-02-17",
         "method": "reported"
       },
@@ -12502,7 +12502,7 @@
         "value": 72.8,
         "label": "SWE-bench Verified (high)",
         "source": "SWE-bench",
-        "sourceId": "https://z.ai",
+        "sourceId": "https://github.com/SWE-bench-submissions/verified_20260217_mini-v2.0.0_glm-5-high",
         "observedAt": "2026-02-17",
         "method": "reported"
       },
@@ -12582,7 +12582,7 @@
         "value": 75.6,
         "label": "SWE-bench Verified",
         "source": "SWE-bench",
-        "sourceId": "s3://swe-bench-submissions/bash-only/20260217_mini-v2.0.0_claude-4-6-opus/logs",
+        "sourceId": "https://github.com/SWE-bench-submissions/verified_20260217_mini-v2.0.0_claude-4-6-opus",
         "observedAt": "2026-02-17",
         "method": "reported"
       }
@@ -12700,7 +12700,7 @@
         "value": 70.8,
         "label": "SWE-bench Verified (high)",
         "source": "SWE-bench",
-        "sourceId": "https://moonshotai.github.io/Kimi-K2/",
+        "sourceId": "https://github.com/SWE-bench-submissions/verified_20260217_mini-v2.0.0_kimi-k2-5-high",
         "observedAt": "2026-02-17",
         "method": "reported"
       }
@@ -12927,7 +12927,7 @@
         "label": "GPQA Diamond",
         "source": "Epoch AI",
         "sourceId": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FGL7htq7XRnbzqpAVK5f862.eval",
-        "observedAt": "2026-12-30T05:21:12.495Z",
+        "observedAt": "2026-12-31T05:23:33.868Z",
         "method": "reported"
       },
       "chatbotArenaElo": {
@@ -12998,7 +12998,7 @@
         "value": 72.8,
         "label": "SWE-bench Verified",
         "source": "SWE-bench",
-        "sourceId": "s3://swe-bench-submissions/bash-only/20260219_mini-v2.0.0_gpt-5-2-codex/logs",
+        "sourceId": "https://github.com/SWE-bench-submissions/verified_20260219_mini-v2.0.0_gpt-5-2-codex",
         "observedAt": "2026-02-19",
         "method": "reported"
       }
