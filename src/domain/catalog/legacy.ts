@@ -112,7 +112,36 @@ export function syncState(model: ModelEntry): SyncState {
   // A release that carries a source identity was read from the source at
   // some point, but this reading came from a cache.
   if (model.stableId?.startsWith('openrouter:')) return 'cached';
+  // The database stores neither `origin` nor `stableId`. The display-era
+  // id is still the one ingest wrote, so a row that came back without
+  // those fields is a cached synced reading, not a curated entry.
+  if (model.id.startsWith('synced-')) return 'cached';
   return 'none';
+}
+
+const OPENROUTER_LINK_RE = /openrouter\.ai\/(.+)$/;
+
+/**
+ * Put back the identity a database write had to strip.
+ *
+ * `stableId` and `origin` are not columns on `models`, so a synced row
+ * comes back without them. The OpenRouter link still names the source
+ * (`https://openrouter.ai/openai/gpt-x:free` → `openrouter:openai/gpt-x:free`),
+ * and a reading restored from the server is a cached one.
+ */
+export function restoreSyncedIdentity(model: ModelEntry): ModelEntry {
+  const synced = model.id.startsWith('synced-') || Boolean(model.stableId?.startsWith('openrouter:'));
+  if (!synced) return model;
+
+  let stableId = model.stableId;
+  if (!stableId?.startsWith('openrouter:')) {
+    const sourceId = OPENROUTER_LINK_RE.exec(model.links?.openRouter ?? '')?.[1];
+    if (sourceId) stableId = `openrouter:${sourceId}`;
+  }
+
+  const origin = model.origin ?? 'cached';
+  if (stableId === model.stableId && origin === model.origin) return model;
+  return { ...model, ...(stableId ? { stableId } : {}), origin };
 }
 
 /**

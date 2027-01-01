@@ -5,7 +5,8 @@ import liveCatalogData from '../data/liveSyncedCatalog.json';
 import { cleanPriceNumber } from '../utils/formatters';
 import { ingestOpenRouter } from '../domain/ingest';
 import type { ExternalBenchmarkRow } from '../domain/ingest/benchmarks';
-import { legacyIdFor, toLegacyModel } from '../domain/catalog/legacy';
+import { legacyIdFor, restoreSyncedIdentity, toLegacyModel } from '../domain/catalog/legacy';
+import { restoreCuratedProvenance } from '../domain/catalog/curated';
 import { COMMUNITY_CREATOR_ID, creatorForSourceId } from '../domain/creators';
 import { settledReadings } from '../domain/measurements';
 import { carryReadings } from '../domain/catalog/compose';
@@ -53,7 +54,8 @@ export function pruneSupersededVariants(models: ModelEntry[]): ModelEntry[] {
   const kept: ModelEntry[] = [];
   const indexByCanonical = new Map<string, number>();
 
-  for (const model of models) {
+  for (const raw of models) {
+    const model = restoreSyncedIdentity(raw);
     const sourceId = openRouterSourceId(model);
     // Routers were listed before ingest learned that nobody released them.
     if (sourceId?.startsWith('openrouter/')) continue;
@@ -280,7 +282,7 @@ export async function resolveCatalogSync({
           remoteState: 'ready',
           // The shared table can hold rows written before ingest's
           // variant rules, so they are held to the same rules here.
-          remoteModels: pruneSupersededVariants(data),
+          remoteModels: pruneSupersededVariants(data.map(restoreCuratedProvenance)),
           fallbackResult: null,
         };
       }

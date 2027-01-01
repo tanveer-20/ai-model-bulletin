@@ -83,15 +83,36 @@ CREATE POLICY "Allow admin delete"
   );
 
 -- -----------------------------------------------------------------------------
--- 3. A convenience view of who may administer
+-- 3. Administrator listing
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE VIEW public.admin_accounts AS
-  SELECT
-    id,
-    email,
-    raw_app_meta_data ->> 'role' AS role
-  FROM auth.users
-  WHERE raw_app_meta_data ->> 'role' = 'admin';
+-- An earlier version of this script created `public.admin_accounts`, a view
+-- over `auth.users` that listed administrator ids, emails and roles. The
+-- application never read it. A view in `public` is reachable through the
+-- API, and without a grant lockdown `anon` and `authenticated` may be able
+-- to select it. Drop it, and revoke leftover access first, so a re-run of
+-- this script cannot leave the listing exposed.
+--
+-- The live project is not updated by committing this file. After deploying,
+-- check the live grants and re-run this script there.
+DO $$
+DECLARE
+  api_role text;
+BEGIN
+  IF to_regclass('public.admin_accounts') IS NULL THEN
+    RETURN;
+  END IF;
+
+  EXECUTE 'REVOKE ALL ON TABLE public.admin_accounts FROM PUBLIC';
+
+  FOREACH api_role IN ARRAY ARRAY['anon', 'authenticated']
+  LOOP
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = api_role) THEN
+      EXECUTE format('REVOKE ALL ON TABLE public.admin_accounts FROM %I', api_role);
+    END IF;
+  END LOOP;
+END $$;
+
+DROP VIEW IF EXISTS public.admin_accounts;
 
 -- =============================================================================
 -- SUCCESS

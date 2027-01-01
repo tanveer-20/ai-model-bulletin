@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import * as dotenv from 'dotenv';
 import { INITIAL_MODELS } from '../src/data/modelsData.js'; // Ensure correct import
+import { withCuratedProvenance } from '../src/domain/catalog/curated.js';
 
 dotenv.config({ path: '.env.local' });
 
@@ -21,7 +22,10 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
 async function uploadData() {
   console.log('Uploading models to Supabase...');
   
-  for (const model of INITIAL_MODELS) {
+  // The hand-written catalogue stores bare numbers. Provenance is joined
+  // here so a database round-trip cannot drop the source or the form of
+  // the benchmark (SWE-bench Pro vs Verified).
+  for (const model of withCuratedProvenance(INITIAL_MODELS)) {
     const { error } = await supabase
       .from('models')
       .upsert(model, { onConflict: 'id' });

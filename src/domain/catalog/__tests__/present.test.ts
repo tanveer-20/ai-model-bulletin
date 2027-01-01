@@ -73,6 +73,28 @@ describe('knownSpecs', () => {
     const [curated] = withCuratedProvenance(INITIAL_MODELS);
     expect(knownSpecs(curated).map((spec) => spec.label)).toContain('Licence');
   });
+
+  it('does not present padding as fact when a synced row came back from the database without origin', () => {
+    const stored = makeSyncedModel('synced-lab-a', {
+      specs: {
+        parameters: 'Cloud Routed',
+        architecture: 'Transformer',
+        contextWindowTokens: 128000,
+        contextWindowDisplay: '128k tokens',
+        maxOutputTokens: 8192,
+        reasoningCapability: 'Standard',
+        modality: 'text->text',
+        license: 'Commercial API',
+      },
+    });
+    delete stored.stableId;
+    delete stored.origin;
+
+    expect(knownSpecs(stored)).toEqual([{ label: 'Works with', value: 'Text in, text out' }]);
+    expect(isPadding('license', stored)).toBe(true);
+    expect(isPadding('maxOutput', stored)).toBe(true);
+    expect(isPadding('architecture', stored)).toBe(true);
+  });
 });
 
 describe('orderReleases', () => {
