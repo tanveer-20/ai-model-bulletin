@@ -185,7 +185,7 @@ textarea.input { min-height: 108px; resize: vertical; line-height: 1.45; }
 .edge-bottom { bottom: 0; background: linear-gradient(to top, var(--bg), transparent); }
 .is-scrolled .edge { opacity: .94; }
 
-.app-nav { position: fixed; z-index: 11; top: 14px; left: 50%; translate: -50% 0; width: 590px; }
+.app-nav { position: fixed; z-index: 11; top: 14px; left: 50%; translate: -50% 0; width: 640px; }
 .app-nav svg:not(.lens-def) { width: 17px; height: 17px; flex: none; }
 .app-nav-count { display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: .75rem; font-weight: 650; }
 /* The count takes the icon's place, so a tab never needs more room than its neighbours. */
@@ -204,8 +204,8 @@ textarea.input { min-height: 108px; resize: vertical; line-height: 1.45; }
   body { font-size: 1.0625rem; }
   .page { padding: 76px var(--pad) 170px; }
   .brand { top: 20px; }
-  .app-nav { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); width: calc(100% - 28px); height: 62px; border-radius: 31px; }
-  .app-nav button { flex-direction: column; gap: 3px; font-size: .6875rem; border-radius: 26px; }
+  .app-nav { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); width: calc(100% - 16px); height: 62px; border-radius: 31px; }
+  .app-nav button { flex-direction: column; gap: 3px; font-size: .65625rem; border-radius: 26px; }
   .app-nav svg:not(.lens-def) { width: 20px; height: 20px; }
   .app-nav .segments-thumb { border-radius: 26px; }
   .app-nav-count { position: absolute; top: 2px; left: calc(50% + 6px); }

@@ -112,6 +112,7 @@
   .months span:nth-child(n + 1) { font-size: .75rem; }
   .releases > footer { padding-bottom: 170px; }
   .tools { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px); width: calc(100% - 28px); gap: 8px; }
+  .sort button { font-size: .8125rem; }
   /* Out of the way of the opening until the reader sets off down the page. */
   .tools { transition: opacity .25s, visibility .25s; }
   :root:not(.is-scrolled) .tools:not(.is-searching) { opacity: 0; visibility: hidden; }
@@ -128,5 +129,4 @@
 }
 @media (max-width: 360px) {
   .new { display: none; }
-  .sort button { font-size: .8125rem; }
 }

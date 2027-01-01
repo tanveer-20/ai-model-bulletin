@@ -125,6 +125,11 @@ describe('App catalog startup and fallback sync gating', () => {
       delete (window as { scrollTo?: typeof window.scrollTo }).scrollTo;
     }
     vi.useRealTimers();
+    // App prefetches the release sheet and the compare page on a timer. jsdom
+    // has no requestIdleCallback, so the 2s fallback fires when a test advances
+    // the clock. Wait for those imports: tearing the environment down while
+    // ReleaseSheet is still loading `scores/present` is an unhandled error.
+    await Promise.all([import('../components/ReleaseSheet'), import('../components/ComparePage')]);
   });
 
   it('skips automatic runDailySync on mount, timer tick, visibilitychange, and manual refresh when Supabase models returns rows', async () => {
