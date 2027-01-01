@@ -9,6 +9,7 @@ import {
 } from '../creators';
 import { measurementValue, settledReadings } from '../measurements';
 import type { Measurement } from '../types';
+import { restoreCuratedProvenance } from './curated';
 
 const COMMUNITY_LABELS = new Set(
   [creatorDisplayName(COMMUNITY_CREATOR_ID), ...getCreator(COMMUNITY_CREATOR_ID).aliases].map((label) =>
@@ -132,10 +133,11 @@ export function composeCatalog({
    * winning entry cannot even read a key the buried one could, the buried
    * reading is carried forward — with the provenance that makes it true.
    */
-  const settle = (incoming: ModelEntry): ModelEntry => ({
-    ...incoming,
-    benchmarks: settledReadings(incoming.benchmarks),
-  });
+  const settle = (incoming: ModelEntry): ModelEntry =>
+    restoreCuratedProvenance({
+      ...incoming,
+      benchmarks: settledReadings(incoming.benchmarks),
+    });
 
   const apply = (models: ModelEntry[]) => {
     for (const incoming of models) {

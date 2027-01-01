@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { displayName, sourceLabel, toMeasurement } from '../legacy';
+import { displayName, restoreSyncedIdentity, sourceLabel, syncState, toMeasurement } from '../legacy';
 import type { Observation } from '../../types';
 import type { ModelEntry } from '../../../types/model';
+import { makeModel, makeSyncedModel } from '../../../test/factories';
 
 describe('source labels and measurement conversion', () => {
   it('renders human-readable publisher names for Epoch AI, LMArena, and SWE-bench', () => {
@@ -54,5 +55,45 @@ describe('displayName routing tag cleanup', () => {
 
   it('preserves non-routing parentheticals', () => {
     expect(displayName(entry('Claude 4.6 (Preview)', 'Anthropic'))).toBe('Claude 4.6 (Preview)');
+  });
+});
+
+describe('restoreSyncedIdentity', () => {
+  it('rebuilds identity and origin from a database row that lost both', () => {
+    const stored = makeSyncedModel('synced-openai-gpt-x', {
+      links: { openRouter: 'https://openrouter.ai/openai/gpt-x' },
+    });
+    delete stored.stableId;
+    delete stored.origin;
+
+    const restored = restoreSyncedIdentity(stored);
+
+    expect(restored.stableId).toBe('openrouter:openai/gpt-x');
+    expect(restored.origin).toBe('cached');
+    expect(syncState(restored)).toBe('cached');
+  });
+
+  it('keeps a :free suffix so variant dedup can still see it', () => {
+    const stored = makeSyncedModel('synced-openai-gpt-x-free', {
+      links: { openRouter: 'https://openrouter.ai/openai/gpt-x:free' },
+    });
+    delete stored.stableId;
+    delete stored.origin;
+
+    expect(restoreSyncedIdentity(stored).stableId).toBe('openrouter:openai/gpt-x:free');
+  });
+
+  it('treats a synced- id as cached even before the link is read', () => {
+    const stored = makeSyncedModel('synced-openai-gpt-x');
+    delete stored.stableId;
+    delete stored.origin;
+
+    expect(syncState(stored)).toBe('cached');
+  });
+
+  it('does not rewrite a curated release', () => {
+    const curated = makeModel('gpt-5-6-sol');
+    expect(restoreSyncedIdentity(curated)).toBe(curated);
+    expect(syncState(curated)).toBe('none');
   });
 });

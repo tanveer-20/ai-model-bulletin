@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { withCuratedProvenance } from '../curated';
-import type { CuratedModel } from '../../../types/model';
+import { restoreCuratedProvenance, withCuratedProvenance } from '../curated';
+import type { CuratedModel, ModelEntry } from '../../../types/model';
 
 function curated(overrides: Partial<CuratedModel> = {}): CuratedModel {
   return {
@@ -77,5 +77,36 @@ describe('withCuratedProvenance', () => {
     expect(model.name).toBe('GPT-5.6 Sol');
     expect(model.pricing.inputPer1M).toBe(4);
     expect(model.specs.contextWindowTokens).toBe(1050000);
+  });
+});
+
+describe('restoreCuratedProvenance', () => {
+  it('re-joins provenance onto a stored row that only kept the number', () => {
+    const stored = {
+      ...curated(),
+      benchmarks: { sweBench: 64.6, gpqaDiamond: 94.6 },
+    } as unknown as ModelEntry;
+
+    const restored = restoreCuratedProvenance(stored);
+
+    expect(restored.benchmarks.sweBench).toEqual(
+      expect.objectContaining({
+        value: 64.6,
+        label: 'SWE-bench Pro',
+        source: 'OpenAI',
+        sourceId: 'https://openai.com/index/gpt-5-6/',
+      })
+    );
+    expect(restored.benchmarks.gpqaDiamond?.label).toBe('GPQA Diamond');
+  });
+
+  it('leaves a release the reader added as they wrote it', () => {
+    const added = {
+      ...curated(),
+      isUserAdded: true,
+      benchmarks: { sweBench: { value: 12 } },
+    } as unknown as ModelEntry;
+
+    expect(restoreCuratedProvenance(added).benchmarks.sweBench).toEqual({ value: 12 });
   });
 });

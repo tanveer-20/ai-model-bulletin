@@ -355,8 +355,58 @@ describe('resolveCatalogSync', () => {
     expect(fetchRemoteModels).toHaveBeenCalledTimes(1);
     expect(runFallbackSync).not.toHaveBeenCalled();
     expect(resolution.remoteState).toBe('ready');
-    expect(resolution.remoteModels).toEqual([remoteModel]);
+    expect(resolution.remoteModels).toEqual([
+      expect.objectContaining({
+        id: remoteModel.id,
+        origin: 'cached',
+        benchmarks: remoteModel.benchmarks,
+      }),
+    ]);
     expect(resolution.fallbackResult).toBeNull();
+  });
+
+  it('restores curated provenance and synced identity on rows read back from the database', async () => {
+    const storedCurated = {
+      ...makeSyncedModel('gpt-5-6-sol', {
+        name: 'GPT-5.6 Sol',
+        creator: 'OpenAI',
+        benchmarks: { sweBench: 64.6, gpqaDiamond: 94.6 },
+      }),
+    };
+    const storedPaid = makeSyncedModel('synced-openai-gpt-x', {
+      name: 'OpenAI: GPT-X',
+      links: { openRouter: 'https://openrouter.ai/openai/gpt-x' },
+    });
+    const storedFree = makeSyncedModel('synced-openai-gpt-x-free', {
+      name: 'OpenAI: GPT-X (free)',
+      links: { openRouter: 'https://openrouter.ai/openai/gpt-x:free' },
+      pricing: { inputPer1M: 0, outputPer1M: 0, isFreeTier: true, freeTierDetails: 'Free endpoint' },
+    });
+    delete storedPaid.stableId;
+    delete storedPaid.origin;
+    delete storedFree.stableId;
+    delete storedFree.origin;
+
+    const fetchRemoteModels = vi.fn().mockResolvedValue({
+      data: [storedCurated, storedPaid, storedFree],
+      error: null,
+    });
+
+    const resolution = await resolveCatalogSync({
+      isSupabaseConfigured: true,
+      fetchRemoteModels,
+      runFallbackSync: vi.fn(),
+    });
+
+    const sol = resolution.remoteModels.find((model) => model.id === 'gpt-5-6-sol');
+    expect(sol?.benchmarks.sweBench).toEqual(
+      expect.objectContaining({ value: 64.6, label: 'SWE-bench Pro', source: 'OpenAI' })
+    );
+
+    expect(resolution.remoteModels.map((model) => model.id)).toEqual(['gpt-5-6-sol', 'synced-openai-gpt-x']);
+    const paid = resolution.remoteModels.find((model) => model.id === 'synced-openai-gpt-x');
+    expect(paid?.stableId).toBe('openrouter:openai/gpt-x');
+    expect(paid?.origin).toBe('cached');
   });
 
   it('falls back to runFallbackSync when Supabase returns zero rows', async () => {
